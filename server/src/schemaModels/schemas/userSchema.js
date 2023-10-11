@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import { ROLE_ENUM } from "../../config/config.js";
-import { generateWeeklyAppointmentDateAndTime } from "../../utils/generateWeeklyAppointmentAvailability.js";
 
 const userSchema = new mongoose.Schema(
     {

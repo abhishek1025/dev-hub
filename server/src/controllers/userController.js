@@ -1,13 +1,14 @@
 import mongoose from "mongoose";
 import { FROM_EMAIL } from "../config/config.js";
 import { HttpStatus } from "../constant/constants.js";
-import sendSuccessResponse from "../helper/apiResponseHandler.js";
+import sendSuccessResponse from "../helpers/apiResponseHandler.js";
 import { User } from "../schemaModels/model.js";
-import asyncErrorHandler from "../utils/asyncErrorHandler.js";
-import { throwError } from "../utils/createError.js";
-import deleteFile from "../utils/deleteFile.js";
-import generateStrongPassword from "../utils/passwordGenerator.js";
-import { sendMail } from "../utils/sendMail.js";
+import {
+    deleteFile,
+    generateStrongPassword,
+    sendMail,
+} from "../utils/index.js";
+import { asyncErrorHandler, throwError } from "../helpers/index.js";
 
 export const addUser = asyncErrorHandler(async (req, res) => {
     //Getting user img and user info

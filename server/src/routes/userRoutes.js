@@ -5,7 +5,7 @@ import {
   getAllUsers,
   getUserByID,
   updateUser,
-} from "../controller/userController.js";
+} from "../controllers/userController.js";
 import upload from "../middlewares/fileUpload.js";
 
 const userRouter = express.Router();

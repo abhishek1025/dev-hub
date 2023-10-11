@@ -2,12 +2,14 @@ import bcrypt from "bcrypt";
 import { totp } from "otplib";
 import { FROM_EMAIL, SECRET_KEY } from "../config/config.js";
 import { HttpStatus } from "../constant/constants.js";
-import sendSuccessResponse from "../helper/apiResponseHandler.js";
 import { ExpiredTokenStore, User } from "../schemaModels/model.js";
-import asyncErrorHandler from "../utils/asyncErrorHandler.js";
-import { throwError } from "../utils/createError.js";
-import generateAuthToken from "../utils/generateToken.js";
-import { sendMail } from "../utils/sendMail.js";
+import { generateAuthToken, sendMail } from "../utils/index.js";
+
+import {
+    asyncErrorHandler,
+    throwError,
+    sendSuccessResponse,
+} from "../helpers/index.js";
 
 // Setting time upto 10 minutes
 totp.options = {

@@ -1,4 +1,4 @@
-export const throwError = ({ message, statusCode }) => {
+const throwError = ({ message, statusCode }) => {
     const error = new Error(message);
     error.statusCode = statusCode;
     error.status = statusCode >= 400 && statusCode < 500 ? "fail" : "error";
@@ -8,3 +8,5 @@ export const throwError = ({ message, statusCode }) => {
 
     throw error;
 };
+
+export default throwError;
