@@ -37,16 +37,13 @@ const userSchema = new mongoose.Schema(
             default: false,
         },
         verificationCode: {
-            select: false,
-            type: {
-                code: {
-                    type: String,
-                    default: "",
-                },
-                expiration: {
-                    type: String,
-                    default: "",
-                },
+            code: {
+                type: String,
+                default: "",
+            },
+            expiration: {
+                type: String,
+                default: "",
             },
         },
         points: {
