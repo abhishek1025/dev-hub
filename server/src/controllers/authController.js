@@ -1,5 +1,4 @@
 import bcrypt from "bcrypt";
-import { totp } from "otplib";
 import { FROM_EMAIL, SECRET_KEY } from "../config/config.js";
 import { HttpStatus } from "../constant/constants.js";
 import { ExpiredTokenStore, User } from "../schemaModels/model.js";
@@ -10,11 +9,6 @@ import {
     throwError,
     sendSuccessResponse,
 } from "../helpers/index.js";
-
-// Setting time upto 10 minutes
-totp.options = {
-    step: 300,
-};
 
 export const login = asyncErrorHandler(async (req, res) => {
     const { email, password } = req.body;
@@ -214,9 +208,9 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
     }
 
     //   Generating OTP
-    const OTP = totp.generate(SECRET_KEY);
+    const verificationCode = randomInt(100000, 999999);
 
-    user.OTP = OTP;
+    user.verificationCode.code = verificationCode;
 
     // Sending mail to the user
     const mailMessage = {
@@ -228,7 +222,7 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
         html: `
             <h3>Your One-Time Password (OTP) Code</h3>
             <p>Dear ${user.fullName},</p>
-            <p>Your OTP code for Password change is:<strong>${OTP}</strong></p>
+            <p>Your OTP code for Password change is:<strong>${verificationCode}</strong></p>
             <p>This OTP code is valid for a 5 minutes only. Please use it within the specified time frame.</p>
             <p>Regards,</p>
             <p>Doctor Appointment System </p>
@@ -242,15 +236,15 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
         message: "Your OPT code has been sent to mail. Please check it",
         statusCode: HttpStatus.OK,
         data: {
-            OTP,
+            verificationCode,
         },
     });
 });
 
 export const forgotPassword = asyncErrorHandler(async (req, res) => {
-    const { email, OTPCode, newPassword } = req.body;
+    const { email, verificationCode, newPassword } = req.body;
 
-    if (!email || !OTPCode || !newPassword) {
+    if (!email || !verificationCode || !newPassword) {
         throwError({
             message: "Email, OTP code and password is required",
             statusCode: HttpStatus.BAD_REQUEST,
@@ -266,16 +260,11 @@ export const forgotPassword = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const isStoredInDB = user.OTP == OTPCode;
+    const verificationCodeExpiration = new Date(user.verificationCode.code);
 
-    if (!isStoredInDB) {
-        throwError({
-            message: "Incorrect OTP code, please check and enter correct OTP",
-            statusCode: HttpStatus.BAD_REQUEST,
-        });
-    }
-
-    const isOPTCodeValid = totp.verify({ token: OTPCode, secret: SECRET_KEY });
+    const isOPTCodeValid =
+        user.verificationCode.code == verificationCode &&
+        verificationCodeExpiration > new Date();
 
     if (!isOPTCodeValid) {
         throwError({
@@ -285,7 +274,8 @@ export const forgotPassword = asyncErrorHandler(async (req, res) => {
     }
 
     user.password = newPassword;
-    user.OTP = null;
+    user.verificationCode.code = null;
+    user.verificationCode.expiration = null;
 
     await user.save();
 

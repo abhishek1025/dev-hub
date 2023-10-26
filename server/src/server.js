@@ -6,6 +6,7 @@ import connectDB from "./connectDB/db.js";
 import apiRouter from "./routes/index.js";
 import handleError from "./middlewares/globalErrorHandler.js";
 import cookieParser from "cookie-parser";
+import fs from "fs";
 
 export const app = express();
 
@@ -18,6 +19,16 @@ app.use(express.static(STATIC_FOLDER));
 app.use("/", apiRouter);
 
 app.use(handleError);
+
+const folderName = "./public";
+
+try {
+    if (!fs.existsSync(folderName)) {
+        fs.mkdirSync(folderName);
+    }
+} catch (err) {
+    console.error(err);
+}
 
 connectDB().then(() => {
     app.listen(PORT, () => {
