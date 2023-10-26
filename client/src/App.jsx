@@ -1,10 +1,14 @@
+import { Route, Routes } from "react-router-dom";
 import "./App.scss";
+import AuthenticationPage from "./pages/AuthenticationPage/AuthenticationPage";
+import Home from "./Home";
 
 function App() {
     return (
-        <div className="text-center my-10 text-5xl">
-            <h1>Hello World</h1>
-        </div>
+        <Routes>
+            <Route path="authentication" element={<AuthenticationPage />} />
+            <Route path="/" element={<Home />} />
+        </Routes>
     );
 }
 
