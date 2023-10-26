@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { SECRET_KEY, TOKEN_EXPIRE_IN } from "../config/config.js";
 
-const generateAuthToken = (
+export const generateAuthToken = (
     tokenPayload,
     tokenExpiryDuration = TOKEN_EXPIRE_IN
 ) => {
@@ -10,5 +10,3 @@ const generateAuthToken = (
     });
     return authToken;
 };
-
-export default generateAuthToken;

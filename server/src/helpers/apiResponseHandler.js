@@ -13,4 +13,3 @@ export const sendSuccessResponse = ({
     });
 };
 
-export default sendSuccessResponse;

@@ -21,9 +21,7 @@ const mailMessage = {
     html: `        `,
 };
 
-const sendMail = async (mailMessage) => {
+export const sendMail = async (mailMessage) => {
     const transporter = nodemailer.createTransport(transporterConfig);
     await transporter.sendMail(mailMessage);
 };
-
-export default sendMail;

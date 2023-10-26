@@ -1,4 +1,4 @@
-const categorizeUser = (points) => {
+export const categorizeUser = (points) => {
     if (points >= 1000) {
         return "Gold";
     }
@@ -9,5 +9,3 @@ const categorizeUser = (points) => {
 
     return "Bronze";
 };
-
-export default categorizeUser;

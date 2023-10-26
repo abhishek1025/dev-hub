@@ -12,15 +12,7 @@ import { deleteFile, sendMail, generateAuthToken } from "../utils/index.js";
 
 export const addUser = asyncErrorHandler(async (req, res) => {
     //Getting user img and user info
-    let userImg = req.file.filename;
-    let userInfo = req.body.user;
-
-    if (!userImg) {
-        throwError({
-            message: "User Image is required",
-            statusCode: HttpStatus.BAD_REQUEST,
-        });
-    }
+    const userInfo = req.body;
 
     if (!userInfo) {
         throwError({
@@ -29,10 +21,8 @@ export const addUser = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    userInfo = JSON.parse(userInfo);
-
     //   Checking if any info is missing
-    const propertiesToCheck = ["name", "email", "phoneNumber", "address"];
+    const propertiesToCheck = ["name", "email", "address", "password"];
 
     if (propertiesToCheck.some((prop) => !userInfo[prop])) {
         throwError({
@@ -45,8 +35,6 @@ export const addUser = asyncErrorHandler(async (req, res) => {
     const isUserExists = await User.findOne({ email: userInfo.email });
 
     if (isUserExists) {
-        // Deleting the user img
-        deleteFile(userImg);
         throwError({
             message: "User already exists",
             statusCode: HttpStatus.CONFLICT,
@@ -54,7 +42,7 @@ export const addUser = asyncErrorHandler(async (req, res) => {
     }
 
     //   Storing user info
-    let user = new User({ ...userInfo, userImg });
+    let user = new User({ ...userInfo });
 
     // Generating token to for reset password
     const userInfoForToken = {
@@ -93,15 +81,10 @@ export const addUser = asyncErrorHandler(async (req, res) => {
     ]);
 
     user = result[1].value;
-    let email = result[2];
-    user.password = null;
 
     sendSuccessResponse({
         res,
-        data: {
-            email,
-            user,
-        },
+        data: user,
         message: "User is added successfully",
     });
 });
@@ -138,8 +121,10 @@ export const deleteUser = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    // Deleting the user img
-    deleteFile(user.userImg);
+    if (user.userImg) {
+        // Deleting the user img
+        deleteFile(user.userImg);
+    }
 
     sendSuccessResponse({
         res,

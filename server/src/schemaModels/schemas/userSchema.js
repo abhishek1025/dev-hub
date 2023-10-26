@@ -15,18 +15,11 @@ const userSchema = new mongoose.Schema(
             unique: true,
             lowercase: true,
         },
-        phoneNumber: {
-            type: String,
-            required: [true, "Phone Number is required"],
-        },
         address: {
             type: String,
             required: [true, "Address is required"],
         },
-        userImg: {
-            type: String,
-            required: [true, "User image is required"],
-        },
+        userImg: String,
         password: {
             type: String,
             required: [true, "Password is required"],
