@@ -1,7 +1,7 @@
 import cors from "cors";
 import express from "express";
 import logger from "morgan";
-import { PORT, STATIC_FOLDER } from "./config/config.js";
+import { CLIENT_URL, PORT, STATIC_FOLDER } from "./config/config.js";
 import connectDB from "./connectDB/db.js";
 import apiRouter from "./routes/index.js";
 import handleError from "./middlewares/globalErrorHandler.js";

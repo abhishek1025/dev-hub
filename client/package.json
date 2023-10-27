@@ -11,10 +11,13 @@
     },
     "dependencies": {
         "@material-tailwind/react": "^2.1.4",
+        "axios": "^1.6.0",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
+        "react-loader-spinner": "^5.4.5",
         "react-router-dom": "^6.17.0",
-        "sass": "^1.69.2"
+        "sass": "^1.69.2",
+        "sweetalert2": "^11.7.32"
     },
     "devDependencies": {
         "@types/react": "^18.2.15",

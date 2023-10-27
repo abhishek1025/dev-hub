@@ -12,4 +12,3 @@ export const sendSuccessResponse = ({
         ...(message && { message }),
     });
 };
-
