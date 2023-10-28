@@ -31,14 +31,6 @@ export const login = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    if (!user.isVerified) {
-        throwError({
-            message:
-                "Your account has not yet been verified. Please check your email to complete the verification process to log in.",
-            statusCode: HttpStatus.FORBIDDEN,
-        });
-    }
-
     // Comparing the password
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
@@ -46,6 +38,14 @@ export const login = asyncErrorHandler(async (req, res) => {
         throwError({
             message: "Wrong password, please check your password",
             statusCode: HttpStatus.UNAUTHORIZED,
+        });
+    }
+
+    if (!user.isVerified) {
+        throwError({
+            message:
+                "Your account has not yet been verified. Please check your email to complete the verification process to log in.",
+            statusCode: HttpStatus.FORBIDDEN,
         });
     }
 
@@ -210,17 +210,22 @@ export const forgotPassword = asyncErrorHandler(async (req, res) => {
         user.verificationCode.expiration
     );
 
-    const isOPTCodeValid =
-        user.verificationCode.code == verificationCode &&
-        verificationCodeExpiration > new Date();
-
+    const isOPTCodeValid = user.verificationCode.code === verificationCode;
+    
     if (!isOPTCodeValid) {
         throwError({
-            message: "Incorrect OTP code, please check and enter correct OTP",
+            message: "Incorrect code, please check and enter correct code.",
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
+    const isOTPCodeExpired = verificationCodeExpiration < new Date();
 
+    if (isOTPCodeExpired) {
+        throwError({
+            message: "The code has been expired. Please enter a new code.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
     user.password = newPassword;
     user.verificationCode.code = null;
     user.verificationCode.expiration = null;

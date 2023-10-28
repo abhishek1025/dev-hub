@@ -1,5 +1,8 @@
 import { Input } from "@material-tailwind/react";
+import { NormalButton } from "components/Buttons";
+import { PropTypes } from "prop-types";
 import { useState } from "react";
+import Swal from "sweetalert2";
 import { postRequest } from "utils/api";
 
 const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
@@ -24,7 +27,12 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
         e.preventDefault();
 
         if (userInfo.password !== userInfo.confirmPassword) {
-            alert("Password does not match");
+            Swal.fire({
+                icon: "error",
+                title: "Error!",
+                text: "Passwords do not match, please check your passwords.",
+                confirmButtonColor: "#28ABF8",
+            });
             return;
         }
 
@@ -36,7 +44,26 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
         });
 
         setDisplayLoader(false);
-        alert(res.message);
+
+        if (res.ok) {
+            Swal.fire({
+                icon: "success",
+                title: "Success!",
+                text: res.message,
+                confirmButtonColor: "#28ABF8",
+            });
+
+            setUserInfo(defaultUserInfo);
+
+            return;
+        }
+
+        Swal.fire({
+            icon: "error",
+            title: "Error!",
+            text: res.message,
+            confirmButtonColor: "#28ABF8",
+        });
     };
 
     return (
@@ -98,12 +125,7 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
             </div>
 
             <div>
-                <button
-                    type="submit"
-                    className="bg-blue-400 hover:bg-blue-600 text-white py-3 rounded-lg w-full"
-                >
-                    Sign Up
-                </button>
+                <NormalButton type="submit">Sign in</NormalButton>
             </div>
 
             <p className="mt-2">
@@ -124,6 +146,13 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
             </p>
         </form>
     );
+};
+
+SignUpForm.propTypes = {
+    authPageContainerRef: PropTypes.shape({
+        current: PropTypes.elementType,
+    }).isRequired,
+    setDisplayLoader: PropTypes.func.isRequired,
 };
 
 export default SignUpForm;

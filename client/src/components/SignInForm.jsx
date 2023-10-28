@@ -1,7 +1,10 @@
 import { Input } from "@material-tailwind/react";
+import { NormalButton } from "components/Buttons";
+import PropTypes from "prop-types";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
-import { postRequest } from "../utils/api";
+import { postRequest } from "utils/api";
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const defaultAuthInfo = {
@@ -34,7 +37,11 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
                 icon: "success",
                 title: "Success!",
                 text: res.message,
+                confirmButtonColor: "#28ABF8",
             });
+
+            setAuthInfo(defaultAuthInfo);
+
             return;
         }
 
@@ -42,6 +49,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             icon: "error",
             title: "Error!",
             text: res.message,
+            confirmButtonColor: "#28ABF8",
         });
     };
 
@@ -57,7 +65,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
                 </p>
             </div>
 
-            <div className="my-8 space-y-4">
+            <div className="mt-8 space-y-4">
                 <Input
                     type="email"
                     label="Email"
@@ -77,19 +85,22 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
                 />
             </div>
 
+            <div className="mt-2 mb-6 ">
+                <Link to="/forgot-password">
+                    <span className="mt-3 text-blue-600">
+                        forgotten password ?
+                    </span>
+                </Link>
+            </div>
+
             <div>
-                <button
-                    type="submit"
-                    className="bg-blue-400 hover:bg-blue-600 text-white py-3 rounded-lg w-full"
-                >
-                    Sign in
-                </button>
+                <NormalButton type="submit">Sign in</NormalButton>
             </div>
 
             <p>
                 Don&apos;t have an account?{" "}
                 <button
-                    className="mt-3 underline text-blue-600"
+                    className="mt-4 underline text-blue-600"
                     type="button"
                     onClick={() => {
                         if (authPageContainerRef.current) {
@@ -104,6 +115,13 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             </p>
         </form>
     );
+};
+
+SignInForm.propTypes = {
+    authPageContainerRef: PropTypes.shape({
+        current: PropTypes.elementType,
+    }).isRequired,
+    setDisplayLoader: PropTypes.func.isRequired,
 };
 
 export default SignInForm;

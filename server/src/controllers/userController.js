@@ -16,7 +16,7 @@ export const addUser = asyncErrorHandler(async (req, res) => {
 
     if (!userInfo) {
         throwError({
-            message: "User data is required",
+            message: "Please provide all the required information.",
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
@@ -26,7 +26,7 @@ export const addUser = asyncErrorHandler(async (req, res) => {
 
     if (propertiesToCheck.some((prop) => !userInfo[prop])) {
         throwError({
-            message: "All fields are required",
+            message: "Please fill out all fields in the form.",
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
@@ -36,7 +36,8 @@ export const addUser = asyncErrorHandler(async (req, res) => {
 
     if (isUserExists) {
         throwError({
-            message: "User already exists",
+            message:
+                "This email is already associated with an existing account. Please use a different email address.",
             statusCode: HttpStatus.CONFLICT,
         });
     }
@@ -67,8 +68,8 @@ export const addUser = asyncErrorHandler(async (req, res) => {
     <body>
       <h1></h1>
       <p>Your account has been successfully created</p>
-      <p> <a href="${CLIENT_URL}/verification/${authToken}"> Click Here </a> to verify your email </p>
-      <p> <b>Note:</b> The link will be expired in 15 minutes </p>
+      <p> <a href="${CLIENT_URL}/verification?verificationToken=${authToken}"> Click Here </a> to verify your email </p>
+      <p> <b>Note:</b> The link will be expired in 5 minutes </p>
       <p>Best regards,<br>Your App Team</p>
     </body>
     </html>
@@ -85,12 +86,13 @@ export const addUser = asyncErrorHandler(async (req, res) => {
     sendSuccessResponse({
         res,
         data: user,
-        message: "User is added successfully",
+        message:
+            "Your account has been created successfully, please check your email for verification",
     });
 });
 
 export const getAllUsers = asyncErrorHandler(async (req, res) => {
-    const users = await User.find().sort({
+    const users = await User.find().select("-verificationCode").sort({
         createdAt: -1,
     });
 
@@ -252,9 +254,9 @@ export const verifyUser = asyncErrorHandler(async (req, res) => {
     }
 
     if (user.isVerified) {
-        sendSuccessResponse({
-            res,
+        throwError({
             message: "User has been verified already",
+            statusCode: HttpStatus.CONFLICT,
         });
         return;
     }
@@ -318,7 +320,7 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
         <body>
         <h1></h1>
         <p>Your account has been successfully created</p>
-        <p> <a href="${CLIENT_URL}/verification/${authToken}"> Click Here </a> to verify your email </p>
+        <p> <a href="${CLIENT_URL}/verification?verificationToken=${authToken}"> Click Here </a> to verify your email </p>
         <p> <b>Note:</b> The link will be expired in 15 minutes </p>
         <p>Best regards,<br>Your App Team</p>
         </body>

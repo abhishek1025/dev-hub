@@ -15,11 +15,12 @@ export let authenticateToken = asyncErrorHandler(async (req, res, next) => {
     }
 
     const authorizationParts = authorization.split(" ");
+
     const token = authorizationParts[1];
 
-    if (!token) {
+    if (!token || token === "undefined" || token === "null") {
         throwError({
-            message: "Not authorized to access this route",
+            message: "Access token is required to access this route",
             statusCode: HttpStatus.UNAUTHORIZED,
         });
     }
