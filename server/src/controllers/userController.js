@@ -294,9 +294,8 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
     }
 
     if (user.isVerified) {
-        sendSuccessResponse({
-            res,
-            statusCode: HttpStatus.OK,
+        throwError({
+            statusCode: HttpStatus.BAD_REQUEST,
             message: "User is already verified, cannot send verification link",
         });
         return;

@@ -2,8 +2,8 @@ import { Input } from "@material-tailwind/react";
 import { NormalButton } from "components/Buttons";
 import { PropTypes } from "prop-types";
 import { useState } from "react";
-import Swal from "sweetalert2";
 import { postRequest } from "utils/api";
+import { showNotification } from "utils/alerts";
 
 const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const defaultUserInfo = {
@@ -27,11 +27,10 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
         e.preventDefault();
 
         if (userInfo.password !== userInfo.confirmPassword) {
-            Swal.fire({
+            showNotification({
                 icon: "error",
                 title: "Error!",
-                text: "Passwords do not match, please check your passwords.",
-                confirmButtonColor: "#28ABF8",
+                message: "Passwords do not match, please check your passwords.",
             });
             return;
         }
@@ -46,11 +45,10 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
         setDisplayLoader(false);
 
         if (res.ok) {
-            Swal.fire({
+            showNotification({
                 icon: "success",
                 title: "Success!",
-                text: res.message,
-                confirmButtonColor: "#28ABF8",
+                message: res.message,
             });
 
             setUserInfo(defaultUserInfo);
@@ -58,11 +56,10 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
             return;
         }
 
-        Swal.fire({
+        showNotification({
             icon: "error",
             title: "Error!",
-            text: res.message,
-            confirmButtonColor: "#28ABF8",
+            message: res.message,
         });
     };
 

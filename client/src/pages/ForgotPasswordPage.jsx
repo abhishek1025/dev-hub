@@ -1,13 +1,12 @@
 import { Input } from "@material-tailwind/react";
+import { ButtonWithHoverEffect, NormalButton } from "components/Buttons";
+import Loader from "components/Loader";
 import { useState } from "react";
-import { ButtonWithHoverEffect, NormalButton } from "../components/Buttons";
 import { useNavigate } from "react-router-dom";
+import { showNotification } from "utils/alerts";
 import { postRequest } from "utils/api";
-import Loader from "../components/Loader";
-import Swal from "sweetalert2";
 
 const ForgotPasswordPage = () => {
-
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [verificationCode, setVerificationCode] = useState("");
@@ -16,15 +15,14 @@ const ForgotPasswordPage = () => {
 
     const [displayLoader, setDisplayLoader] = useState(false);
 
-    const naviagate = useNavigate();
+    const navigate = useNavigate();
 
     const sendVerificationCode = async () => {
         if (!email) {
-            Swal.fire({
+            showNotification({
                 icon: "error",
                 title: "Error!",
-                text: "Please enter your email address.",
-                confirmButtonColor: "#28ABF8",
+                message: "Please enter your email address.",
             });
             return;
         }
@@ -40,31 +38,28 @@ const ForgotPasswordPage = () => {
 
         if (res.ok) {
             setIsVerificationCodeSent(true);
-            Swal.fire({
+            showNotification({
                 icon: "success",
                 title: "Success!",
-                text: res.message,
-                confirmButtonColor: "#28ABF8",
+                message: res.message,
             });
 
             return;
         }
 
-        Swal.fire({
+        showNotification({
             icon: "error",
             title: "Error!",
-            text: res.message,
-            confirmButtonColor: "#28ABF8",
+            message: res.message,
         });
     };
 
     const changePassword = async () => {
         if (!email || !password || !verificationCode) {
-            Swal.fire({
+            showNotification({
                 icon: "error",
                 title: "Error!",
-                text: "Please fill out all fields in the form.",
-                confirmButtonColor: "#28ABF8",
+                message: "Please fill out all fields in the form.",
             });
             return;
         }
@@ -79,27 +74,25 @@ const ForgotPasswordPage = () => {
         setDisplayLoader(false);
 
         if (res.ok) {
-            Swal.fire({
+            showNotification({
                 icon: "success",
                 title: "Success!",
-                text: res.message,
-                confirmButtonColor: "#28ABF8",
+                message: res.message,
             });
 
             setEmail("");
             setVerificationCode("");
             setPassword("");
             setIsVerificationCodeSent(false);
-            naviagate("/authentication");
+            navigate("/authentication");
 
             return;
         }
 
-        Swal.fire({
+        showNotification({
             icon: "error",
             title: "Error!",
-            text: res.message,
-            confirmButtonColor: "#28ABF8",
+            message: res.message,
         });
     };
 
@@ -108,7 +101,7 @@ const ForgotPasswordPage = () => {
             {displayLoader && <Loader />}
 
             <div className="bg-gray-400 h-[100vh] flex items-center justify-center">
-                <div className="bg-white w-[40%] border-gray-400 rounded px-5 py-8">
+                <div className="bg-white w-[90%] md:w-[60%] lg:w-[40%] border-gray-400 rounded px-5 py-8">
                     <h1 className="text-3xl font-bold text-center">
                         Forgot Password
                     </h1>
@@ -127,7 +120,7 @@ const ForgotPasswordPage = () => {
                         </p>
                     )}
 
-                    <div className="w-[80%] m-auto mt-8 flex flex-col justify-center items-center gap-y-5">
+                    <div className="w-full md:w-[80%] m-auto mt-8 flex flex-col justify-center items-center gap-y-5">
                         <Input
                             type="email"
                             label="Email"
@@ -164,7 +157,7 @@ const ForgotPasswordPage = () => {
                             </>
                         )}
 
-                        <div className="grid grid-cols-2 gap-x-8 w-full">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-3 md:grid-y-0 md:gap-x-8 w-full text-sm lg:text-base">
                             {isVerificationCodeSent ? (
                                 <>
                                     <NormalButton
@@ -191,7 +184,7 @@ const ForgotPasswordPage = () => {
                                     <NormalButton
                                         type="button"
                                         onClick={() =>
-                                            naviagate("/authentication")
+                                            navigate("/authentication")
                                         }
                                     >
                                         Cancel

@@ -3,8 +3,8 @@ import { NormalButton } from "components/Buttons";
 import PropTypes from "prop-types";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import Swal from "sweetalert2";
 import { postRequest } from "utils/api";
+import { showNotification } from "utils/alerts";
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const defaultAuthInfo = {
@@ -33,11 +33,10 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
         setDisplayLoader(false);
 
         if (res.ok) {
-            Swal.fire({
+            showNotification({
                 icon: "success",
                 title: "Success!",
-                text: res.message,
-                confirmButtonColor: "#28ABF8",
+                message: res.message,
             });
 
             setAuthInfo(defaultAuthInfo);
@@ -45,11 +44,10 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             return;
         }
 
-        Swal.fire({
+        showNotification({
             icon: "error",
             title: "Error!",
-            text: res.message,
-            confirmButtonColor: "#28ABF8",
+            message: res.message,
         });
     };
 

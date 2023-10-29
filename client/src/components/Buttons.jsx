@@ -33,7 +33,7 @@ export const NormalButton = ({ type, className, onClick, children }) => {
         <button
             type={type}
             className={twMerge(
-                "bg-blue-400 hover:bg-blue-600 text-white py-3 rounded-lg w-full",
+                "bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg w-full",
                 className
             )}
             onClick={onClick}

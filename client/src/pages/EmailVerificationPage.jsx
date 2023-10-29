@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { Input } from "@material-tailwind/react";
 import { ButtonWithHoverEffect, NormalButton } from "components/Buttons";
 import Loader from "components/Loader";
@@ -6,7 +7,7 @@ import { BsCheck2Circle } from "react-icons/bs";
 import { RxCrossCircled } from "react-icons/rx";
 import Modal from "react-modal";
 import { Link, useSearchParams } from "react-router-dom";
-import Swal from "sweetalert2";
+import { showNotification } from "utils/alerts";
 import { postRequest } from "utils/api";
 
 const EmailVerificationPage = () => {
@@ -81,11 +82,10 @@ const NotVerifiedComponent = () => {
         setDisplayLoader(false);
 
         if (res.ok) {
-            Swal.fire({
+            showNotification({
                 icon: "success",
                 title: "Success!",
-                text: res.message,
-                confirmButtonColor: "#28ABF8",
+                message: res.message,
             });
 
             setEmail("");
@@ -94,11 +94,10 @@ const NotVerifiedComponent = () => {
             return;
         }
 
-        Swal.fire({
+        showNotification({
             icon: "error",
             title: "Error!",
-            text: res.message,
-            confirmButtonColor: "#28ABF8",
+            message: res.message,
         });
     };
 
@@ -106,12 +105,12 @@ const NotVerifiedComponent = () => {
         <>
             {displayLoader && <Loader />}
             <div className="bg-gray-300 h-[100vh] border flex items-center justify-center">
-                <div className="bg-white text-center w-[90%] lg:w-[45%] h-[300px] lg:h-[350px] flex flex-col items-center justify-center gap-y-4 relative p-">
-                    <div className="text-7xl top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-[230%] lg:-translate-y-[250%] h-[90px] w-[90px] bg-gray-300 rounded-full flex items-center justify-center absolute">
+                <div className="bg-white text-center w-[90%] lg:w-[45%] h-[320px] lg:h-[350px] flex flex-col items-center justify-center gap-y-4 relative px-4 md:px-0">
+                    <div className="text-7xl top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-[240%] lg:-translate-y-[250%] h-[90px] w-[90px] bg-gray-300 rounded-full flex items-center justify-center absolute ">
                         <RxCrossCircled className="text-red-600" />
                     </div>
 
-                    <h1 className="text-2xl lg:text-3xl font-bold">
+                    <h1 className="text-2xl lg:text-3xl font-bold mt-7 md:mt-0">
                         Unable to verify the email
                     </h1>
 
@@ -124,61 +123,58 @@ const NotVerifiedComponent = () => {
                     <ButtonWithHoverEffect
                         type="button"
                         className="w-[80%] lg:w-[40%]"
-                        onClickHandler={() => setIsModalOpen(true)}
+                        onClick={() => setIsModalOpen(true)}
                     >
                         Resend Verification Link
                     </ButtonWithHoverEffect>
-
-                    <Modal
-                        isOpen={isModalOpen}
-                        style={{
-                            overlay: {
-                                backgroundColor: "rgba(0,0,0,0.7)",
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                            },
-                            content: {
-                                position: "relative",
-                                border: "none",
-                                background: "#fff",
-                                overflow: "auto",
-                                padding: "20px",
-                            },
-                        }}
-                        className="w-[90%] lg:w-[45%]"
-                    >
-                        <div className="flex justify-end w-full mb-8">
-                            <button
-                                type="button"
-                                className="cursor-pointer"
-                                onClick={() => setIsModalOpen(false)}
-                            >
-                                <RxCrossCircled className="text-red-600 text-3xl" />
-                            </button>
-                        </div>
-
-                        <form
-                            className="w-full lg:w-[80%] m-auto flex items-center justify-center flex-col space-y-5"
-                            onSubmit={submitHandler}
-                        >
-                            <Input
-                                type="email"
-                                label="Email"
-                                name="email"
-                                onChange={(e) => setEmail(e.target.value)}
-                                value={email}
-                                required
-                            />
-                            <NormalButton
-                                type="submit"
-                                className="w-[50%] text-sm"
-                            >
-                                Send Link
-                            </NormalButton>
-                        </form>
-                    </Modal>
                 </div>
+
+                <Modal
+                    isOpen={isModalOpen}
+                    style={{
+                        overlay: {
+                            backgroundColor: "rgba(0,0,0,0.7)",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                        },
+                        content: {
+                            position: "relative",
+                            border: "none",
+                            background: "#fff",
+                            overflow: "auto",
+                            padding: "20px",
+                        },
+                    }}
+                    className="w-[90%] lg:w-[45%]"
+                >
+                    <div className="flex justify-end w-full mb-8">
+                        <button
+                            type="button"
+                            className="cursor-pointer"
+                            onClick={() => setIsModalOpen(false)}
+                        >
+                            <RxCrossCircled className="text-red-600 text-3xl" />
+                        </button>
+                    </div>
+
+                    <form
+                        className="w-full lg:w-[80%] m-auto flex items-center justify-center flex-col space-y-5"
+                        onSubmit={submitHandler}
+                    >
+                        <Input
+                            type="email"
+                            label="Email"
+                            name="email"
+                            onChange={(e) => setEmail(e.target.value)}
+                            value={email}
+                            required
+                        />
+                        <NormalButton type="submit" className="w-[50%] text-sm">
+                            Send Link
+                        </NormalButton>
+                    </form>
+                </Modal>
             </div>
         </>
     );
