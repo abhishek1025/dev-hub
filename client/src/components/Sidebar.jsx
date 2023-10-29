@@ -1,7 +1,8 @@
 /* eslint-disable react/prop-types */
-import { MoreVertical, ChevronLast, ChevronFirst } from "lucide-react";
+import { LuChevronLast, LuChevronFirst } from "react-icons/lu";
 import { useContext, createContext, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
+import { CiLogin } from "react-icons/ci";
 
 const SidebarContext = createContext();
 
@@ -49,7 +50,11 @@ export const Sidebar = ({ children }) => {
                             onClick={handleSidebarExansion}
                             className="p-1.5 rounded-lg bg-gray-50 hover:bg-gray-100"
                         >
-                            {expanded ? <ChevronFirst /> : <ChevronLast />}
+                            {expanded ? (
+                                <LuChevronFirst size="25px" />
+                            ) : (
+                                <LuChevronLast size="25px" />
+                            )}
                         </button>
                     )}
                 </div>
@@ -60,29 +65,26 @@ export const Sidebar = ({ children }) => {
                     </ul>
                 </SidebarContext.Provider>
 
-                <div className="border-t flex p-3">
-                    <img
-                        src="https://ui-avatars.com/api/?background=c7d2fe&color=3730a3&bold=true"
-                        alt=""
-                        className="w-10 h-10 rounded-md"
-                    />
+                <Link to="/authentication">
                     <div
-                        className={`
+                        className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 ${
+                            expanded ? "" : "justify-center"
+                        }`}
+                    >
+                        <CiLogin size="25px" />
+
+                        <div
+                            className={`
                             flex justify-between items-center
                             overflow-hidden transition-all ${
-                                expanded ? "w-full ml-3" : "w-0"
+                                expanded ? "w-full ml-3" : "w-0 overflow-hidden"
                             }
                         `}
-                    >
-                        <div className="leading-4">
-                            <h4 className="font-semibold">John Doe</h4>
-                            <span className="text-xs text-gray-600">
-                                johndoe@gmail.com
-                            </span>
+                        >
+                            Sign In
                         </div>
-                        <MoreVertical size={20} />
                     </div>
-                </div>
+                </Link>
             </nav>
         </aside>
     );
@@ -105,7 +107,7 @@ export const SidebarItem = ({ sidebarItem }) => {
                             : "hover:bg-blue-50 text-gray-600"
                     }
 
-                    ${!expanded && "justify-center"}
+                    ${!expanded ? "justify-center" : ""}
                 `}
                 >
                     {icon}

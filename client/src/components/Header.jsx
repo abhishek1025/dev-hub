@@ -1,16 +1,33 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { CiSettings, CiLogout } from "react-icons/ci";
+import { useRef, useState } from "react";
+import { CiLogin, CiLogout, CiSettings } from "react-icons/ci";
+import { RxCross2 } from "react-icons/rx";
+import { Link, NavLink } from "react-router-dom";
+import { v4 as uuid4 } from "uuid";
+import { SIDEBAR_LINKS } from "../constants/constants";
+
+import { GiHamburgerMenu } from "react-icons/gi";
+
+const LOGO = () => (
+    <Link to="/">
+        <p className="text-xl">
+            Dev
+            <span className="font-bold text-blue-500">Hub</span>
+        </p>
+    </Link>
+);
 
 const Header = () => {
     const [displayDropdown, setDisplayDropdown] = useState(false);
 
+    const mobileView = window.screen.width < 768;
+
+    if (mobileView) {
+        return <MobileViewHeader />;
+    }
     return (
-        <header className="px-8 py-5 flex items-center justify-between border-b">
-            <p className="text-xl">
-                Dev
-                <span className="font-bold text-blue-500">Hub</span>
-            </p>
+        <header className="px-8 py-3 flex items-center justify-between border-b">
+            {/* Logo */}
+            <LOGO />
 
             {/* SearchBox */}
             <section className="w-[400px]">
@@ -44,7 +61,7 @@ const Header = () => {
                     <img
                         src="https://img.freepik.com/free-vector/isolated-young-handsome-man-different-poses-white-background-illustration_632498-859.jpg?w=1380&t=st=1698566945~exp=1698567545~hmac=2fc8af20d03245e69977bec24456963cb4b37be25036da41c383eda5a6df4114"
                         alt="User"
-                        className="w-full  cursor-pointer "
+                        className="w-full  cursor-pointer rounded-full"
                     />
 
                     {/* Dropdown */}
@@ -89,3 +106,106 @@ const Header = () => {
 };
 
 export default Header;
+
+const MobileViewHeader = () => {
+    const mobMenuRef = useRef(null);
+    const mobHeaderRef = useRef(null);
+
+    const displayMenu = () => {
+        if (mobMenuRef.current) {
+            mobMenuRef.current.classList.add("w-full");
+            mobMenuRef.current.classList.add("overflow-auto");
+            mobMenuRef.current.classList.remove("overflow-hidden");
+        }
+    };
+
+    const closeMenu = () => {
+        if (mobMenuRef.current) {
+            mobMenuRef.current.classList.remove("w-full");
+            mobMenuRef.current.classList.remove("overflow-auto");
+            mobMenuRef.current.classList.add("overflow-hidden");
+        }
+    };
+
+    return (
+        <>
+            {/* Header */}
+            <div
+                className="px-3 py-5 border-b flex items-center justify-between bg-white sticky top-0"
+                ref={mobHeaderRef}
+            >
+                <div onClick={displayMenu}>
+                    <GiHamburgerMenu size="30px" />
+                </div>
+
+                <LOGO />
+            </div>
+
+            {/* Menu */}
+            <div
+                className="fixed bg-black w-0 top-0 left-0 bg-opacity-40 transition-all duration-150 overflow-scroll z-10"
+                style={{
+                    height: window.innerHeight,
+                }}
+                ref={mobMenuRef}
+            >
+                <div className="flex flex-col h-full bg-white w-[80%] overflow-scroll py-4 px-4">
+                    <div>
+                        {/* Image and Name */}
+                        <div className="flex items-center justify-between">
+                            <img
+                                src="https://img.freepik.com/free-vector/isolated-young-handsome-man-different-poses-white-background-illustration_632498-859.jpg?w=1380&t=st=1698566945~exp=1698567545~hmac=2fc8af20d03245e69977bec24456963cb4b37be25036da41c383eda5a6df4114"
+                                alt="User"
+                                className="w-[50px] h-[50px] rounded-full outline outline-blue-500"
+                            />
+
+                            <div onClick={closeMenu}>
+                                <RxCross2 size="30px" />
+                            </div>
+                        </div>
+
+                        <p className="font-semibold text-lg mt-4">
+                            Abhishek Shrestha
+                        </p>
+                    </div>
+
+                    <ul className="flex-1 py-5">
+                        {SIDEBAR_LINKS.map(({ text, icon, path }) => (
+                            <NavLink
+                                to={path}
+                                key={uuid4()}
+                                onClick={closeMenu}
+                            >
+                                {({ isActive }) => (
+                                    <li
+                                        className={`
+                                            relative flex items-center py-2 px-3 mb-5 rounded-md cursor-pointer
+                                            transition-colors group
+                                            ${
+                                                isActive
+                                                    ? "bg-gradient-to-tr from-blue-200 to-blue-100 text-blue-800"
+                                                    : "hover:bg-blue-50 text-gray-600"
+                                            }
+                                        `}
+                                    >
+                                        {icon}
+                                        <span className="overflow-hidden transition-all w-full ml-3">
+                                            {text}
+                                        </span>
+                                    </li>
+                                )}
+                            </NavLink>
+                        ))}
+                    </ul>
+
+                    <Link to="/authentication">
+                        <div className="border-t flex items-center gap-x-4 transition-all h-[50px] hover:text-blue-700">
+                            <CiLogin size="25px" />
+                            Sign In
+                        </div>
+                    </Link>
+                </div>
+            </div>
+        </>
+    );
+};
