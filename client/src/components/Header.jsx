@@ -3,7 +3,7 @@ import { CiLogin, CiLogout, CiSettings } from "react-icons/ci";
 import { RxCross2 } from "react-icons/rx";
 import { Link, NavLink } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
-import { SIDEBAR_LINKS } from "../constants/constants";
+import { SIDEBAR_LINKS } from "../constants/SidebarLinks";
 
 import { GiHamburgerMenu } from "react-icons/gi";
 
@@ -66,7 +66,7 @@ const Header = () => {
 
                     {/* Dropdown */}
                     {displayDropdown && (
-                        <div className="absolute transform -translate-x-[80%] translate-y-3  w-[320px] shadow-lg bg-white py-6 rounded-lg">
+                        <div className="absolute z-20 transform -translate-x-[80%] translate-y-3  w-[320px] shadow-lg bg-white py-6 rounded-lg">
                             {/* Image and Name */}
                             <div className="flex items-center gap-x-3 px-6">
                                 <img

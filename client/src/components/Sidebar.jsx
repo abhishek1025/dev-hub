@@ -17,7 +17,7 @@ export const Sidebar = ({ children }) => {
 
     return (
         <aside
-            className={`h-screen  ${
+            className={`h-screen ${
                 expanded ? "w-72" : "w-[90px]"
             } transition-all`}
         >

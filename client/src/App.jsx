@@ -7,6 +7,8 @@ import AppLayout from "pages/AppLayout";
 import Jobs from "pages/Jobs";
 import Collections from "pages/Collections";
 import HomePage from "pages/HomePage";
+import AskQuestion from "./pages/AskQuestion";
+import QuestionSummary from "./pages/QuestionSummary";
 
 function App() {
     return (
@@ -16,8 +18,10 @@ function App() {
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/" element={<AppLayout />}>
                 <Route index element={<HomePage />} />
+                <Route path="questions/:id" element={<QuestionSummary />} />
                 <Route path="jobs" element={<Jobs />} />
                 <Route path="collections" element={<Collections />} />
+                <Route path="ask-question" element={<AskQuestion />} />
             </Route>
         </Routes>
     );

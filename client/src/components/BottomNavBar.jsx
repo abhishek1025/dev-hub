@@ -1,6 +1,6 @@
 import { v4 as uuid4 } from "uuid";
-import { SIDEBAR_LINKS } from "../constants/constants";
 import { NavLink } from "react-router-dom";
+import { SIDEBAR_LINKS } from "../constants/SidebarLinks";
 
 const BottomNavBar = () => {
     return (
@@ -31,4 +31,3 @@ const BottomNavBar = () => {
 };
 
 export default BottomNavBar;
-
