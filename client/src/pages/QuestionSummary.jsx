@@ -13,6 +13,8 @@ import TextEditor from "../components/TextEditor";
 import { ButtonWithHoverEffect } from "components/Buttons";
 import { useState } from "react";
 import { showNotification } from "utils/alerts";
+import Markdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
 
 const ans = `<h1>Debouching in react</h1>
 <p><em><strong>Debouncing in React</strong></em> is a technique used to ensure that time-consuming tasks do not fire so often, making them more efficient. It's often used with events like scrolling or typing, where you want to delay the execution of a function until after a certain amount of time has passed since the last time the event was triggered.</p>
@@ -92,7 +94,7 @@ const QuestionSummary = () => {
     return (
         <div className="bg-white p-5 rounded space-y-7">
             {/* Header */}
-            <section className="flex justify-between items-center flex-wrap">
+            <section className="flex flex-col md:flex-row justify-between items-start gap-y-5 md:items-center flex-wrap">
                 <Link to="">
                     <div className="flex items-center  gap-x-2">
                         <div className="w-[20px] h-[20px] border border-blue-300 rounded-full">
@@ -178,7 +180,7 @@ const QuestionSummary = () => {
                 </h1>
 
                 {/* Question Statistics */}
-                <div className="flex items-center gap-x-7">
+                <div className="flex flex-wrap gap-y-3 items-center gap-x-7">
                     <div className="flex items-center gap-x-1 text-sm">
                         <AiOutlineClockCircle />
                         {/* <span className="text-xs"> 10 Votes</span> */}
@@ -198,98 +200,100 @@ const QuestionSummary = () => {
                         <span className="text-xs">3.2K views</span>
                     </div>
                 </div>
-            </div>
 
-            {/* Question Explanation */}
-            <div className="unreset">
-                <div className="border-t mb-5" />
-                <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                    Asperiores, quo aperiam libero commodi nihil, dolore magni
-                    quidem possimus nulla illum accusantium error ipsum
-                    repudiandae mollitia molestias fuga! Blanditiis illo eos
-                    veritatis obcaecati qui illum commodi assumenda mollitia
-                    maiores quasi, unde laborum nisi similique, quos laudantium!
-                    Possimus placeat ut veritatis porro rem minima, amet libero
-                    sit fuga vitae qui deleniti debitis beatae quos quisquam
-                    doloremque tempore dolorem accusamus dolore quis ipsa
-                    nostrum laudantium tenetur! Distinctio id facilis eum
-                    laudantium provident fuga libero, assumenda molestias nobis
-                    cumque velit nostrum veniam cupiditate itaque impedit
-                    voluptates nulla nisi illum, incidunt perferendis quo. Nihil
-                    cumque cupiditate et facere molestias, nulla corrupti rerum
-                    quia libero similique aperiam, eligendi doloremque, mollitia
-                    dolore ducimus fuga. Magni molestias et eos modi temporibus,
-                    provident vel corrupti, nesciunt quia voluptatem in quidem
-                    numquam amet harum nisi recusandae architecto qui
-                    consectetur? Eos omnis voluptates vitae at ea iste officia,
-                    quos sed magni.
-                </p>
-                <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                    Asperiores, quo aperiam libero commodi nihil, dolore magni
-                    quidem possimus nulla illum accusantium error ipsum
-                    repudiandae mollitia molestias fuga! Blanditiis illo eos
-                    veritatis obcaecati qui illum commodi assumenda mollitia
-                    maiores quasi, unde laborum nisi similique, quos laudantium!
-                    Possimus placeat ut veritatis porro rem minima, amet libero
-                    sit fuga vitae qui deleniti debitis beatae quos quisquam
-                    doloremque tempore dolorem accusamus dolore quis ipsa
-                    nostrum laudantium tenetur! Distinctio id facilis eum
-                    laudantium provident fuga libero, assumenda molestias nobis
-                    cumque velit nostrum veniam cupiditate itaque impedit
-                    voluptates nulla nisi illum, incidunt perferendis quo. Nihil
-                    cumque cupiditate et facere molestias, nulla corrupti rerum
-                    quia libero similique aperiam, eligendi doloremque, mollitia
-                    dolore ducimus fuga. Magni molestias et eos modi temporibus,
-                    provident vel corrupti, nesciunt quia voluptatem in quidem
-                    numquam amet harum nisi recusandae architecto qui
-                    consectetur? Eos omnis voluptates vitae at ea iste officia,
-                    quos sed magni.
-                </p>
+                {/* Question Explanation */}
+                <div className="unreset">
+                    <div className="border-t mb-5" />
+                    <p>
+                        Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                        Asperiores, quo aperiam libero commodi nihil, dolore
+                        magni quidem possimus nulla illum accusantium error
+                        ipsum repudiandae mollitia molestias fuga! Blanditiis
+                        illo eos veritatis obcaecati qui illum commodi assumenda
+                        mollitia maiores quasi, unde laborum nisi similique,
+                        quos laudantium! Possimus placeat ut veritatis porro rem
+                        minima, amet libero sit fuga vitae qui deleniti debitis
+                        beatae quos quisquam doloremque tempore dolorem
+                        accusamus dolore quis ipsa nostrum laudantium tenetur!
+                        Distinctio id facilis eum laudantium provident fuga
+                        libero, assumenda molestias nobis cumque velit nostrum
+                        veniam cupiditate itaque impedit voluptates nulla nisi
+                        illum, incidunt perferendis quo. Nihil cumque cupiditate
+                        et facere molestias, nulla corrupti rerum quia libero
+                        similique aperiam, eligendi doloremque, mollitia dolore
+                        ducimus fuga. Magni molestias et eos modi temporibus,
+                        provident vel corrupti, nesciunt quia voluptatem in
+                        quidem numquam amet harum nisi recusandae architecto qui
+                        consectetur? Eos omnis voluptates vitae at ea iste
+                        officia, quos sed magni.
+                    </p>
+                    <p>
+                        Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                        Asperiores, quo aperiam libero commodi nihil, dolore
+                        magni quidem possimus nulla illum accusantium error
+                        ipsum repudiandae mollitia molestias fuga! Blanditiis
+                        illo eos veritatis obcaecati qui illum commodi assumenda
+                        mollitia maiores quasi, unde laborum nisi similique,
+                        quos laudantium! Possimus placeat ut veritatis porro rem
+                        minima, amet libero sit fuga vitae qui deleniti debitis
+                        beatae quos quisquam doloremque tempore dolorem
+                        accusamus dolore quis ipsa nostrum laudantium tenetur!
+                        Distinctio id facilis eum laudantium provident fuga
+                        libero, assumenda molestias nobis cumque velit nostrum
+                        veniam cupiditate itaque impedit voluptates nulla nisi
+                        illum, incidunt perferendis quo. Nihil cumque cupiditate
+                        et facere molestias, nulla corrupti rerum quia libero
+                        similique aperiam, eligendi doloremque, mollitia dolore
+                        ducimus fuga. Magni molestias et eos modi temporibus,
+                        provident vel corrupti, nesciunt quia voluptatem in
+                        quidem numquam amet harum nisi recusandae architecto qui
+                        consectetur? Eos omnis voluptates vitae at ea iste
+                        officia, quos sed magni.
+                    </p>
 
-                <div className="border-b mt-5" />
-            </div>
-
-            <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold text-blue-500">
-                    25 Answers
-                </h2>
-
-                <div>
-                    <Select name="" id="" label="Sort Answers by">
-                        <Option value="Highest votes">
-                            Highest Votes (Default)
-                        </Option>
-                        <Option value="">Lowest Votes</Option>
-                        <Option value="">Most recent</Option>
-                        <Option value="">Oldest</Option>
-                    </Select>
+                    <div className="border-b mt-5" />
                 </div>
-            </div>
 
-            {/* Answer Section */}
-            <Answer />
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
+                    <h2 className="text-xl font-semibold text-blue-500">
+                        25 Answers
+                    </h2>
 
-            {/* Write Answer Section */}
-            <div className="space-y-7">
-                <h2 className="text-xl font-semibold">
-                    Write your answer here
-                </h2>
+                    <div>
+                        <Select name="" id="" label="Sort Answers by">
+                            <Option value="Highest votes">
+                                Highest Votes (Default)
+                            </Option>
+                            <Option value="">Lowest Votes</Option>
+                            <Option value="">Most recent</Option>
+                            <Option value="">Oldest</Option>
+                        </Select>
+                    </div>
+                </div>
 
-                <TextEditor
-                    onEditorChange={(ans, editor) => setAnswer(ans)}
-                    height={400}
-                />
+                {/* Answer Section */}
+                <Answer />
 
-                <div>
-                    <ButtonWithHoverEffect
-                        type="button"
-                        className="w-[200px] rounded-3xl"
-                        onClick={postAnswer}
-                    >
-                        Post an answer
-                    </ButtonWithHoverEffect>
+                {/* Write Answer Section */}
+                <div className="space-y-7">
+                    <h2 className="text-xl font-semibold">
+                        Write your answer here
+                    </h2>
+
+                    <TextEditor
+                        onEditorChange={(ans, editor) => setAnswer(ans)}
+                        height={400}
+                    />
+
+                    <div>
+                        <ButtonWithHoverEffect
+                            type="button"
+                            className="w-[200px] rounded-3xl"
+                            onClick={postAnswer}
+                        >
+                            Post an answer
+                        </ButtonWithHoverEffect>
+                    </div>
                 </div>
             </div>
         </div>
@@ -376,11 +380,16 @@ const Answer = () => {
             </div>
 
             {/* Question's answr */}
-            <div className="text-justify space-y-4">
-                <div
+            <div className="text-justify space-y-4 overflow-x-auto">
+                {/* <div
                     className="unreset"
                     dangerouslySetInnerHTML={{ __html: ans }}
-                />
+                ></div> */}
+
+                <div className="unreset">
+                    <Markdown rehypePlugins={[rehypeRaw]}>{ans}</Markdown>
+                </div>
+
                 <div className="border-b mt-5" />
             </div>
         </div>

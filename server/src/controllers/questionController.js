@@ -1,0 +1,300 @@
+import mongoose from "mongoose";
+import {
+    asyncErrorHandler,
+    sendSuccessResponse,
+    throwError,
+} from "../helpers/index.js";
+import { HttpStatus } from "../constant/constants.js";
+import { Question, Tag, User } from "../schemaModels/model.js";
+import { POINTS_CRITERIA } from "../config/config.js";
+
+export const addQuestion = asyncErrorHandler(async (req, res) => {
+    const { questionTitle, explanation, tags, user } = req.body;
+
+    if (!questionTitle || !explanation || !tags || !user) {
+        throwError({
+            message: "All the mentioned fields are required.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    if (!mongoose.isValidObjectId(user)) {
+        throwError({
+            message: "User ID is not valid.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    let question = new Question({
+        questionTitle,
+        explanation,
+        tags,
+        user,
+    });
+
+    // Starting session for transaction
+    const session = await mongoose.startSession();
+
+    await session.withTransaction(async () => {
+        const isUserExists = await User.findByIdAndUpdate(user, {
+            $inc: {
+                points:
+                    POINTS_CRITERIA.postQuestion +
+                    tags.length * POINTS_CRITERIA.addTag,
+            },
+        }).session(session);
+
+        if (!isUserExists) {
+            throwError({
+                message: "User not found",
+                statusCode: HttpStatus.NOT_FOUND,
+            });
+        }
+
+        question = await question.save({ session });
+
+        // Finds the tag by its name and inc the count by one if there is already and creates new if there is not any.
+        await Promise.all(
+            tags.map((tag) => {
+                return Tag.findOneAndUpdate(
+                    { tagName: tag },
+                    { $inc: { count: 1 } },
+                    { upsert: true, new: true }
+                ).session(session);
+            })
+        );
+    });
+
+    await session.endSession();
+
+    sendSuccessResponse({
+        res,
+        data: question,
+        message: "Your question has been posted successfully.",
+    });
+});
+
+export const getAllQuestions = asyncErrorHandler(async (req, res) => {
+    let questions = await Question.find().populate({
+        path: "user votes.user",
+        select: "name email userImg",
+    });
+
+    // questions = questions.filter((question) => question.user);
+
+    sendSuccessResponse({
+        res,
+        data: questions,
+        message: "All questions are fetched successfully",
+    });
+});
+
+export const deleteQuestion = asyncErrorHandler(async (req, res) => {
+    const questionID = req.params.questionID;
+
+    if (!mongoose.isValidObjectId(questionID)) {
+        throwError({
+            message: "Question does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    // Reduce the count of tags as the question is deleted by user
+    const question = await Question.findById(questionID).select("tags user");
+
+    if (!question) {
+        throwError({
+            message: "Question does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    const session = await mongoose.startSession();
+
+    await session.withTransaction(async () => {
+        await Promise.all([
+            // Deleting Question
+            Question.findByIdAndDelete(questionID).session(session),
+
+            // Decreasing the count of tags
+            ...question.tags.map((tag) => {
+                return Tag.findOneAndUpdate(
+                    { tagName: tag, count: { $gt: 0 } },
+                    {
+                        $inc: { count: -1 },
+                    }
+                ).session(session);
+            }),
+
+            // Decreasing the points of user on deleting the question
+            User.findByIdAndUpdate(question.user, {
+                $inc: { points: POINTS_CRITERIA.deleteAnswer },
+            }).session(session),
+        ]);
+    });
+
+    await session.endSession();
+
+    sendSuccessResponse({
+        res,
+        message: "Question has been deleted successfully.",
+    });
+});
+
+export const updateTheQuestionStatus = asyncErrorHandler(async (req, res) => {
+    const questionID = req.params.questionID;
+
+    if (!mongoose.isValidObjectId(questionID)) {
+        throwError({
+            message: "Question does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    let question = await Question.findById(questionID);
+
+    if (!question) {
+        throwError({
+            message: "Question does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    question.isQuestionClosed = !question.isQuestionClosed;
+
+    question = await question.save();
+
+    sendSuccessResponse({
+        res,
+        data: question,
+        message: "Question status has been updated successfully.",
+    });
+});
+
+export const getQuestionByID = asyncErrorHandler(async (req, res) => {
+    const questionID = req.params.questionID;
+
+    if (!mongoose.isValidObjectId(questionID)) {
+        throwError({
+            message: "Question does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    const [question] = await Promise.all([
+        Question.findById(questionID).lean().populate({
+            path: "user",
+            select: "name userImg",
+        }),
+    ]);
+
+    if (!question) {
+        throwError({
+            message: "Question does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    sendSuccessResponse({
+        res,
+        data: { question },
+        message:
+            "The question details along with answers are fetched successfully.",
+    });
+});
+
+export const voteQuestion = asyncErrorHandler(async (req, res) => {
+    const questionID = req.params.questionID;
+    const { votingStatus, userID } = req.body;
+
+    if (
+        !mongoose.isValidObjectId(questionID) ||
+        !mongoose.isValidObjectId(userID) ||
+        !votingStatus
+    ) {
+        throwError({
+            message:
+                "Question ID, User ID or voting status is missing. Please check it.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    const session = await mongoose.startSession();
+
+    await session.withTransaction(async () => {
+        const question = await Question.findById(questionID).populate({
+            path: "user",
+            select: "name",
+        });
+
+        if (!question) {
+            throwError({
+                message: "Question does not exists.",
+                statusCode: HttpStatus.NOT_FOUND,
+            });
+        }
+
+        if (!question.user) {
+            throwError({
+                message: "Cannot vote as Question's author does not exists.",
+                statusCode: HttpStatus.BAD_REQUEST,
+            });
+        }
+
+        if (question.user._id.toString() === userID) {
+            throwError({
+                message: "Question's author cannot vote to his/her question",
+                statusCode: HttpStatus.BAD_REQUEST,
+            });
+        }
+
+        const userVoteIndex = question.votes.findIndex(
+            (vote) => vote.user.toString() === userID
+        );
+
+        let userIsRemovingVote = false;
+
+        if (userVoteIndex === -1) {
+            question.votes.push({ votingStatus, user: userID });
+        } else {
+            userIsRemovingVote =
+                question.votes[userVoteIndex].votingStatus === votingStatus;
+            /**
+             * If user has upvote --> downvote and vice versa
+             * if user has upvote or downvote and new voting status is same as previous then it will remove the voting status
+             */
+            question.votes[userVoteIndex].votingStatus = userIsRemovingVote
+                ? ""
+                : votingStatus;
+        }
+
+        await Promise.all([
+            question.save({ session }),
+
+            // Increasing or decreasing the point of author
+            User.findByIdAndUpdate(question.user, {
+                $inc: {
+                    points: userIsRemovingVote
+                        ? -POINTS_CRITERIA[votingStatus]
+                        : POINTS_CRITERIA[votingStatus],
+                },
+            }).session(session),
+
+            // Increasing or decreasing the point of voter
+            User.findByIdAndUpdate(userID, {
+                $inc: {
+                    points: userIsRemovingVote
+                        ? POINTS_CRITERIA.removeVote
+                        : POINTS_CRITERIA.vote,
+                },
+            }).session(session),
+        ]);
+    });
+
+    await session.endSession();
+
+    sendSuccessResponse({
+        res,
+        message: "Your vote has been recorded successfully.",
+    });
+});

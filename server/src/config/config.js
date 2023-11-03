@@ -20,3 +20,18 @@ export const STATIC_FOLDER = "./public";
 export const ROLE_ENUM = ["admin", "doctor"];
 
 export const TOKEN_COOKIE_NAME = "authToken";
+
+export const POINTS_CRITERIA = {
+    postQuestion: 20,
+    postAnswer: 20,
+    correctAnswer: 20,
+    markCorrectAnswer: 5,
+    vote: 1,
+    upvote: 10,
+    addTag: 2,
+    postEvent: 20,
+    downvote: -3,
+    deleteAnswer: -5, // Per vote
+    deleteQuestion: -7, // Per ans
+    removeVote: -5,
+};

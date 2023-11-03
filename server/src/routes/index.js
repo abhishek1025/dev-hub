@@ -1,18 +1,33 @@
 import express from "express";
 import userRouter from "./userRoutes.js";
 import authRouter from "./authRoutes.js";
+import questionRouter from "./questionRoutes.js";
+import tagRouter from "./tagRoutes.js";
+import answerRouter from "./answerRoutes.js";
 
 const apiRouter = express.Router();
 
 const apiRoutes = [
-  {
-    router: userRouter,
-    path: "/users",
-  },
-  {
-    router: authRouter,
-    path: "/auth",
-  },
+    {
+        router: userRouter,
+        path: "/users",
+    },
+    {
+        router: authRouter,
+        path: "/auth",
+    },
+    {
+        router: questionRouter,
+        path: "/questions",
+    },
+    {
+        router: answerRouter,
+        path: "/answers",
+    },
+    {
+        router: tagRouter,
+        path: "/tags",
+    },
 ];
 
 apiRoutes.forEach((route) => apiRouter.use(route.path, route.router));

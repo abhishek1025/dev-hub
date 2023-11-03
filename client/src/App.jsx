@@ -17,8 +17,8 @@ function App() {
             <Route path="verification" element={<EmailVerificationPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/" element={<AppLayout />}>
-                <Route index element={<HomePage />} />
                 <Route path="questions/:id" element={<QuestionSummary />} />
+                <Route index element={<HomePage />} />
                 <Route path="jobs" element={<Jobs />} />
                 <Route path="collections" element={<Collections />} />
                 <Route path="ask-question" element={<AskQuestion />} />
