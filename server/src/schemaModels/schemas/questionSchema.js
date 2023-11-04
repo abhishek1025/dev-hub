@@ -1,4 +1,5 @@
 import { mongoose } from "mongoose";
+import { Answer } from "../model.js";
 
 const questionSchema = new mongoose.Schema(
     {
@@ -38,7 +39,7 @@ const questionSchema = new mongoose.Schema(
     {
         timestamps: true,
         toJSON: { virtuals: true },
-        toObject: { virtuals: true },
+        toJson: { virtuals: true },
     }
 );
 

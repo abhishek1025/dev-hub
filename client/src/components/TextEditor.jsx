@@ -4,7 +4,7 @@ import { EDITOR_API_KEY } from "../config";
 import { useState } from "react";
 import { ThreeDots } from "react-loader-spinner";
 
-const TextEditor = ({ onEditorChange, height }) => {
+const TextEditor = ({ onEditorChange, height}) => {
     // const [displayLoader, setDisplayLoader] = useState(false);
 
     // if (displayLoader) {

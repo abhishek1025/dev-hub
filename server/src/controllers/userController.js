@@ -234,6 +234,34 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
     });
 });
 
+export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
+    const { _id: userID } = req.user;
+
+
+    // checking if user id is valid mongoose _id
+    if (!mongoose.Types.ObjectId.isValid(userID)) {
+        throwError({
+            message: "User does not exists",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    let user = await User.findById(userID);
+
+    if (!user) {
+        throwError({
+            message: "User not found",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    sendSuccessResponse({
+        res,
+        data: user,
+        message: "User detail is fetched successfully",
+    });
+});
+
 export const verifyUser = asyncErrorHandler(async (req, res) => {
     const { email } = req.user;
     const authToken = req.authToken;

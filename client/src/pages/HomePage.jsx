@@ -5,32 +5,37 @@ import { AiOutlineLike } from "react-icons/ai";
 import { FaRegCommentDots } from "react-icons/fa";
 import { HiOutlineEye } from "react-icons/hi";
 import moment from "moment";
+import { useQuery } from "react-query";
+import { getRequest } from "../utils/api";
+import Loader from "components/Loader";
 
 const HomePage = () => {
-    const questions = [
-        {
-            questionTitle: "Optimizing CSS Delivery in a Web Application?",
-            askedDate: "Tue Oct 31 2023 10:35:25 GMT+0545 (Nepal Time)",
-            votes: 12,
-            answers: 8,
-            views: 800,
-            tags: ["Javascript", "React Js", "Programming"],
-            user: {
-                name: "Abhishek Shrestha",
-            },
-        },
-        {
-            questionTitle: "Implementing Dark Mode in a React App?",
-            askedDate: "2023-10-15 9:00 PM",
-            votes: 18,
-            answers: 15,
-            views: 1200,
-            tags: ["Javascript", "React Js", "Programming"],
-            user: {
-                name: "Abhishek Shrestha",
-            },
-        },
-    ];
+    const {
+        isLoading,
+        isError,
+        error,
+        data: resData,
+    } = useQuery("questions", () => getRequest({ endpoint: "/questions" }));
+
+    if (isLoading) {
+        return <Loader />;
+    }
+
+    const questions = resData?.data;
+
+    const countVotes = (votes) => {
+        const upVotes = votes.filter(
+            (vote) => vote.votingStatus === "upvote"
+        ).length;
+        const downVotes = votes.filter(
+            (vote) => vote.votingStatus === "downvote"
+        ).length;
+
+        return {
+            upVotes,
+            downVotes,
+        };
+    };
 
     return (
         <div className="flex gap-x-7">
@@ -51,20 +56,20 @@ const HomePage = () => {
                 <section className="space-y-7 mt-5">
                     {questions.map(
                         ({
+                            _id,
                             questionTitle,
-                            askedDate,
                             votes,
-                            answers,
-                            views,
                             tags,
                             user,
+                            createdAt,
+                            answersCount,
                         }) => {
                             return (
                                 <div
                                     key={uuidv4()}
                                     className="border bg-gray-100 px-2 md:px-4 py-3 space-y-7 md:space-y-5 rounded"
                                 >
-                                    <Link to="">
+                                    <Link to={`/questions/${_id}`}>
                                         <h2 className="text-lg font-semibold">
                                             {questionTitle}
                                         </h2>
@@ -90,7 +95,7 @@ const HomePage = () => {
                                                 <AiOutlineLike />
                                                 <span className="text-xs">
                                                     {" "}
-                                                    {votes} Votes
+                                                    {countVotes(votes).upVotes} Votes
                                                 </span>
                                             </div>
 
@@ -98,14 +103,14 @@ const HomePage = () => {
                                                 <FaRegCommentDots />
                                                 <span className="text-xs">
                                                     {" "}
-                                                    {answers} answers
+                                                    {answersCount} answers
                                                 </span>
                                             </div>
 
                                             <div className="flex items-center gap-x-1 text-sm">
                                                 <HiOutlineEye />
                                                 <span className="text-xs">
-                                                    {views} views
+                                                    2.2K views
                                                 </span>
                                             </div>
                                         </div>
@@ -132,7 +137,7 @@ const HomePage = () => {
                                             <p className="text-xs">
                                                 asked{" "}
                                                 {moment(
-                                                    new Date(askedDate)
+                                                    new Date(createdAt)
                                                 ).fromNow()}{" "}
                                             </p>
                                         </div>

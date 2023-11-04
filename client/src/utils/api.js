@@ -1,11 +1,14 @@
 import axios from "axios";
+import { getAuthTokenFromCookie } from "./handleCookies";
 
-const SERVER_URL = "http://localhost:3000";
+// const SERVER_URL = "http://localhost:3000";
+
+const authToken = getAuthTokenFromCookie();
 
 const axiosInstance = axios.create({
     baseURL: "/api",
     headers: {
-        Authorization: `Bearer token`,
+        Authorization: `Bearer ${authToken}`,
     },
 });
 

@@ -5,7 +5,7 @@ import {
     throwError,
 } from "../helpers/index.js";
 import { HttpStatus } from "../constant/constants.js";
-import { Question, Tag, User } from "../schemaModels/model.js";
+import { Answer, Question, Tag, User } from "../schemaModels/model.js";
 import { POINTS_CRITERIA } from "../config/config.js";
 
 export const addQuestion = asyncErrorHandler(async (req, res) => {
@@ -75,10 +75,45 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 });
 
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
-    let questions = await Question.find().populate({
-        path: "user votes.user",
-        select: "name email userImg",
-    });
+    let questions = await Question.aggregate([
+        {
+            $lookup: {
+                from: "answers",
+                localField: "_id",
+                foreignField: "question",
+                as: "answers",
+            },
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "user",
+                foreignField: "_id",
+                as: "user",
+            },
+        },
+        {
+            $addFields: {
+                answersCount: { $size: "$answers" },
+                user: { $arrayElemAt: ["$user", 0] },
+            },
+        },
+        {
+            $project: {
+                answers: 0,
+                "user._id": 0,
+                "user.verificationCode": 0,
+                "user.socialMediaLinks": 0,
+                "user.isVerified": 0,
+                "user.address": 0,
+                "user.points": 0,
+                "user.createdAt": 0,
+                "user.updatedAt": 0,
+                "user.password": 0,
+                "user.__v": 0,
+            },
+        },
+    ]);
 
     // questions = questions.filter((question) => question.user);
 
@@ -181,8 +216,12 @@ export const getQuestionByID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const [question] = await Promise.all([
-        Question.findById(questionID).lean().populate({
+    const [question, answers] = await Promise.all([
+        Question.findById(questionID).populate({
+            path: "user",
+            select: "name userImg",
+        }),
+        Answer.find({ question: questionID }).populate({
             path: "user",
             select: "name userImg",
         }),
@@ -197,7 +236,7 @@ export const getQuestionByID = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        data: { question },
+        data: { question, answers },
         message:
             "The question details along with answers are fetched successfully.",
     });
@@ -218,6 +257,9 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
             statusCode: HttpStatus.NOT_FOUND,
         });
     }
+
+    let results = [];
+    let userIsRemovingVote = false;
 
     const session = await mongoose.startSession();
 
@@ -252,8 +294,6 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
             (vote) => vote.user.toString() === userID
         );
 
-        let userIsRemovingVote = false;
-
         if (userVoteIndex === -1) {
             question.votes.push({ votingStatus, user: userID });
         } else {
@@ -268,7 +308,7 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
                 : votingStatus;
         }
 
-        await Promise.all([
+        results = await Promise.all([
             question.save({ session }),
 
             // Increasing or decreasing the point of author
@@ -295,6 +335,9 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        message: "Your vote has been recorded successfully.",
+        data: results[0],
+        message: `Your vote has been ${
+            userIsRemovingVote ? "removed" : "recorded"
+        } successfully.`,
     });
 });

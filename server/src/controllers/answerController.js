@@ -105,8 +105,8 @@ export const deleteAnswer = asyncErrorHandler(async (req, res) => {
 
     const session = await mongoose.startSession();
 
-    session.withTransaction(async () => {
-        const totalVotes = answer.votes.length || 3;
+    await session.withTransaction(async () => {
+        const totalVotes = answer.votes.length > 2 ? answer.votes.length : 2;
         await Promise.all([
             Answer.findOneAndDelete(answerID).session(session),
             User.findByIdAndUpdate(answer.user, {
@@ -114,6 +114,8 @@ export const deleteAnswer = asyncErrorHandler(async (req, res) => {
             }),
         ]);
     });
+
+    await session.endSession();
 
     sendSuccessResponse({
         res,
@@ -159,6 +161,9 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    let results = [];
+    let userIsRemovingVote = false;
+
     const session = await mongoose.startSession();
 
     await session.withTransaction(async () => {
@@ -175,7 +180,6 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
             });
         }
 
-        
         if (!answer.user) {
             throwError({
                 message: "Cannot vote as answer's author does not exists.",
@@ -194,8 +198,6 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
             (vote) => vote.user.toString() === userID
         );
 
-        let userIsRemovingVote = false;
-
         if (userVoteIndex === -1) {
             answer.votes.push({ votingStatus, user: userID });
         } else {
@@ -210,9 +212,8 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
                 : votingStatus;
         }
 
-        await Promise.all([
+        results = await Promise.all([
             answer.save({ session }),
-
             // Increasing or decreasing the point of author
             User.findByIdAndUpdate(answer.user, {
                 $inc: {
@@ -237,6 +238,9 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        message: "Your vote has been recorded successfully.",
+        data: results[0],
+        message: `Your vote has been ${
+            userIsRemovingVote ? "removed" : "recorded"
+        } successfully.`,
     });
 });

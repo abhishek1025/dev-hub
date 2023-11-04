@@ -49,7 +49,6 @@ export const login = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    // Cannot send password to frontend because of security issues
     const userInfoForToken = { name: user.name, _id: user._id };
 
     const authToken = generateAuthToken(userInfoForToken);

@@ -3,11 +3,14 @@ import { LuChevronLast, LuChevronFirst } from "react-icons/lu";
 import { useContext, createContext, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { CiLogin } from "react-icons/ci";
+import useUserAuthContext from "../utils/hooks/useUserAuthContext";
 
 const SidebarContext = createContext();
 
 export const Sidebar = ({ children }) => {
     const [expanded, setExpanded] = useState(false);
+
+    const { authToken } = useUserAuthContext();
 
     const handleSidebarExansion = () => {
         if (window.screen.width >= 1100) {
@@ -16,11 +19,7 @@ export const Sidebar = ({ children }) => {
     };
 
     return (
-        <aside
-            className={`h-screen ${
-                expanded ? "w-72" : "w-[90px]"
-            } transition-all`}
-        >
+        <aside className={`h-screen ${expanded ? "w-72" : "w-[90px]"} transition-all`}>
             <nav className="h-full flex flex-col bg-white border-r shadow-sm">
                 <div
                     className={`p-4 pb-2 flex  items-center ${
@@ -65,26 +64,49 @@ export const Sidebar = ({ children }) => {
                     </ul>
                 </SidebarContext.Provider>
 
-                <Link to="/authentication">
-                    <div
-                        className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 ${
-                            expanded ? "" : "justify-center"
-                        }`}
-                    >
-                        <CiLogin size="25px" />
-
+                {authToken ? (
+                    <Link to="">
                         <div
-                            className={`
-                            flex justify-between items-center
-                            overflow-hidden transition-all ${
-                                expanded ? "w-full ml-3" : "w-0 overflow-hidden"
-                            }
-                        `}
+                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 ${
+                                expanded ? "" : "justify-center"
+                            }`}
                         >
-                            Sign In
+                            <CiLogin size="25px" className="rotate-180" />
+
+                            <div
+                                className={`
+                                flex justify-between items-center
+                                overflow-hidden transition-all ${
+                                    expanded ? "w-full ml-3" : "w-0 overflow-hidden"
+                                }
+                            `}
+                            >
+                                Sign Out
+                            </div>
                         </div>
-                    </div>
-                </Link>
+                    </Link>
+                ) : (
+                    <Link to="/authentication">
+                        <div
+                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 ${
+                                expanded ? "" : "justify-center"
+                            }`}
+                        >
+                            <CiLogin size="25px" />
+
+                            <div
+                                className={`
+                                flex justify-between items-center
+                                overflow-hidden transition-all ${
+                                    expanded ? "w-full ml-3" : "w-0 overflow-hidden"
+                                }
+                            `}
+                            >
+                                Sign In
+                            </div>
+                        </div>
+                    </Link>
+                )}
             </nav>
         </aside>
     );

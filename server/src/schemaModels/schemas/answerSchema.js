@@ -28,7 +28,7 @@ const answerSchema = new Schema(
     },
     {
         timestamps: true,
-        toJson: { virtauls: true },
+        toJSON: { virtuals: true },
         toObject: { virtuals: true },
     }
 );
