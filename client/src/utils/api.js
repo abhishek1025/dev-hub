@@ -20,6 +20,7 @@ export const getRequest = async ({ endpoint }) => {
         if (error.response) {
             return error.response.data;
         }
+
         throw new Error(error.message);
     }
 };

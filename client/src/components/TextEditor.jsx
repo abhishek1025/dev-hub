@@ -1,28 +1,12 @@
 import { Editor } from "@tinymce/tinymce-react";
 import { PropTypes } from "prop-types";
 import { EDITOR_API_KEY } from "../config";
-import { useState } from "react";
-import { ThreeDots } from "react-loader-spinner";
 
-const TextEditor = ({ onEditorChange, height}) => {
-    // const [displayLoader, setDisplayLoader] = useState(false);
-
-    // if (displayLoader) {
-    //     return (
-    //         <ThreeDots
-    //             height="80"
-    //             width="80"
-    //             radius="9"
-    //             color="#4fa94d"
-    //             ariaLabel="three-dots-loading"
-    //             wrapperStyle={{}}
-    //             wrapperClassName=""
-    //             visible={true}
-    //         />
-    //     );
-    // }
+const TextEditor = ({ height, value, setValue }) => {
     return (
         <Editor
+            value={value}
+            // onInit={(evt, editor) => (textEditorRef.current = editor)}
             apiKey={EDITOR_API_KEY}
             init={{
                 plugins:
@@ -39,13 +23,14 @@ const TextEditor = ({ onEditorChange, height}) => {
 
                 height,
             }}
-            onEditorChange={onEditorChange}
+            onEditorChange={(newValue, editor) => setValue(newValue)}
         />
     );
 };
 
 TextEditor.propTypes = {
-    onEditorChange: PropTypes.func.isRequired,
+    value: PropTypes.string.isRequired,
+    setValue: PropTypes.func.isRequired,
     height: PropTypes.number.isRequired,
 };
 

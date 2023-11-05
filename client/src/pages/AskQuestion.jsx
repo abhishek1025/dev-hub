@@ -1,28 +1,29 @@
-import TextEditor from "../components/TextEditor";
 import { Input } from "@material-tailwind/react";
-import { NormalButton } from "components/Buttons";
+
 import { useState } from "react";
 import { RxCross2 } from "react-icons/rx";
 import { v4 as uuvid4 } from "uuid";
-import useUserAuthContext from "utils/hooks/useUserAuthContext";
-import Loader from "../components/Loader";
-import { postRequest } from "../utils/api";
-import { showNotification } from "utils/alerts";
+
+import { NormalButton, Loader, TextEditor } from "@components";
+import { usePostQuestion, useUserAuthContext } from "../utils/hooks";
 
 const AskQuestion = () => {
     const { currentUser } = useUserAuthContext();
 
+    const [questionTitle, setQuestionTitle] = useState("");
+    const [explanation, setExplanation] = useState("");
+    const [tags, setTags] = useState([]);
     const [tag, setTag] = useState("");
-    const [error, setError] = useState(false);
-    const [displayLoader, setDisplayLoader] = useState(false);
 
-    const defaultQuestionInfo = {
-        questionTitle: "",
-        explanation: "",
-        tags: [],
+    const [error, setError] = useState(false);
+
+    const resetForm = () => {
+        setQuestionTitle("");
+        setTags([]);
+        setExplanation("");
     };
 
-    const [questionInfo, setQuestionInfo] = useState(defaultQuestionInfo);
+    const { mutate, isLoading } = usePostQuestion(resetForm);
 
     const minCharCounts = {
         questionTitle: 20,
@@ -30,27 +31,13 @@ const AskQuestion = () => {
         tags: 3,
     };
 
-    const questionInfoChangeHandler = (key, value) => {
-        let oldTags = questionInfo[key];
-
-        if (key === "tags") {
-            value = [...oldTags, value];
-        }
-
-        setQuestionInfo((prevQuestionInfo) => {
-            return { ...prevQuestionInfo, [key]: value };
-        });
-    };
-
     const addTags = (e) => {
         e.preventDefault();
-        questionInfoChangeHandler("tags", tag);
+        setTags((prevTag) => [...prevTag, tag]);
         setTag("");
     };
 
     const postQuestion = async () => {
-        const { questionTitle, explanation, tags } = questionInfo;
-
         if (
             questionTitle.split("").length < minCharCounts.questionTitle ||
             explanation.split("").length < minCharCounts.explanation ||
@@ -60,50 +47,23 @@ const AskQuestion = () => {
             return;
         }
 
-        setDisplayLoader(true);
         setError(false);
 
-        const res = await postRequest({
-            endpoint: "/questions",
-            data: {
-                questionTitle,
-                explanation,
-                tags,
-                user: currentUser?._id,
-            },
-        });
-
-        setDisplayLoader(false);
-
-        if (res.ok) {
-            showNotification({
-                icon: "success",
-                title: "Success!",
-                message: res.message,
-            });
-            setQuestionInfo(defaultQuestionInfo);
-            return;
-        }
-
-        showNotification({
-            icon: "error",
-            title: "Error!",
-            message: res.message,
+        mutate({
+            questionTitle,
+            explanation,
+            tags,
+            user: currentUser?._id,
         });
     };
 
     const deleteTag = (tagName) => () => {
-        setQuestionInfo((prevQuestionInfo) => {
-            return {
-                ...prevQuestionInfo,
-                tags: prevQuestionInfo.tags.filter((tag) => tag !== tagName),
-            };
-        });
+        setTags((prevTags) => prevTags.filter((tag) => tag !== tagName));
     };
 
     return (
         <>
-            {displayLoader && <Loader />}
+            {isLoading && <Loader />}
 
             <div>
                 <h1 className="text-center md:text-left text-3xl font-bold">
@@ -115,27 +75,22 @@ const AskQuestion = () => {
                         <Input
                             label="Question title"
                             type="text"
-                            onChange={(e) =>
-                                questionInfoChangeHandler(
-                                    "questionTitle",
-                                    e.target.value
-                                )
-                            }
-                            value={questionInfo.questionTitle}
+                            onChange={(e) => setQuestionTitle(e.target.value)}
+                            value={questionTitle}
                             required
                         />
                         <p className="text-gray-700 text-sm">
-                            Be specific and imagine you’re asking a question to
-                            another person.
+                            Be specific and imagine you’re asking a question to another
+                            person.
                         </p>
 
                         {/* Error Message */}
                         {error &&
-                            questionInfo.questionTitle.split("").length <
+                            questionTitle.split("").length <
                                 minCharCounts.questionTitle && (
                                 <p className="text-red-600 text-xs">
-                                    Minimum {minCharCounts.questionTitle}{" "}
-                                    characters required.
+                                    Minimum {minCharCounts.questionTitle} characters
+                                    required.
                                 </p>
                             )}
                     </section>
@@ -147,28 +102,22 @@ const AskQuestion = () => {
                         </label>
 
                         <TextEditor
-                            onEditorChange={(explanation, editor) =>
-                                questionInfoChangeHandler(
-                                    "explanation",
-                                    explanation
-                                )
-                            }
+                            value={explanation}
+                            setValue={setExplanation}
                             height={300}
                         />
 
                         <p className="text-gray-700 text-sm">
-                            Introduce the problem and expand on what you put in
-                            the title. Minimum {minCharCounts.explanation}{" "}
-                            characters
+                            Introduce the problem and expand on what you put in the title.
+                            Minimum {minCharCounts.explanation} characters
                         </p>
 
                         {/* Error Message */}
                         {error &&
-                            questionInfo.explanation.split("").length <
-                                minCharCounts.explanation && (
+                            explanation.split("").length < minCharCounts.explanation && (
                                 <p className="text-red-600 text-xs">
-                                    Minimum {minCharCounts.explanation}{" "}
-                                    characters required.
+                                    Minimum {minCharCounts.explanation} characters
+                                    required.
                                 </p>
                             )}
                     </section>
@@ -184,23 +133,21 @@ const AskQuestion = () => {
                             />
 
                             <p className="text-gray-700 text-sm">
-                                Add up to {minCharCounts.tags} tags to describe
-                                what your question is about.
+                                Add up to {minCharCounts.tags} tags to describe what your
+                                question is about.
                             </p>
 
                             {/* Error Message */}
-                            {error &&
-                                questionInfo.tags.length <
-                                    minCharCounts.tags && (
-                                    <p className="text-red-600 text-xs">
-                                        Add at least {minCharCounts.tags}
-                                    </p>
-                                )}
+                            {error && tags.length < minCharCounts.tags && (
+                                <p className="text-red-600 text-xs">
+                                    Add at least {minCharCounts.tags}
+                                </p>
+                            )}
                         </section>
 
-                        {questionInfo.tags.length !== 0 && (
+                        {tags.length !== 0 && (
                             <div className="mt-5 flex gap-x-3 gap-y-4 flex-wrap">
-                                {questionInfo.tags.map((tag) => (
+                                {tags.map((tag) => (
                                     <section
                                         className="space-x-3 border bg-white shadow-lg p-2 inline-flex items-center"
                                         key={uuvid4()}

@@ -1,10 +1,10 @@
 import { Input } from "@material-tailwind/react";
-import { ButtonWithHoverEffect, NormalButton } from "components/Buttons";
-import Loader from "components/Loader";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { showNotification } from "utils/alerts";
-import { postRequest } from "utils/api";
+
+import { showNotification, postRequest } from "@utils";
+
+import { ButtonWithHoverEffect, NormalButton, Loader } from "@components";
 
 const ForgotPasswordPage = () => {
     const [email, setEmail] = useState("");
@@ -102,21 +102,17 @@ const ForgotPasswordPage = () => {
 
             <div className="bg-gray-400 h-[100vh] flex items-center justify-center">
                 <div className="bg-white w-[90%] md:w-[60%] lg:w-[40%] border-gray-400 rounded px-5 py-8">
-                    <h1 className="text-3xl font-bold text-center">
-                        Forgot Password
-                    </h1>
+                    <h1 className="text-3xl font-bold text-center">Forgot Password</h1>
 
                     {isVerificationCodeSent ? (
                         <p className="text-center text-gray-600 text-sm mt-4">
-                            ** The code will be sent to the email will be
-                            expired within{" "}
+                            ** The code will be sent to the email will be expired within{" "}
                             <span className="text-red-500">5 minutes</span>
                             **
                         </p>
                     ) : (
                         <p className="text-center text-gray-600 text-sm mt-4">
-                            ** The code will be sent to the email you entered!
-                            **
+                            ** The code will be sent to the email you entered! **
                         </p>
                     )}
 
@@ -136,9 +132,7 @@ const ForgotPasswordPage = () => {
                                     type="text"
                                     label="Code"
                                     name="verificationCode"
-                                    onChange={(e) =>
-                                        setVerificationCode(e.target.value)
-                                    }
+                                    onChange={(e) => setVerificationCode(e.target.value)}
                                     value={verificationCode}
                                     required
                                 />
@@ -147,9 +141,7 @@ const ForgotPasswordPage = () => {
                                     type="password"
                                     label="password"
                                     name="password"
-                                    onChange={(e) =>
-                                        setPassword(e.target.value)
-                                    }
+                                    onChange={(e) => setPassword(e.target.value)}
                                     value={password}
                                     autoComplete="off"
                                     required
@@ -183,9 +175,7 @@ const ForgotPasswordPage = () => {
                                 <>
                                     <NormalButton
                                         type="button"
-                                        onClick={() =>
-                                            navigate("/authentication")
-                                        }
+                                        onClick={() => navigate("/authentication")}
                                     >
                                         Cancel
                                     </NormalButton>

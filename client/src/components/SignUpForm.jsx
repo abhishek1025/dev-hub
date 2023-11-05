@@ -1,9 +1,10 @@
 import { Input } from "@material-tailwind/react";
-import { NormalButton } from "components/Buttons";
 import { PropTypes } from "prop-types";
 import { useState } from "react";
-import { postRequest } from "utils/api";
-import { showNotification } from "utils/alerts";
+
+import { NormalButton } from "@components";
+
+import { postRequest, showNotification } from "@utils";
 
 const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const defaultUserInfo = {
@@ -64,10 +65,7 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
     };
 
     return (
-        <form
-            className="sign-up-form w-full lg:w-[80%]"
-            onSubmit={submitHandler}
-        >
+        <form className="sign-up-form w-full lg:w-[80%]" onSubmit={submitHandler}>
             {/* Sign up form title */}
             <div>
                 <h2 className="font-bold text-2xl">Create your account</h2>
@@ -132,9 +130,7 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
                     type="button"
                     onClick={() => {
                         if (authPageContainerRef.current) {
-                            authPageContainerRef.current.classList.remove(
-                                "sign-up-mode"
-                            );
+                            authPageContainerRef.current.classList.remove("sign-up-mode");
                         }
                     }}
                 >

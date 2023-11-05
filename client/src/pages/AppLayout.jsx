@@ -1,9 +1,9 @@
-import Header from "components/Header";
-import { Sidebar, SidebarItem } from "components/Sidebar";
+
 import { v4 as uuidv4 } from "uuid";
 import { Outlet } from "react-router-dom";
 import { SIDEBAR_LINKS } from "../constants/SidebarLinks";
-import BottomNavBar from "components/BottomNavBar";
+
+import { Sidebar, SidebarItem, BottomNavBar, Header } from "@components";
 
 const AppLayout = () => {
     const mobileView = window.screen.width < 768;

@@ -1,35 +1,50 @@
-import { v4 as uuidv4 } from "uuid";
-import { ButtonWithHoverEffect } from "components/Buttons";
-import { Link } from "react-router-dom";
+import moment from "moment";
 import { AiOutlineLike } from "react-icons/ai";
 import { FaRegCommentDots } from "react-icons/fa";
 import { HiOutlineEye } from "react-icons/hi";
-import moment from "moment";
-import { useQuery } from "react-query";
-import { getRequest } from "../utils/api";
-import Loader from "components/Loader";
+import { Link } from "react-router-dom";
+import { v4 as uuidv4 } from "uuid";
+
+import { ButtonWithHoverEffect } from "@components";
+
+import { useGetQuestions } from "@utils/hooks";
+import { QSkeletonLoader } from "@components/SkeletonLoaders";
 
 const HomePage = () => {
-    const {
-        isLoading,
-        isError,
-        error,
-        data: resData,
-    } = useQuery("questions", () => getRequest({ endpoint: "/questions" }));
+    const { isLoading, data: resData } = useGetQuestions();
 
     if (isLoading) {
-        return <Loader />;
+        return (
+            <div className="flex gap-x-7 border">
+                <div className="flex-1 px-2 md:px-5 py-5 md:p-5 bg-white space-y-7">
+
+                    <section className="flex items-center justify-center md:justify-between">
+                        <h1 className="text-3xl font-bold">All Questions</h1>
+
+                        <Link to="/ask-question">
+                            <ButtonWithHoverEffect
+                                className="hidden md:block px-7 rounded-3xl"
+                                type="button"
+                            >
+                                Ask a question
+                            </ButtonWithHoverEffect>
+                        </Link>
+                    </section>
+
+                    <QSkeletonLoader />
+                    <QSkeletonLoader />
+                    <QSkeletonLoader />
+                </div>
+                <div className="w-[24%] bg-white border hidden lg:block"></div>
+            </div>
+        );
     }
 
     const questions = resData?.data;
 
     const countVotes = (votes) => {
-        const upVotes = votes.filter(
-            (vote) => vote.votingStatus === "upvote"
-        ).length;
-        const downVotes = votes.filter(
-            (vote) => vote.votingStatus === "downvote"
-        ).length;
+        const upVotes = votes.filter((vote) => vote.votingStatus === "upvote").length;
+        const downVotes = votes.filter((vote) => vote.votingStatus === "downvote").length;
 
         return {
             upVotes,
@@ -45,7 +60,7 @@ const HomePage = () => {
 
                     <Link to="/ask-question">
                         <ButtonWithHoverEffect
-                            className="hidden md:visible px-7 rounded-3xl"
+                            className="hidden md:block px-7 rounded-3xl"
                             type="button"
                         >
                             Ask a question
@@ -136,9 +151,7 @@ const HomePage = () => {
 
                                             <p className="text-xs">
                                                 asked{" "}
-                                                {moment(
-                                                    new Date(createdAt)
-                                                ).fromNow()}{" "}
+                                                {moment(new Date(createdAt)).fromNow()}{" "}
                                             </p>
                                         </div>
                                     </section>

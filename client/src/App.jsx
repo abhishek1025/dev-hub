@@ -1,17 +1,20 @@
-import AuthenticationPage from "pages/authentication-page/AuthenticationPage";
+import AuthenticationPage from "@pages/authentication-page/AuthenticationPage";
 import { Route, Routes } from "react-router-dom";
 import "./App.scss";
-import EmailVerificationPage from "pages/EmailVerificationPage";
-import ForgotPasswordPage from "pages/ForgotPasswordPage";
-import AppLayout from "pages/AppLayout";
-import Jobs from "pages/Jobs";
-import Collections from "pages/Collections";
-import HomePage from "pages/HomePage";
-import AskQuestion from "./pages/AskQuestion";
-import QuestionSummary from "./pages/QuestionSummary";
+
+import {
+    EmailVerificationPage,
+    ForgotPasswordPage,
+    AppLayout,
+    Jobs,
+    Collections,
+    HomePage,
+    AskQuestion,
+    QuestionSummary,
+    PageNotFound,
+} from "@pages";
 
 function App() {
-
     return (
         <Routes>
             <Route path="authentication" element={<AuthenticationPage />} />
@@ -24,6 +27,7 @@ function App() {
                 <Route path="collections" element={<Collections />} />
                 <Route path="ask-question" element={<AskQuestion />} />
             </Route>
+            <Route path="/*" element={<PageNotFound />} />
         </Routes>
     );
 }

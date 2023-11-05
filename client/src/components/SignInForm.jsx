@@ -1,12 +1,14 @@
 import { Input } from "@material-tailwind/react";
-import { NormalButton } from "components/Buttons";
 import PropTypes from "prop-types";
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { postRequest } from "utils/api";
-import { showNotification } from "utils/alerts";
+import { Link, useNavigate } from "react-router-dom";
+
+import { NormalButton } from "@components";
+import { postRequest, showNotification } from "@utils";
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
+    const navigate = useNavigate();
+
     const defaultAuthInfo = {
         email: "",
         password: "",
@@ -40,7 +42,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             });
 
             setAuthInfo(defaultAuthInfo);
-
+            navigate("/", { replace: true });
             return;
         }
 
@@ -52,10 +54,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     };
 
     return (
-        <form
-            onSubmit={submitHandler}
-            className="sign-in-form w-full lg:w-[80%]"
-        >
+        <form onSubmit={submitHandler} className="sign-in-form w-full lg:w-[80%]">
             <div>
                 <h2 className="font-bold text-2xl">Sign in</h2>
                 <p className="text-gray-600 text-sm mt-1">
@@ -85,9 +84,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
             <div className="mt-2 mb-6 ">
                 <Link to="/forgot-password">
-                    <span className="mt-3 text-blue-600">
-                        forgotten password ?
-                    </span>
+                    <span className="mt-3 text-blue-600">forgotten password ?</span>
                 </Link>
             </div>
 
@@ -102,9 +99,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
                     type="button"
                     onClick={() => {
                         if (authPageContainerRef.current) {
-                            authPageContainerRef.current.classList.add(
-                                "sign-up-mode"
-                            );
+                            authPageContainerRef.current.classList.add("sign-up-mode");
                         }
                     }}
                 >

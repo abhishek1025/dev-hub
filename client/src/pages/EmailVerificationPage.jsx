@@ -1,14 +1,14 @@
 /* eslint-disable no-unused-vars */
 import { Input } from "@material-tailwind/react";
-import { ButtonWithHoverEffect, NormalButton } from "components/Buttons";
-import Loader from "components/Loader";
 import { useEffect, useState } from "react";
 import { BsCheck2Circle } from "react-icons/bs";
 import { RxCrossCircled } from "react-icons/rx";
 import Modal from "react-modal";
 import { Link, useSearchParams } from "react-router-dom";
-import { showNotification } from "utils/alerts";
-import { postRequest } from "utils/api";
+
+import { showNotification, postRequest } from "@utils";
+
+import { ButtonWithHoverEffect, NormalButton, Loader } from "@components";
 
 const EmailVerificationPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -115,8 +115,7 @@ const NotVerifiedComponent = () => {
                     </h1>
 
                     <p className="text-gray-600">
-                        The verification link that was sent to you has expired.{" "}
-                        <br />
+                        The verification link that was sent to you has expired. <br />
                         Please request a new verification link.
                     </p>
 

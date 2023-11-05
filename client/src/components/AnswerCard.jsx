@@ -1,32 +1,26 @@
 /* eslint-disable react/prop-types */
 import moment from "moment";
-import { useEffect, useState } from "react";
 import { AiFillLike, AiOutlineClockCircle, AiOutlineLike } from "react-icons/ai";
 import Markdown from "react-markdown";
 import { Link } from "react-router-dom";
 import rehypeRaw from "rehype-raw";
-import hasUserVoted from "../utils/checkUserVotingStatus";
-import useUserAuthContext from "utils/hooks/useUserAuthContext";
-import { showNotification } from "utils/alerts";
-import { patchRequest } from "../utils/api";
-import Loader from "./Loader";
 
-const Answer = ({ answer }) => {
-    const [answerData, setAnswerData] = useState(answer);
-    const [displayLoader, setDisplayLoader] = useState(false);
+import { showNotification, hasUserVoted } from "@utils/";
+import { useSubmitVote, useUserAuthContext } from "@utils/hooks";
 
-    const {
-        _id: answerID,
-        ansExplanation,
-        user,
-        votesCount,
-        votes,
-        createdAt,
-    } = answerData;
+import { Loader } from "@components";
+
+const AnswerCard = ({ answer, refetch }) => {
+    const { _id: answerID, ansExplanation, user, votesCount, votes, createdAt } = answer;
 
     const { currentUser } = useUserAuthContext();
 
     const votingStatus = hasUserVoted(votes, currentUser?._id);
+
+    const { mutate: submitVote, isLoading } = useSubmitVote(
+        `/answers/${answerID}/vote`,
+        refetch
+    );
 
     const voteAnswer = (newVotingStatus) => async () => {
         if (!currentUser) {
@@ -48,38 +42,15 @@ const Answer = ({ answer }) => {
             return;
         }
 
-        setDisplayLoader(true);
-
-        const res = await patchRequest({
-            endpoint: `/answers/${answerID}/vote`,
-            data: {
-                userID: currentUser._id,
-                votingStatus: newVotingStatus,
-            },
-        });
-
-        setDisplayLoader(false);
-
-        if (res.ok) {
-            showNotification({
-                icon: "success",
-                title: "Success!",
-                message: res.message,
-            });
-            setAnswerData(res.data);
-            return;
-        }
-
-        showNotification({
-            icon: "error",
-            title: "Error!",
-            message: res.message,
+        submitVote({
+            userID: currentUser._id,
+            votingStatus: newVotingStatus,
         });
     };
 
     return (
         <>
-            {displayLoader && <Loader />}
+            {isLoading && <Loader />}
             <div className="py-8 space-y-8">
                 <div>
                     {/* User name and answer votes */}
@@ -164,4 +135,4 @@ const Answer = ({ answer }) => {
     );
 };
 
-export default Answer;
+export default AnswerCard;
