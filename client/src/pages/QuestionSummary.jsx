@@ -1,10 +1,10 @@
 /* eslint-disable react/prop-types */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Option, Select } from "@material-tailwind/react";
 import moment from "moment";
 import Markdown from "react-markdown";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import rehypeRaw from "rehype-raw";
 
 import { AiFillLike, AiOutlineClockCircle, AiOutlineLike } from "react-icons/ai";
@@ -15,14 +15,16 @@ import { HiOutlineEye } from "react-icons/hi";
 import {
     AnswerCard,
     ButtonWithHoverEffect,
-    Loader,
-    TextEditor,
     DescSkeletonLoader,
+    Loader,
+    NormalButton,
+    TextEditor,
 } from "@components";
 
 import { hasUserVoted, showNotification } from "@utils";
 
 import {
+    useGetAnsByQuesID,
     useGetQuestionByID,
     usePostAnswer,
     useSubmitVote,
@@ -30,25 +32,65 @@ import {
 } from "@utils/hooks";
 
 const QuestionSummary = () => {
+    // Number of answers fetching at once
+    const LIMIT = 10;
+
+    const QUERY_PARAMS_VALUE = {
+        highestVotes: "-upVotes",
+        lowestVotes: "upVotes",
+        mostRecent: "-createdAt",
+        oldest: "createdAt",
+    };
+
     const { questionID } = useParams();
     const { currentUser } = useUserAuthContext();
 
     const [isQuesAddedInCollection, setIsQuesAddedInCollection] = useState(false);
 
     const [answer, setAnswer] = useState("");
+    const [page, setPage] = useState(1);
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    const { data: resData, isLoading, refetch } = useGetQuestionByID(questionID);
+    const sortBy =
+        QUERY_PARAMS_VALUE[searchParams.get("sortBy")] || QUERY_PARAMS_VALUE.highestVotes;
 
+    // Getting question data
+    const {
+        data: quesResData,
+        isLoading: isQuestionLoading,
+        refetch: refetchQuestion,
+    } = useGetQuestionByID(questionID);
+
+    // Geting answers of the question
+    const {
+        data: ansResData,
+        isLoading: isAnsLoading,
+        refetch: refetchAns,
+    } = useGetAnsByQuesID(questionID, page, sortBy, LIMIT);
+
+    // Posting new answer
     const { mutate: submitAnswer, isLoading: isPostAnsLoading } = usePostAnswer(
         setAnswer,
-        refetch
+        refetchAns
     );
 
+    // Voting the question
     const { mutate: submitVote, isLoading: isSubmitVoteLoading } = useSubmitVote(
         `/questions/${questionID}/vote`,
-        refetch
+        refetchQuestion
     );
 
+    useEffect(() => {
+        if (searchParams.get("page")) {
+            searchParams.set("page", page);
+        } else {
+            searchParams.append("page", page);
+        }
+        searchParams.delete("sortBy");
+        setSearchParams(searchParams);
+    }, [page]);
+
+    // Func to post an answer
     const postAnswer = async () => {
         if (!currentUser) {
             showNotification({
@@ -75,12 +117,13 @@ const QuestionSummary = () => {
         });
     };
 
+    // Func to vote the question
     const voteQuestion = (newVotingStatus, userID) => async () => {
         if (!currentUser) {
             showNotification({
                 icon: "error",
                 title: "Error!",
-                message: "You must be logged in to vote the answer.",
+                message: "You must be logged in to vote the Question.",
             });
             return;
         }
@@ -89,7 +132,7 @@ const QuestionSummary = () => {
             showNotification({
                 icon: "error",
                 title: "Error!",
-                message: "The user cannot vote his/her own answer.",
+                message: "The user cannot vote his/her own Question.",
             });
 
             return;
@@ -127,15 +170,43 @@ const QuestionSummary = () => {
         // });
     };
 
-    if (isLoading) {
+    if (isQuestionLoading || isAnsLoading) {
         return <DescSkeletonLoader />;
     }
 
-    const { question, answers } = resData.data;
+    const question = quesResData.data;
+    // const answers = ansResData.pages[page - 1]?.data;
+    const answers = ansResData.data;
 
-    const { questionTitle, explanation, user, votes, votesCount, createdAt } = question;
+    const {
+        questionTitle,
+        explanation,
+        user,
+        votes,
+        votesCount,
+        createdAt,
+        totalAnswers,
+    } = question;
 
     const votingStatus = hasUserVoted(votes, currentUser?._id);
+
+    const nextPage = () => {
+        setPage((prevPage) => prevPage + 1);
+    };
+
+    const prevPage = () => {
+        setPage((prevPage) => prevPage - 1);
+    };
+
+    const sortAnswers = async (value) => {
+        if (searchParams.get("sortBy")) {
+            searchParams.set("sortBy", value);
+        } else {
+            searchParams.append("sortBy", value);
+        }
+
+        setSearchParams(searchParams);
+    };
 
     return (
         <>
@@ -231,7 +302,7 @@ const QuestionSummary = () => {
 
                         <div className="flex items-center gap-x-1 text-sm">
                             <FaRegCommentDots />
-                            <span className="text-xs">{answers.length} answers</span>
+                            <span className="text-xs">{totalAnswers} answers</span>
                         </div>
 
                         <div className="flex items-center gap-x-1 text-sm">
@@ -252,26 +323,79 @@ const QuestionSummary = () => {
                     <div className="flex items-center justify-between py-8">
                         {/* Total number of answers */}
                         <h2 className="text-xl font-semibold text-blue-500">
-                            {answers.length} Answers
+                            {answers?.length} Answers
                         </h2>
 
                         {/* Answer filtering options */}
                         <div>
-                            <Select name="" id="" label="Sort Answers by">
-                                <Option value="Highest votes">
-                                    Highest Votes (Default)
+                            <Select
+                                name=""
+                                id=""
+                                value={searchParams.get("sortBy")}
+                                label="Sort Answers by"
+                                onChange={sortAnswers}
+                            >
+                                <Option value="highestVotes">
+                                    Highest Up Votes (Default)
                                 </Option>
-                                <Option value="">Lowest Votes</Option>
-                                <Option value="">Most recent</Option>
-                                <Option value="">Oldest</Option>
+                                <Option value="lowestVotes">Lowest Up Votes</Option>
+                                <Option value="mostRecent">Most recent</Option>
+                                <Option value="oldest">Oldest</Option>
                             </Select>
                         </div>
                     </div>
 
                     {/* Answer Section */}
-                    {answers.map((answer) => (
-                        <AnswerCard key={answer._id} answer={answer} refetch={refetch} />
-                    ))}
+                    {answers &&
+                        answers.map((answer) => (
+                            <AnswerCard
+                                key={answer._id}
+                                answer={answer}
+                                refetch={refetchAns}
+                            />
+                        ))}
+
+                    {/* Pagination buttons */}
+                    <div className="flex items-center justify-center">
+                        <div className="flex gap-x-10 items-center">
+                            {page === 1 ? (
+                                <NormalButton
+                                    type="button"
+                                    className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
+                                    onClick={() => null}
+                                >
+                                    Prev
+                                </NormalButton>
+                            ) : (
+                                <NormalButton
+                                    type="button"
+                                    className="w-[100px]"
+                                    onClick={prevPage}
+                                >
+                                    Prev
+                                </NormalButton>
+                            )}
+                            <p className="text-2xl">{page}</p>
+
+                            {answers?.length === LIMIT ? (
+                                <NormalButton
+                                    type="button"
+                                    className="w-[100px]"
+                                    onClick={nextPage}
+                                >
+                                    Next
+                                </NormalButton>
+                            ) : (
+                                <NormalButton
+                                    type="button"
+                                    className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
+                                    onClick={() => null}
+                                >
+                                    Next
+                                </NormalButton>
+                            )}
+                        </div>
+                    </div>
 
                     {/* Write Answer Section */}
                     <div className="space-y-7">

@@ -7,6 +7,8 @@ import App from "./App.jsx";
 import { UserAuthContextProvider } from "./contexts/UserAuthContext.jsx";
 import { ErrorPage } from "@pages";
 
+import { ReactQueryDevtools } from "react-query/devtools";
+
 const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -17,6 +19,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
                 <React.StrictMode>
                     <App />
                 </React.StrictMode>
+                <ReactQueryDevtools initialOpen={false} position="bottom-right" />
             </QueryClientProvider>
         </UserAuthContextProvider>
     </BrowserRouter>

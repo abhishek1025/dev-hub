@@ -7,6 +7,7 @@ import {
     throwError,
 } from "../helpers/index.js";
 import { Answer, Question, User } from "../schemaModels/model.js";
+import { ApiFeatures, countVotes } from "../utils/index.js";
 
 export const addAnswer = asyncErrorHandler(async (req, res) => {
     const { questionID, userID, ansExplanation } = req.body;
@@ -212,6 +213,11 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
                 : votingStatus;
         }
 
+        // Counting upVotes and downVotes
+        const votesCount = countVotes(answer.votes);
+        answer.upVotes = votesCount.upVotes;
+        answer.downVotes = votesCount.downVotes;
+
         results = await Promise.all([
             answer.save({ session }),
             // Increasing or decreasing the point of author
@@ -242,5 +248,31 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
         message: `Your vote has been ${
             userIsRemovingVote ? "removed" : "recorded"
         } successfully.`,
+    });
+});
+
+export const getAnswersByQuestionID = asyncErrorHandler(async (req, res) => {
+    const questionID = req.params.questionID;
+
+    if (!mongoose.isValidObjectId(questionID)) {
+        throwError({
+            message: "Question ID is invalid or missing.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    const query = Answer.find({ question: questionID }).populate({
+        path: "user",
+        select: "name email userImg",
+    });
+
+    const apiFeature = new ApiFeatures(query, req.query).sort().paginate();
+
+    const answers = await apiFeature.query;
+
+    sendSuccessResponse({
+        res,
+        data: answers,
+        message: "Answers are fetched successfully",
     });
 });

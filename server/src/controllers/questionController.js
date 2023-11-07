@@ -1,12 +1,13 @@
 import mongoose from "mongoose";
+import { POINTS_CRITERIA } from "../config/config.js";
+import { HttpStatus } from "../constant/constants.js";
 import {
     asyncErrorHandler,
     sendSuccessResponse,
     throwError,
 } from "../helpers/index.js";
-import { HttpStatus } from "../constant/constants.js";
 import { Answer, Question, Tag, User } from "../schemaModels/model.js";
-import { POINTS_CRITERIA } from "../config/config.js";
+import { ApiFeatures } from "../utils/index.js";
 
 export const addQuestion = asyncErrorHandler(async (req, res) => {
     const { questionTitle, explanation, tags, user } = req.body;
@@ -75,7 +76,7 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 });
 
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
-    let questions = await Question.aggregate([
+    const getQuestionQuery = Question.aggregate([
         {
             $lookup: {
                 from: "answers",
@@ -115,7 +116,11 @@ export const getAllQuestions = asyncErrorHandler(async (req, res) => {
         },
     ]);
 
-    // questions = questions.filter((question) => question.user);
+    const apiFeature = new ApiFeatures(getQuestionQuery, req.query).paginate();
+
+    let questions = await apiFeature.query;
+
+    questions = questions.filter((question) => question.user);
 
     sendSuccessResponse({
         res,
@@ -216,16 +221,18 @@ export const getQuestionByID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const [question, answers] = await Promise.all([
+    const [question, totalAnswers] = await Promise.all([
         Question.findById(questionID).populate({
             path: "user",
             select: "name userImg",
         }),
-        Answer.find({ question: questionID }).populate({
-            path: "user",
-            select: "name userImg",
-        }),
+        Answer.find({ question: questionID }).countDocuments(),
     ]);
+
+    // const question = await Question.findById(questionID).populate({
+    //     path: "user",
+    //     select: "name userImg",
+    // });
 
     if (!question) {
         throwError({
@@ -236,7 +243,7 @@ export const getQuestionByID = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        data: { question, answers },
+        data: { ...question.toObject(), totalAnswers },
         message:
             "The question details along with answers are fetched successfully.",
     });

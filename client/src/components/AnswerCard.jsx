@@ -11,7 +11,7 @@ import { useSubmitVote, useUserAuthContext } from "@utils/hooks";
 import { Loader } from "@components";
 
 const AnswerCard = ({ answer, refetch }) => {
-    const { _id: answerID, ansExplanation, user, votesCount, votes, createdAt } = answer;
+    const { _id: answerID, ansExplanation, user, upVotes, downVotes, votes, createdAt } = answer;
 
     const { currentUser } = useUserAuthContext();
 
@@ -84,7 +84,7 @@ const AnswerCard = ({ answer, refetch }) => {
                                 )}
 
                                 <p className="text-xs px-2 py-1 rounded bg-blue-100">
-                                    {votesCount.upVotes}
+                                    {upVotes}
                                 </p>
                             </div>
 
@@ -102,7 +102,7 @@ const AnswerCard = ({ answer, refetch }) => {
                                     />
                                 )}
                                 <p className="text-xs px-2 py-1 rounded bg-blue-100">
-                                    {votesCount.downVotes}
+                                    {downVotes}
                                 </p>
                             </div>
                         </div>

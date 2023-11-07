@@ -16,6 +16,14 @@ const answerSchema = new Schema(
             type: String,
             required: [true, "Answer is required"],
         },
+        upVotes: {
+            type: Number,
+            default: 0,
+        },
+        downVotes: {
+            type: Number,
+            default: 0,
+        },
         votes: [
             {
                 votingStatus: String,
@@ -32,19 +40,5 @@ const answerSchema = new Schema(
         toObject: { virtuals: true },
     }
 );
-
-answerSchema.virtual("votesCount").get(function () {
-    const upVotes = this.votes.filter(
-        (vote) => vote.votingStatus === "upvote"
-    ).length;
-    const downVotes = this.votes.filter(
-        (vote) => vote.votingStatus === "downvote"
-    ).length;
-
-    return {
-        upVotes,
-        downVotes,
-    };
-});
 
 export default answerSchema;
