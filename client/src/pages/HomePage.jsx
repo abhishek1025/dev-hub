@@ -55,7 +55,7 @@ const HomePage = () => {
                         hasMore={hasNextPage}
                         height={infiniteScrollHeight}
                         loader={
-                            <div className="pb-5">
+                            <div className="py-5">
                                 <QSkeletonLoader />
                             </div>
                         }
@@ -88,7 +88,9 @@ const HomePage = () => {
                 )}
             </div>
 
-            <div className="w-[24%] bg-white border hidden lg:block"></div>
+            <div className="w-[24%] bg-white border hidden lg:block">
+                <h1 className="text-x">Top Questions</h1>
+            </div>
         </div>
     );
 };

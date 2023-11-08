@@ -4,6 +4,7 @@ import authRouter from "./authRoutes.js";
 import questionRouter from "./questionRoutes.js";
 import tagRouter from "./tagRoutes.js";
 import answerRouter from "./answerRoutes.js";
+import savedQuestionRouter from "./savedQuestionRoutes.js";
 
 const apiRouter = express.Router();
 
@@ -27,6 +28,10 @@ const apiRoutes = [
     {
         router: tagRouter,
         path: "/tags",
+    },
+    {
+        router: savedQuestionRouter,
+        path: "/saved-questions",
     },
 ];
 

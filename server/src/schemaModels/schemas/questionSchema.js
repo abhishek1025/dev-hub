@@ -1,7 +1,7 @@
-import { mongoose } from "mongoose";
+import { Schema } from "mongoose";
 import { Answer } from "../model.js";
 
-const questionSchema = new mongoose.Schema(
+const questionSchema = new Schema(
     {
         questionTitle: {
             type: "string",
@@ -16,23 +16,32 @@ const questionSchema = new mongoose.Schema(
             required: [true, "Question tags are required"],
         },
         views: {
-            type: Number,
+            type: [String],
+            default: [],
         },
         isQuestionClosed: {
             type: Boolean,
             default: false,
         },
+        upVotes: {
+            type: Number,
+            default: 0,
+        },
+        downVotes: {
+            type: Number,
+            default: 0,
+        },
         votes: [
             {
                 votingStatus: String,
                 user: {
-                    type: mongoose.Schema.Types.ObjectId,
+                    type: Schema.Types.ObjectId,
                     ref: "User",
                 },
             },
         ],
         user: {
-            type: mongoose.Schema.Types.ObjectId,
+            type: Schema.Types.ObjectId,
             ref: "User",
         },
     },
@@ -42,19 +51,5 @@ const questionSchema = new mongoose.Schema(
         toObject: { virtuals: true },
     }
 );
-
-questionSchema.virtual("votesCount").get(function () {
-    const upVotes = this.votes.filter(
-        (vote) => vote.votingStatus === "upvote"
-    ).length;
-    const downVotes = this.votes.filter(
-        (vote) => vote.votingStatus === "downvote"
-    ).length;
-
-    return {
-        upVotes,
-        downVotes,
-    };
-});
 
 export default questionSchema;

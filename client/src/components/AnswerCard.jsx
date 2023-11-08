@@ -11,7 +11,15 @@ import { useSubmitVote, useUserAuthContext } from "@utils/hooks";
 import { Loader } from "@components";
 
 const AnswerCard = ({ answer, refetch }) => {
-    const { _id: answerID, ansExplanation, user, upVotes, downVotes, votes, createdAt } = answer;
+    const {
+        _id: answerID,
+        ansExplanation,
+        user,
+        upVotes,
+        downVotes,
+        votes,
+        createdAt,
+    } = answer;
 
     const { currentUser } = useUserAuthContext();
 
@@ -48,10 +56,14 @@ const AnswerCard = ({ answer, refetch }) => {
         });
     };
 
+ 
+
     return (
         <>
             {isLoading && <Loader />}
-            <div className="py-8 space-y-8">
+            <div
+                className="py-8 space-y-8 overflow-auto"
+            >
                 <div>
                     {/* User name and answer votes */}
                     <section className="flex justify-between items-center flex-wrap gap-y-2">

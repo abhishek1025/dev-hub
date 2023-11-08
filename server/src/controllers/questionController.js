@@ -7,7 +7,7 @@ import {
     throwError,
 } from "../helpers/index.js";
 import { Answer, Question, Tag, User } from "../schemaModels/model.js";
-import { ApiFeatures } from "../utils/index.js";
+import { ApiFeatures, countVotes } from "../utils/index.js";
 
 export const addQuestion = asyncErrorHandler(async (req, res) => {
     const { questionTitle, explanation, tags, user } = req.body;
@@ -315,6 +315,10 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
                 : votingStatus;
         }
 
+        const votesCount = countVotes(question.votes);
+        question.upVotes = votesCount.upVotes;
+        question.downVotes = votesCount.downVotes;
+
         results = await Promise.all([
             question.save({ session }),
 
@@ -346,5 +350,60 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
         message: `Your vote has been ${
             userIsRemovingVote ? "removed" : "recorded"
         } successfully.`,
+    });
+});
+
+export const getTopUpVotedQuestion = asyncErrorHandler(async (req, res) => {
+    const questions = await Question.find()
+        .select("questionTitle")
+        .sort("-upVotes")
+        .limit(10);
+
+    sendSuccessResponse({
+        res,
+        data: questions,
+        message: "Questions with highest upvoted are fetched successfully.",
+    });
+});
+
+export const recordQuestionViews = asyncErrorHandler(async (req, res) => {
+    const { userID, questionID } = req.body;
+
+    if (
+        !mongoose.isValidObjectId(userID) ||
+        !mongoose.isValidObjectId(questionID)
+    ) {
+        throwError({
+            message: "User ID or Question ID is missing or is not valid.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    let [user, question] = await Promise.all([
+        User.findById(userID),
+        Question.findById(questionID),
+    ]);
+
+    if (!user || !question) {
+        throwError({
+            statusCode: HttpStatus.NOT_FOUND,
+            message: "Question or User not found",
+        });
+    }
+
+    if (question.views.includes(userID)) {
+        throwError({
+            statusCode: HttpStatus.CONFLICT,
+            message: "View has been already registered",
+        });
+    }
+
+    question.views.push(userID);
+    question = await question.save();
+
+    sendSuccessResponse({
+        res,
+        data: question,
+        message: "Question views are recorded successfully.",
     });
 });

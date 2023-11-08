@@ -4,6 +4,8 @@ import {
     deleteQuestion,
     getAllQuestions,
     getQuestionByID,
+    getTopUpVotedQuestion,
+    recordQuestionViews,
     updateTheQuestionStatus,
     voteQuestion,
 } from "../controllers/questionController.js";
@@ -17,15 +19,21 @@ questionRouter
     .patch()
     .delete();
 
+questionRouter.route("/views").patch(recordQuestionViews);
+
+questionRouter.route("/top-questions").get(getTopUpVotedQuestion);
+
+questionRouter
+    .route("/:questionID/change-status")
+    .patch(updateTheQuestionStatus);
+
+questionRouter.route("/:questionID/vote").patch(voteQuestion);
+
 questionRouter
     .route("/:questionID")
     .get(getQuestionByID)
     .post()
     .patch()
     .delete(deleteQuestion);
-
-questionRouter.route("/:questionID/change-status").patch(updateTheQuestionStatus);
-
-questionRouter.route("/:questionID/vote").patch(voteQuestion)
 
 export default questionRouter;

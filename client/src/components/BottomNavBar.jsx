@@ -4,7 +4,7 @@ import { SIDEBAR_LINKS } from "../constants/SidebarLinks";
 
 const BottomNavBar = () => {
     return (
-        <div className="fixed -bottom-1 left-0 bg-white w-full z-1">
+        <div className="fixed -bottom-1 left-0 bg-white w-full z-50">
             <ul className="flex justify-between px-3 py-4">
                 {SIDEBAR_LINKS.slice(0, 5).map(({ icon, path }) => (
                     <NavLink to={path} key={uuid4()}>

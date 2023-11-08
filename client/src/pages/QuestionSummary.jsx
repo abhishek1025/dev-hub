@@ -35,6 +35,10 @@ const QuestionSummary = () => {
     // Number of answers fetching at once
     const LIMIT = 10;
 
+    const screenWidth = window.screen.width;
+
+    const ansCardWidth = screenWidth < 768 ? `${screenWidth * 0.92}px` : "100%";
+
     const QUERY_PARAMS_VALUE = {
         highestVotes: "-upVotes",
         lowestVotes: "upVotes",
@@ -183,20 +187,13 @@ const QuestionSummary = () => {
         explanation,
         user,
         votes,
-        votesCount,
+        upVotes,
+        downVotes,
         createdAt,
         totalAnswers,
     } = question;
 
     const votingStatus = hasUserVoted(votes, currentUser?._id);
-
-    const nextPage = () => {
-        setPage((prevPage) => prevPage + 1);
-    };
-
-    const prevPage = () => {
-        setPage((prevPage) => prevPage - 1);
-    };
 
     const sortAnswers = async (value) => {
         if (searchParams.get("sortBy")) {
@@ -212,7 +209,12 @@ const QuestionSummary = () => {
         <>
             {(isPostAnsLoading || isSubmitVoteLoading) && <Loader />}
 
-            <div className="bg-white p-5 rounded space-y-7">
+            <div
+                className="bg-white p-5 rounded space-y-7"
+                style={{
+                    width: ansCardWidth,
+                }}
+            >
                 {/* Header */}
                 <section className="flex flex-col md:flex-row justify-between items-start gap-y-5 md:items-center flex-wrap">
                     <Link to="">
@@ -243,7 +245,7 @@ const QuestionSummary = () => {
                                 />
                             )}
                             <p className="text-xs px-2 py-1 rounded bg-blue-100">
-                                {votesCount.upVotes}
+                                {upVotes}
                             </p>
                         </div>
 
@@ -261,7 +263,7 @@ const QuestionSummary = () => {
                                 />
                             )}
                             <p className="text-xs px-2 py-1 rounded bg-blue-100">
-                                {votesCount.downVotes}
+                                {downVotes}
                             </p>
                         </div>
 
@@ -345,18 +347,20 @@ const QuestionSummary = () => {
                         </div>
                     </div>
 
-                    {/* Answer Section */}
-                    {answers &&
-                        answers.map((answer) => (
-                            <AnswerCard
-                                key={answer._id}
-                                answer={answer}
-                                refetch={refetchAns}
-                            />
-                        ))}
+                    <div className="">
+                        {/* Answer Section */}
+                        {answers &&
+                            answers.map((answer) => (
+                                <AnswerCard
+                                    key={answer._id}
+                                    answer={answer}
+                                    refetch={refetchAns}
+                                />
+                            ))}
+                    </div>
 
                     {/* Pagination buttons */}
-                    <div className="flex items-center justify-center">
+                    <div className="flex items-center justify-center pb-8">
                         <div className="flex gap-x-10 items-center">
                             {page === 1 ? (
                                 <NormalButton
@@ -370,7 +374,9 @@ const QuestionSummary = () => {
                                 <NormalButton
                                     type="button"
                                     className="w-[100px]"
-                                    onClick={prevPage}
+                                    onClick={() => {
+                                        setPage((prevPage) => prevPage - 1);
+                                    }}
                                 >
                                     Prev
                                 </NormalButton>
@@ -381,7 +387,9 @@ const QuestionSummary = () => {
                                 <NormalButton
                                     type="button"
                                     className="w-[100px]"
-                                    onClick={nextPage}
+                                    onClick={() => {
+                                        setPage((prevPage) => prevPage + 1);
+                                    }}
                                 >
                                     Next
                                 </NormalButton>
@@ -399,7 +407,9 @@ const QuestionSummary = () => {
 
                     {/* Write Answer Section */}
                     <div className="space-y-7">
-                        <h2 className="text-xl font-semibold">Write your answer here</h2>
+                        <h2 className="text-center md:text-left text-2xl font-semibold">
+                            Write your answer here
+                        </h2>
 
                         <TextEditor value={answer} setValue={setAnswer} height={400} />
 

@@ -8,17 +8,7 @@ import { Link } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 
 const QuestionCard = ({ question }) => {
-    const { _id, questionTitle, votes, tags, user, createdAt, answersCount } = question;
-
-    const countVotes = (votes) => {
-        const upVotes = votes.filter((vote) => vote.votingStatus === "upvote").length;
-        const downVotes = votes.filter((vote) => vote.votingStatus === "downvote").length;
-
-        return {
-            upVotes,
-            downVotes,
-        };
-    };
+    const { _id, questionTitle, upVotes, tags, user, createdAt, answersCount } = question;
 
     const postRef = useRef();
 
@@ -73,10 +63,7 @@ const QuestionCard = ({ question }) => {
                 <div className="flex items-center gap-x-7">
                     <div className="flex items-center gap-x-1 text-md">
                         <AiOutlineLike />
-                        <span className="text-xs">
-                            {" "}
-                            {countVotes(votes).upVotes} Votes
-                        </span>
+                        <span className="text-xs"> {upVotes} Votes</span>
                     </div>
 
                     <div className="flex items-center gap-x-1 text-sm">
