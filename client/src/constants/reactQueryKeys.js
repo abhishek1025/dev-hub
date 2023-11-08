@@ -5,6 +5,9 @@ const REACT_QUERY_KEYS = {
     GET_ANSWERS_KEY: "answers",
     GET_ANSWER_BY_ID_KEY: "answer",
     POST_ANSWER_KEY: "postAnswer",
+    HAS_USER_SAVED_QUESTION_KEY: "hasUserSavedQuestion",
+    GET_SAVED_QUESTIONS_KEY: "savedQuestions",
+    GET_USER_INFO_KEY: "userInfo",
 };
 
 export default REACT_QUERY_KEYS;

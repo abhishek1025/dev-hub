@@ -38,9 +38,5 @@ export const UserAuthContextProvider = ({ children }) => {
 
     const value = { currentUser, setCurrentUser, authToken, setAuthToken };
 
-    return (
-        <UserAuthContext.Provider value={value}>
-            {children}
-        </UserAuthContext.Provider>
-    );
+    return <UserAuthContext.Provider value={value}>{children}</UserAuthContext.Provider>;
 };

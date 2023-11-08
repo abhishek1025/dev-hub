@@ -23,22 +23,27 @@ import {
 
 import { hasUserVoted, showNotification } from "@utils";
 
+import { postRequest } from "@utils";
+
 import {
     useGetAnsByQuesID,
     useGetQuestionByID,
     usePostAnswer,
     useSubmitVote,
     useUserAuthContext,
+    useHasUserSavedQuestion,
 } from "@utils/hooks";
+import { deleteRequest } from "../utils/api";
+import REACT_QUERY_KEYS from "../constants/reactQueryKeys";
+import { queryClient } from "../main";
 
 const QuestionSummary = () => {
+    /*** Constant */
     // Number of answers fetching at once
     const LIMIT = 10;
-
     const screenWidth = window.screen.width;
-
-    const ansCardWidth = screenWidth < 768 ? `${screenWidth * 0.92}px` : "100%";
-
+    const questionSummarySecWidth =
+        screenWidth < 768 ? `${screenWidth * 0.92}px` : "100%";
     const QUERY_PARAMS_VALUE = {
         highestVotes: "-upVotes",
         lowestVotes: "upVotes",
@@ -46,17 +51,35 @@ const QuestionSummary = () => {
         oldest: "createdAt",
     };
 
-    const { questionID } = useParams();
-    const { currentUser } = useUserAuthContext();
+    // --------------------------------------------------------------------
 
-    const [isQuesAddedInCollection, setIsQuesAddedInCollection] = useState(false);
-
+    /*** States */
     const [answer, setAnswer] = useState("");
     const [page, setPage] = useState(1);
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [displayLoader, setDisplayLoader] = useState(false);
 
+    // --------------------------------------------------------------------
+
+    /** Built-in and third party hooks */
+    const { questionID } = useParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const sortBy =
         QUERY_PARAMS_VALUE[searchParams.get("sortBy")] || QUERY_PARAMS_VALUE.highestVotes;
+
+    useEffect(() => {
+        if (searchParams.get("page")) {
+            searchParams.set("page", page);
+        } else if (page !== 1) {
+            searchParams.append("page", page);
+        }
+        searchParams.delete("sortBy");
+        setSearchParams(searchParams);
+    }, [page]);
+
+    // --------------------------------------------------------------------
+
+    /** Custom hooks */
+    const { currentUser } = useUserAuthContext();
 
     // Getting question data
     const {
@@ -84,16 +107,16 @@ const QuestionSummary = () => {
         refetchQuestion
     );
 
-    useEffect(() => {
-        if (searchParams.get("page")) {
-            searchParams.set("page", page);
-        } else {
-            searchParams.append("page", page);
-        }
-        searchParams.delete("sortBy");
-        setSearchParams(searchParams);
-    }, [page]);
+    const { data: hasUserSavedQuesResData, refetch: refetchHasUserSavedQ } =
+        useHasUserSavedQuestion(questionID, currentUser?._id);
 
+    // useEffect(() => {
+    //     refetchHasUserSavedQ();
+    // }, [currentUser]);
+
+    // --------------------------------------------------------------------
+
+    /** Necessary functions  */
     // Func to post an answer
     const postAnswer = async () => {
         if (!currentUser) {
@@ -174,10 +197,81 @@ const QuestionSummary = () => {
         // });
     };
 
+    // Func to filter answers
+    const sortAnswers = async (value) => {
+        if (searchParams.get("sortBy")) {
+            searchParams.set("sortBy", value);
+        } else {
+            searchParams.append("sortBy", value);
+        }
+
+        setSearchParams(searchParams);
+    };
+
+    // Func to save question in user's collection
+    const saveQuestion = async (action) => {
+        if (!currentUser) {
+            showNotification({
+                icon: "error",
+                title: "Error!",
+                message: "You must be logged in to vote the Question.",
+            });
+            return;
+        }
+
+        setDisplayLoader(true);
+
+        const userID = currentUser?._id;
+
+        let res;
+
+        if (action === "save") {
+            res = await postRequest({
+                endpoint: "/saved-questions",
+                data: { userID, questionID },
+            });
+        } else {
+            res = await deleteRequest({
+                endpoint: `/saved-questions/${questionID}/user/${userID}`,
+            });
+        }
+
+        setDisplayLoader(false);
+
+        if (res.ok) {
+            showNotification({
+                icon: "success",
+                title: "Success!",
+                message: res.message,
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: [REACT_QUERY_KEYS.GET_SAVED_QUESTIONS_KEY, currentUser?._id, 1],
+                refetchActive: true,
+                refetchInactive: true,
+            });
+
+            refetchHasUserSavedQ();
+            return;
+        }
+
+        showNotification({
+            icon: "error",
+            title: "Error!",
+            message: res.message,
+        });
+    };
+
+    // --------------------------------------------------------------------
+
+    /*** Loader */
     if (isQuestionLoading || isAnsLoading) {
         return <DescSkeletonLoader />;
     }
 
+    // --------------------------------------------------------------------
+
+    /*** Destructing the data from API response */
     const question = quesResData.data;
     // const answers = ansResData.pages[page - 1]?.data;
     const answers = ansResData.data;
@@ -195,24 +289,18 @@ const QuestionSummary = () => {
 
     const votingStatus = hasUserVoted(votes, currentUser?._id);
 
-    const sortAnswers = async (value) => {
-        if (searchParams.get("sortBy")) {
-            searchParams.set("sortBy", value);
-        } else {
-            searchParams.append("sortBy", value);
-        }
+    const { hasUserSavedQuestion } = hasUserSavedQuesResData?.data || {};
 
-        setSearchParams(searchParams);
-    };
+    // console.log(hasUserSavedQuesResData?.data);
 
     return (
         <>
-            {(isPostAnsLoading || isSubmitVoteLoading) && <Loader />}
+            {(isPostAnsLoading || isSubmitVoteLoading || displayLoader) && <Loader />}
 
             <div
                 className="bg-white p-5 rounded space-y-7"
                 style={{
-                    width: ansCardWidth,
+                    width: questionSummarySecWidth,
                 }}
             >
                 {/* Header */}
@@ -269,19 +357,15 @@ const QuestionSummary = () => {
 
                         {/* Bookmarks */}
                         <div>
-                            {isQuesAddedInCollection ? (
+                            {hasUserSavedQuestion ? (
                                 <BsFillBookmarkCheckFill
                                     className="text-blue-700 text-2xl cursor-pointer"
-                                    onClick={() =>
-                                        setIsQuesAddedInCollection((prev) => !prev)
-                                    }
+                                    onClick={() => saveQuestion("remove")}
                                 />
                             ) : (
                                 <BsBookmarkCheck
                                     className="text-blue-400 text-2xl cursor-pointer"
-                                    onClick={() =>
-                                        setIsQuesAddedInCollection((prev) => !prev)
-                                    }
+                                    onClick={() => saveQuestion("save")}
                                 />
                             )}
                         </div>
@@ -291,7 +375,6 @@ const QuestionSummary = () => {
                 <div className="space-y-3">
                     {/* Question title */}
                     <h1 className="font-semibold text-2xl">{questionTitle}</h1>
-
                     {/* Question Statistics */}
                     <div className="flex flex-wrap gap-y-3 items-center gap-x-7">
                         <div className="flex items-center gap-x-1 text-sm">
@@ -312,7 +395,6 @@ const QuestionSummary = () => {
                             <span className="text-xs">3.2K views</span>
                         </div>
                     </div>
-
                     {/* Question Explanation */}
                     <div className="unreset">
                         <div className="border-t mb-5" />
@@ -321,7 +403,6 @@ const QuestionSummary = () => {
 
                         <div className="border-b mt-5" />
                     </div>
-
                     <div className="flex items-center justify-between py-8">
                         {/* Total number of answers */}
                         <h2 className="text-xl font-semibold text-blue-500">
@@ -346,7 +427,6 @@ const QuestionSummary = () => {
                             </Select>
                         </div>
                     </div>
-
                     <div className="">
                         {/* Answer Section */}
                         {answers &&
@@ -358,52 +438,100 @@ const QuestionSummary = () => {
                                 />
                             ))}
                     </div>
-
                     {/* Pagination buttons */}
-                    <div className="flex items-center justify-center pb-8">
-                        <div className="flex gap-x-10 items-center">
-                            {page === 1 ? (
-                                <NormalButton
-                                    type="button"
-                                    className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
-                                    onClick={() => null}
-                                >
-                                    Prev
-                                </NormalButton>
-                            ) : (
-                                <NormalButton
-                                    type="button"
-                                    className="w-[100px]"
-                                    onClick={() => {
-                                        setPage((prevPage) => prevPage - 1);
-                                    }}
-                                >
-                                    Prev
-                                </NormalButton>
-                            )}
-                            <p className="text-2xl">{page}</p>
+                    {((page === 1 && answers?.length === 10) || page !== 1) && (
+                        <div className="flex items-center justify-center pb-8">
+                            <div className="flex gap-x-10 items-center">
+                                {page === 1 ? (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
+                                        onClick={() => null}
+                                    >
+                                        Prev
+                                    </NormalButton>
+                                ) : (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px]"
+                                        onClick={() => {
+                                            setPage((prevPage) => prevPage - 1);
+                                        }}
+                                    >
+                                        Prev
+                                    </NormalButton>
+                                )}
+                                <p className="text-2xl">{page}</p>
 
-                            {answers?.length === LIMIT ? (
-                                <NormalButton
-                                    type="button"
-                                    className="w-[100px]"
-                                    onClick={() => {
-                                        setPage((prevPage) => prevPage + 1);
-                                    }}
-                                >
-                                    Next
-                                </NormalButton>
-                            ) : (
-                                <NormalButton
-                                    type="button"
-                                    className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
-                                    onClick={() => null}
-                                >
-                                    Next
-                                </NormalButton>
-                            )}
+                                {answers?.length === LIMIT ? (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px]"
+                                        onClick={() => {
+                                            setPage((prevPage) => prevPage + 1);
+                                        }}
+                                    >
+                                        Next
+                                    </NormalButton>
+                                ) : (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
+                                        onClick={() => null}
+                                    >
+                                        Next
+                                    </NormalButton>
+                                )}
+                            </div>
                         </div>
-                    </div>
+                    )}
+
+                    {/* {page !== 1 && (
+                        <div className="flex items-center justify-center pb-8">
+                            <div className="flex gap-x-10 items-center">
+                                {page === 1 ? (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
+                                        onClick={() => null}
+                                    >
+                                        Prev
+                                    </NormalButton>
+                                ) : (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px]"
+                                        onClick={() => {
+                                            setPage((prevPage) => prevPage - 1);
+                                        }}
+                                    >
+                                        Prev
+                                    </NormalButton>
+                                )}
+                                <p className="text-2xl">{page}</p>
+
+                                {answers?.length === LIMIT ? (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px]"
+                                        onClick={() => {
+                                            setPage((prevPage) => prevPage + 1);
+                                        }}
+                                    >
+                                        Next
+                                    </NormalButton>
+                                ) : (
+                                    <NormalButton
+                                        type="button"
+                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
+                                        onClick={() => null}
+                                    >
+                                        Next
+                                    </NormalButton>
+                                )}
+                            </div>
+                        </div>
+                    )} */}
 
                     {/* Write Answer Section */}
                     <div className="space-y-7">

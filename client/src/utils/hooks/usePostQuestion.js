@@ -1,9 +1,6 @@
-import { QueryClient, useMutation } from "react-query";
-import REACT_QUERY_KEYS from "../../constants/reactQueryKeys";
+import { useMutation } from "react-query";
 import { showNotification } from "../alerts";
 import { postRequest } from "../api";
-
-const queryClient = new QueryClient();
 
 const usePostQuestion = (resetForm) => {
     return useMutation({
@@ -11,8 +8,6 @@ const usePostQuestion = (resetForm) => {
 
         onSuccess: (data) => {
             resetForm();
-            queryClient.invalidateQueries(REACT_QUERY_KEYS.GET_QUESTIONS_KEY);
-
             showNotification({
                 icon: "success",
                 title: "Success!",

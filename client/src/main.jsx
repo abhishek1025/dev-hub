@@ -9,19 +9,19 @@ import { ErrorPage } from "@pages";
 
 import { ReactQueryDevtools } from "react-query/devtools";
 
-const queryClient = new QueryClient();
+export const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     // <ErrorBoundary FallbackComponent={ErrorPage}>
-    <BrowserRouter>
-        <UserAuthContextProvider>
-            <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+            <UserAuthContextProvider>
                 <React.StrictMode>
                     <App />
                 </React.StrictMode>
                 <ReactQueryDevtools initialOpen={false} position="bottom-right" />
-            </QueryClientProvider>
-        </UserAuthContextProvider>
-    </BrowserRouter>
+            </UserAuthContextProvider>
+        </BrowserRouter>
+    </QueryClientProvider>
     // </ErrorBoundary>
 );

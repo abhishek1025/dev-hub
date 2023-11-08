@@ -1,6 +1,6 @@
 export { default as AppLayout } from "./AppLayout";
 export { default as AskQuestion } from "./AskQuestion";
-export { default as Collections } from "./Collections";
+export { default as SavedQsCollection } from "./SavedQsCollection";
 export { default as EmailVerificationPage } from "./EmailVerificationPage";
 export { default as ForgotPasswordPage } from "./ForgotPasswordPage";
 export { default as HomePage } from "./HomePage";

@@ -32,6 +32,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             endpoint: "/auth/login",
             data: authInfo,
         });
+
         setDisplayLoader(false);
 
         if (res.ok) {

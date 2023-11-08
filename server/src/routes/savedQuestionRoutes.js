@@ -16,12 +16,14 @@ savedQuestionRouter
     .patch()
     .delete();
 
-savedQuestionRouter.route("/user/check").get(checkIfUserHasBookmarked);
+savedQuestionRouter
+    .route("/:questionID/is-bookmarked/:userID")
+    .get(checkIfUserHasBookmarked);
 
 savedQuestionRouter.route("/user/:userID").get(getSavedQuestionByUserID);
 
 savedQuestionRouter
-    .route("/:savedQuestionID")
+    .route("/:questionID/user/:userID")
     .get()
     .delete(removeSavedQuestion);
 

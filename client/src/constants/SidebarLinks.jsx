@@ -17,7 +17,7 @@ export const SIDEBAR_LINKS = [
     {
         text: "Collections",
         icon: <BsBookmarkCheck size="25px" />,
-        path: "/collections",
+        path: "/saved-questions",
     },
     {
         text: "Jobs",

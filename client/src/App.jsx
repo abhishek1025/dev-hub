@@ -7,7 +7,7 @@ import {
     ForgotPasswordPage,
     AppLayout,
     Jobs,
-    Collections,
+    SavedQsCollection,
     HomePage,
     AskQuestion,
     QuestionSummary,
@@ -24,7 +24,7 @@ function App() {
                 <Route path="questions/:questionID" element={<QuestionSummary />} />
                 <Route index element={<HomePage />} />
                 <Route path="jobs" element={<Jobs />} />
-                <Route path="collections" element={<Collections />} />
+                <Route path="saved-questions" element={<SavedQsCollection />} />
                 <Route path="ask-question" element={<AskQuestion />} />
             </Route>
             <Route path="/*" element={<PageNotFound />} />

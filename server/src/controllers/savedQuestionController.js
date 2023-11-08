@@ -6,6 +6,7 @@ import {
 } from "../helpers/index.js";
 import { HttpStatus } from "../constant/constants.js";
 import { SavedQuestion, Question, User } from "../schemaModels/model.js";
+import ApiFeatures from "../utils/apiFeatures.js";
 
 export const saveQuestion = asyncErrorHandler(async (req, res) => {
     const { userID, questionID } = req.body;
@@ -58,18 +59,21 @@ export const saveQuestion = asyncErrorHandler(async (req, res) => {
 });
 
 export const removeSavedQuestion = asyncErrorHandler(async (req, res) => {
-    const savedQuestionID = req.params.savedQuestionID;
+    const { questionID, userID } = req.params;
 
-    if (!mongoose.isValidObjectId(savedQuestionID)) {
+    if (
+        !mongoose.isValidObjectId(questionID) ||
+        !mongoose.isValidObjectId(userID)
+    ) {
         throwError({
             statusCode: HttpStatus.BAD_REQUEST,
-            message: "Invalid Bookmarked question ID",
+            message: "Question ID or User ID is missing or invalid",
         });
     }
 
-    const savedQuestion = await SavedQuestion.findByIdAndDelete(
-        savedQuestionID
-    );
+    const savedQuestion = await SavedQuestion.findOneAndDelete({
+        $and: [{ user: userID, question: questionID }],
+    });
 
     if (!savedQuestion) {
         throwError({
@@ -85,13 +89,17 @@ export const removeSavedQuestion = asyncErrorHandler(async (req, res) => {
 });
 
 export const getSavedQuestions = asyncErrorHandler(async (req, res) => {
-    const savedQuestions = await SavedQuestion.find().populate({
+    const query = SavedQuestion.find().populate({
         path: "question",
         populate: {
             path: "user",
             select: "name email userImg",
         },
     });
+
+    const apiFeature = new ApiFeatures(query, req.query).paginate();
+
+    const savedQuestions = await apiFeature.query;
 
     sendSuccessResponse({
         res,
@@ -110,13 +118,17 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const savedQuestions = await SavedQuestion.find({ user: userID }).populate({
+    const query = SavedQuestion.find({ user: userID }).populate({
         path: "question",
         populate: {
             path: "user",
             select: "name email userImg",
         },
     });
+
+    const apiFeature = new ApiFeatures(query, req.query).paginate();
+
+    const savedQuestions = await apiFeature.query;
 
     sendSuccessResponse({
         res,
@@ -126,7 +138,7 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
 });
 
 export const checkIfUserHasBookmarked = asyncErrorHandler(async (req, res) => {
-    const { userID, questionID } = req.body;
+    const { userID, questionID } = req.params;
 
     if (
         !mongoose.isValidObjectId(userID) ||
@@ -138,7 +150,7 @@ export const checkIfUserHasBookmarked = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const isUserHasSavedThisQuestion = await SavedQuestion.findOne({
+    const hasUserSavedQuestion = await SavedQuestion.findOne({
         $and: [{ user: userID }, { question: questionID }],
     });
 
@@ -146,10 +158,10 @@ export const checkIfUserHasBookmarked = asyncErrorHandler(async (req, res) => {
         res,
         statusCode: HttpStatus.OK,
         data: {
-            isUserHasSavedThisQuestion: !!isUserHasSavedThisQuestion,
+            hasUserSavedQuestion: !!hasUserSavedQuestion,
         },
         message: `The user has ${
-            isUserHasSavedThisQuestion ? "bookmarked" : "not bookmarked"
+            hasUserSavedQuestion ? "bookmarked" : "not bookmarked"
         } question`,
     });
 });
