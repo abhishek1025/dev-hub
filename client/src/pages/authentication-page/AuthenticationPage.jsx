@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import "./authenticationPage.scss";
-import FeelingProudImg from "assets/FeelingProudImg.svg";
-import WebDevImg from "assets/WebDevImg.svg";
+import FeelingProudImg from "@assets/FeelingProudImg.svg";
+import WebDevImg from "@assets/WebDevImg.svg";
 
 import { SignUpForm, SignInForm, Loader } from "@components";
+import { Link } from "react-router-dom";
 
 const AuthenticationPage = () => {
     const authPageContainerRef = useRef(null);
@@ -34,7 +35,9 @@ const AuthenticationPage = () => {
                 <div className="panels-container">
                     <div className="panel left-panel">
                         <div className="content">
-                            <h3 className="text-lg">Developer&apos;s Hub</h3>
+                            <Link to="/">
+                                <h3 className="text-lg">Developer&apos;s Hub</h3>
+                            </Link>
                             <p className="pt-2">
                                 Empowering Nepali developers to build the future
                             </p>

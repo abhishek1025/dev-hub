@@ -118,13 +118,39 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const query = SavedQuestion.find({ user: userID }).populate({
-        path: "question",
-        populate: {
-            path: "user",
-            select: "name email userImg",
+    // const query = SavedQuestion.find({ user: userID })
+    //     .populate({
+    //         path: "question",
+    //         populate: {
+    //             path: "user",
+    //             select: "name email userImg",
+    //         },
+    //     })
+    //     .find({
+    //         "question.questionTitle": { $regex: new RegExp(" ", "i") },
+    //     });
+
+    const searchStr = req.query.search || "";
+
+    const query = SavedQuestion.aggregate([
+        // {
+        //     $match: {
+        //         questionTitle: {
+        //             $regex: "Optimizing CSS Delivery",
+        //             $options: "i",
+        //         },
+        //     },
+        // },
+        {
+            $lookup: {
+                from: "questions",
+                localField: "question",
+                foreignField: "_id",
+                as: "question",
+            },
         },
-    });
+        { $unwind: "$question" },
+    ]);
 
     const apiFeature = new ApiFeatures(query, req.query).paginate();
 

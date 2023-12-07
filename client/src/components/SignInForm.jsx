@@ -5,8 +5,12 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { NormalButton } from "@components";
 import { postRequest, showNotification } from "@utils";
+import { useUserAuthContext } from "@utils/hooks";
+import { getAuthTokenFromCookie } from "@utils/";
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
+    const { setAuthToken } = useUserAuthContext();
+
     const navigate = useNavigate();
 
     const defaultAuthInfo = {
@@ -44,6 +48,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
             setAuthInfo(defaultAuthInfo);
             navigate("/", { replace: true });
+            setAuthToken(getAuthTokenFromCookie());
             return;
         }
 

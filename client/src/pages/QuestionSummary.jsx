@@ -214,7 +214,7 @@ const QuestionSummary = () => {
             showNotification({
                 icon: "error",
                 title: "Error!",
-                message: "You must be logged in to vote the Question.",
+                message: "You must be logged in to bookmark the question.",
             });
             return;
         }
@@ -285,7 +285,10 @@ const QuestionSummary = () => {
         downVotes,
         createdAt,
         totalAnswers,
+        views
     } = question;
+
+    const formattedViews = views.length > 1000 ? views.length / 1000 : views.length;
 
     const votingStatus = hasUserVoted(votes, currentUser?._id);
 
@@ -392,7 +395,7 @@ const QuestionSummary = () => {
 
                         <div className="flex items-center gap-x-1 text-sm">
                             <HiOutlineEye />
-                            <span className="text-xs">3.2K views</span>
+                            <span className="text-xs">{formattedViews} views</span>
                         </div>
                     </div>
                     {/* Question Explanation */}
@@ -403,7 +406,7 @@ const QuestionSummary = () => {
 
                         <div className="border-b mt-5" />
                     </div>
-                    <div className="flex items-center justify-between py-8">
+                    <div className="flex items-center justify-between py-8 flex-wrap gap-y-4">
                         {/* Total number of answers */}
                         <h2 className="text-xl font-semibold text-blue-500">
                             {answers?.length} Answers

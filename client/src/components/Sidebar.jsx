@@ -1,21 +1,33 @@
 /* eslint-disable react/prop-types */
 import { LuChevronLast, LuChevronFirst } from "react-icons/lu";
 import { useContext, createContext, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { CiLogin } from "react-icons/ci";
-import useUserAuthContext from "../utils/hooks/useUserAuthContext";
+import useUserAuthContext from "@utils/hooks/useUserAuthContext";
+import { getRequest } from "@utils/api";
 
 const SidebarContext = createContext();
 
 export const Sidebar = ({ children }) => {
+    const navigate = useNavigate();
+
     const [expanded, setExpanded] = useState(false);
 
-    const { authToken } = useUserAuthContext();
+    const { authToken, setAuthToken, setCurrentUser } = useUserAuthContext();
 
     const handleSidebarExansion = () => {
         if (window.screen.width >= 1100) {
             setExpanded((curr) => !curr);
         }
+    };
+
+    const logout = async () => {
+        await getRequest({ endpoint: "/auth/logout" });
+
+        setAuthToken(null);
+        setCurrentUser(null);
+
+        navigate("/authentication");
     };
 
     return (
@@ -70,6 +82,7 @@ export const Sidebar = ({ children }) => {
                             className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 ${
                                 expanded ? "" : "justify-center"
                             }`}
+                            onClick={logout}
                         >
                             <CiLogin size="25px" className="rotate-180" />
 

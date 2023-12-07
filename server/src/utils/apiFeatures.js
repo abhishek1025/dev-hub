@@ -4,6 +4,15 @@ class ApiFeatures {
         this.queryStr = querystr;
     }
 
+    search() {
+        let queryString = this.queryStr.search || "";
+        console.log(queryString);
+        this.query = this.query.find({
+            "question.questionTitle": { $regex: new RegExp(queryString, "i") },
+        });
+        return this;
+    }
+
     filter() {
         let queryString = JSON.stringify(this.queryStr);
 

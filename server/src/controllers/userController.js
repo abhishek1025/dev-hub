@@ -237,6 +237,7 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
 export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
     const { _id: userID } = req.user;
 
+    console.log(userID);
 
     // checking if user id is valid mongoose _id
     if (!mongoose.Types.ObjectId.isValid(userID)) {

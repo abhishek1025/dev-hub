@@ -138,7 +138,7 @@ export const DescSkeletonLoader = () => {
 
                 <div className="flex items-center justify-between py-8">
                     {/* Total number of answers */}
-                    <h2 className="text-xl font-semibold text-blue-500 h-[28px]">
+                    <h2 className="text-xl font-semibold text-blue-500 h-[40px] w-[150px]">
                         {/* {answers.length} Answers */}
                         <Skeleton height="100%" />
                     </h2>
@@ -150,7 +150,6 @@ export const DescSkeletonLoader = () => {
                 </div>
 
                 {/* Answer skeleton */}
-
                 <div className="bg-white p-5 rounded space-y-7">
                     <div>
                         <section className="flex flex-col md:flex-row justify-between items-start gap-y-5 md:items-center flex-wrap">

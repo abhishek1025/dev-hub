@@ -76,7 +76,17 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 });
 
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
+    const searchStr = req.query.search || "";
+
     const getQuestionQuery = Question.aggregate([
+        {
+            $match: {
+                questionTitle: {
+                    $regex: searchStr,
+                    $options: "i",
+                },
+            },
+        },
         {
             $lookup: {
                 from: "answers",
@@ -357,7 +367,7 @@ export const getTopUpVotedQuestion = asyncErrorHandler(async (req, res) => {
     const questions = await Question.find()
         .select("questionTitle")
         .sort("-upVotes")
-        .limit(10);
+        .limit(5);
 
     sendSuccessResponse({
         res,
@@ -392,10 +402,16 @@ export const recordQuestionViews = asyncErrorHandler(async (req, res) => {
     }
 
     if (question.views.includes(userID)) {
-        throwError({
-            statusCode: HttpStatus.CONFLICT,
-            message: "View has been already registered",
-        });
+        // throwError({
+        //     statusCode: HttpStatus.CONFLICT,
+        //     message: "View has been already registered",
+        // });
+         sendSuccessResponse({
+             res,
+             data: question,
+             message: "Question views are already recorded.",
+         });
+         return;
     }
 
     question.views.push(userID);

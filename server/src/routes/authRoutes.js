@@ -11,7 +11,7 @@ import { authenticateToken } from "../middlewares/auth.js";
 const authRouter = express.Router();
 
 authRouter.route("/login").post(login);
-authRouter.route("/logout").post(logout);
+authRouter.route("/logout").get(logout);
 
 // Changing password using old password
 authRouter.route("/change-password").post(authenticateToken, changePassword);

@@ -8,7 +8,7 @@ tagRouter.route("/").get(
     asyncErrorHandler(async (req, res) => {
         const tags = await Tag.find({ count: { $gt: 0 } })
             .sort({ count: -1 })
-            .limit(10);
+            .limit(5);
 
         sendSuccessResponse({
             res,
