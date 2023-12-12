@@ -11,7 +11,8 @@ const userSchema = new mongoose.Schema(
         status: String,
         summary: String,
         education: String,
-        skills: String,
+        skills: Array,
+        yearsOfWorkingExperience: Number,
         email: {
             type: String,
             required: [true, "Email is required"],

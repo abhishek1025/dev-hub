@@ -35,4 +35,5 @@ userRouter
     .patch(upload.single("userImg"), updateUser)
     .delete(deleteUser);
 
+
 export default userRouter;

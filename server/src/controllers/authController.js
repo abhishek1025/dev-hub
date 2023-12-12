@@ -67,11 +67,7 @@ export const login = asyncErrorHandler(async (req, res) => {
         res,
         statusCode: HttpStatus.OK,
         message: `Authentication successful, Welcome ${user.name}`,
-        data: {
-            _id: user._id,
-            name: user.name,
-            email,
-        },
+        data: user,
     });
 });
 

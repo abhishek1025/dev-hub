@@ -137,7 +137,8 @@ export const deleteUser = asyncErrorHandler(async (req, res) => {
 export const updateUser = asyncErrorHandler(async (req, res) => {
     const userID = req.params.userID;
 
-    const newUserImg = req?.file?.filename;
+    const newUserImg = req?.file?.filename || req.body.userImg;
+
     let userInfo = req.body.userInfo;
 
     // checking if user id is valid mongoose _id
@@ -181,14 +182,12 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    // Making sure that email cannot be changed
-    if (userInfo.email && user.email !== userInfo.email) {
-    }
-
     // Updating profile img if new img comes
     if (newUserImg) {
-        // Deleting the previous user img
-        deleteFile(user.userImg);
+        if (user.userImg && !user.userImg.startsWith("https://")) {
+            // Deleting the previous user img
+            deleteFile(user.userImg);
+        }
 
         // Updating the user img
         user.userImg = newUserImg;
@@ -196,6 +195,7 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
 
     // Merging the initial user details with new updated details
     Object.assign(user, userInfo);
+    console.log(userInfo);
 
     // Saving the updated user details
     user = await user.save();
