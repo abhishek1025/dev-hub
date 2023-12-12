@@ -1,30 +1,41 @@
 /* eslint-disable react/prop-types */
-import { Link } from "react-router-dom";
-import ConversationImage from "@assets/onboarding-page-img.svg";
-import { MdKeyboardDoubleArrowRight } from "react-icons/md";
-import { useState } from "react";
-import { v4 as uuvid4 } from "uuid";
-import { RxCross2 } from "react-icons/rx";
-import { AvatarGenerator } from "random-avatar-generator";
 import UserAvatar from "@assets/User-avatar.png";
-import { ButtonWithHoverEffect } from "../components";
+import ConversationImage from "@assets/onboarding-page-img.svg";
+import { ButtonWithHoverEffect, Loader } from "@components";
+import { patchRequest, showNotification } from "@utils";
+import { useUserAuthContext } from "@utils/hooks";
+import { AvatarGenerator } from "random-avatar-generator";
+import { useState } from "react";
+import { MdKeyboardDoubleArrowRight } from "react-icons/md";
+import { RxCross2 } from "react-icons/rx";
+import { useNavigate } from "react-router-dom";
+
+import { v4 as uuvid4 } from "uuid";
 
 const UserOnboarding = () => {
+    const { currentUser } = useUserAuthContext();
+
     const [step, setStep] = useState(1);
+    const [userImg, setUserImg] = useState(null);
 
     const defaultUserOnboardingInfo = {
         summary: "",
         status: "",
         yearsOfWorkingExperience: 0,
         education: "",
-        userImgFile: "",
-        userImg: "",
+        userImgForClientSide: UserAvatar,
         skills: [],
+        firstLogIn: false,
     };
 
     const [userOnboardingInfo, setOnboardingInfo] = useState(defaultUserOnboardingInfo);
 
     const updateUserOnboardingInfo = (key, value) => {
+        if (key === "userImg") {
+            setUserImg(value);
+            return;
+        }
+
         setOnboardingInfo((prevInfo) => ({ ...prevInfo, [key]: value }));
     };
 
@@ -55,10 +66,17 @@ const UserOnboarding = () => {
                     />
                 );
             case 4:
-                return <Step4 updateUserOnboardingInfo={updateUserOnboardingInfo} />;
+                return (
+                    <Step4
+                        userImgForClientSide={userOnboardingInfo.userImgForClientSide}
+                        updateUserOnboardingInfo={updateUserOnboardingInfo}
+                    />
+                );
             case 5:
                 return (
                     <Step5
+                        currentUser={currentUser}
+                        userImg={userImg}
                         userOnboardingInfo={userOnboardingInfo}
                         updateUserOnboardingInfo={updateUserOnboardingInfo}
                     />
@@ -91,16 +109,14 @@ const UserOnboarding = () => {
         <div className="xl:h-screen grid grid-cols-1 xl:grid-cols-[40%_60%]">
             {/* Left side */}
             <div className="px-3 md:px-10 py-14 xl:shadow-2xl">
-                <Link to="/">
-                    <p className="text-4xl">
-                        Dev
-                        <span className="font-bold text-blue-500">Hub</span>
-                    </p>
-                </Link>
+                <p className="text-4xl">
+                    Dev
+                    <span className="font-bold text-blue-500">Hub</span>
+                </p>
 
                 {/* User Name */}
                 <div className="mt-10 md:my-10 xl:my-20 space-y-2">
-                    <h1 className="text-4xl font-bold">Hey, Abhishek</h1>
+                    <h1 className="text-4xl font-bold">Hey, {currentUser?.name}</h1>
 
                     <p className="text-gray-500 text-xl">
                         Help us personalize your experience by telling us a bit about
@@ -253,19 +269,14 @@ const Step3 = ({ education, updateUserOnboardingInfo }) => {
     );
 };
 
-const Step4 = ({ updateUserOnboardingInfo }) => {
-    const [profilePicFile, setProfilePicFile] = useState(null);
-    const [profilePic, setProfilePic] = useState(UserAvatar);
+const Step4 = ({ userImgForClientSide, updateUserOnboardingInfo }) => {
     const generator = new AvatarGenerator();
 
     const uploadFile = (e) => {
         const file = e.target.files[0];
         if (file) {
-            setProfilePic(URL.createObjectURL(file));
-            setProfilePicFile(file);
-            updateUserOnboardingInfo("userImgFile", file);
-            updateUserOnboardingInfo("userImg", "");
-
+            updateUserOnboardingInfo("userImg", file);
+            updateUserOnboardingInfo("userImgForClientSide", URL.createObjectURL(file));
             e.target.value = "";
         }
     };
@@ -276,7 +287,7 @@ const Step4 = ({ updateUserOnboardingInfo }) => {
 
             <div className="my-8">
                 <div className="h-[200px] w-[200px] border">
-                    <img src={profilePic} alt="" className="w-full h-full" />
+                    <img src={userImgForClientSide} alt="" className="w-full h-full" />
                 </div>
 
                 <input
@@ -300,9 +311,8 @@ const Step4 = ({ updateUserOnboardingInfo }) => {
                     <button
                         onClick={() => {
                             const randomImg = generator.generateRandomAvatar();
-                            setProfilePic(randomImg);
-                            updateUserOnboardingInfo("userImgFile", "");
                             updateUserOnboardingInfo("userImg", randomImg);
+                            updateUserOnboardingInfo("userImgForClientSide", randomImg);
                         }}
                         className="border border-black px-2 py-1 rounded"
                     >
@@ -314,9 +324,11 @@ const Step4 = ({ updateUserOnboardingInfo }) => {
     );
 };
 
-const Step5 = ({ userOnboardingInfo, updateUserOnboardingInfo }) => {
+const Step5 = ({ currentUser, userImg, userOnboardingInfo, updateUserOnboardingInfo }) => {
     const { skills } = userOnboardingInfo;
     const [skill, setSkill] = useState("");
+    const [displayLoader, setDisplayLoader] = useState(false);
+    const navigate = useNavigate();
 
     const addSkill = (e) => {
         e.preventDefault();
@@ -331,47 +343,82 @@ const Step5 = ({ userOnboardingInfo, updateUserOnboardingInfo }) => {
         updateUserOnboardingInfo("skills", newSkills);
     };
 
+    const updateUserInfo = async () => {
+        setDisplayLoader(true);
+        const formData = new FormData();
+
+        formData.append("userImg", userImg);
+        formData.append("userInfo", JSON.stringify(userOnboardingInfo));
+
+        const res = await patchRequest({
+            endpoint: `/users/${currentUser?._id}`,
+            data: formData,
+        });
+
+        setDisplayLoader(false);
+
+        if (res.ok) {
+            showNotification({
+                title: "Success!!",
+                message: res.message,
+                icon: "success",
+            });
+
+            navigate("/", { replace: true });
+
+            return;
+        }
+
+        showNotification({
+            title: "Error!!",
+            message: res.message,
+            icon: "error",
+        });
+    };
+
     return (
-        <div className="my-4">
-            <h1 className="text-3xl">List down your technical skills</h1>
+        <>
+            {displayLoader && <Loader />}
+            <div className="my-4">
+                <h1 className="text-3xl">List down your technical skills</h1>
 
-            <div className="my-8">
-                <form onSubmit={addSkill} className=" w-full ">
-                    <input
-                        className="border border-black w-full p-2 text-md"
-                        placeholder="Press enter to add multiple skills...."
-                        onChange={(e) => setSkill(e.target.value)}
-                        value={skill}
-                    />
-                </form>
-            </div>
-
-            {skills.length !== 0 && (
-                <div className="mt-5 flex gap-x-3 gap-y-4 flex-wrap">
-                    {skills.map((skill) => (
-                        <section
-                            className="space-x-3 border bg-white shadow-lg p-2 inline-flex items-center"
-                            key={uuvid4()}
-                        >
-                            <p>{skill}</p>
-
-                            <RxCross2
-                                className="cursor-pointer"
-                                onClick={deleteSkill(skill)}
-                            />
-                        </section>
-                    ))}
+                <div className="my-8">
+                    <form onSubmit={addSkill} className=" w-full ">
+                        <input
+                            className="border border-black w-full p-2 text-md"
+                            placeholder="Press enter to add multiple skills...."
+                            onChange={(e) => setSkill(e.target.value)}
+                            value={skill}
+                        />
+                    </form>
                 </div>
-            )}
 
-            <ButtonWithHoverEffect
-                className="mt-10"
-                onClick={() => {
-                    console.log(userOnboardingInfo);
-                }}
-            >
-                Submit
-            </ButtonWithHoverEffect>
-        </div>
+                {skills.length !== 0 && (
+                    <div className="mt-5 flex gap-x-3 gap-y-4 flex-wrap">
+                        {skills.map((skill) => (
+                            <section
+                                className="space-x-3 border bg-white shadow-lg p-2 inline-flex items-center"
+                                key={uuvid4()}
+                            >
+                                <p>{skill}</p>
+
+                                <RxCross2
+                                    className="cursor-pointer"
+                                    onClick={deleteSkill(skill)}
+                                />
+                            </section>
+                        ))}
+                    </div>
+                )}
+
+                <ButtonWithHoverEffect
+                    className="mt-10"
+                    onClick={updateUserInfo}
+                    type="button"
+                >
+                    Submit
+                </ButtonWithHoverEffect>
+            </div>
+        </>
     );
 };

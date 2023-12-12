@@ -47,8 +47,14 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             });
 
             setAuthInfo(defaultAuthInfo);
-            navigate("/", { replace: true });
             setAuthToken(getAuthTokenFromCookie());
+
+            if (res.data.firstLogIn) {
+                navigate("/onboarding", { replace: true });
+            } else {
+                navigate("/", { replace: true });
+            }
+
             return;
         }
 
