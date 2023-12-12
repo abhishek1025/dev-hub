@@ -8,7 +8,10 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, "Full Name is required"],
         },
-        biography: String,
+        status: String,
+        summary: String,
+        education: String,
+        skills: String,
         email: {
             type: String,
             required: [true, "Email is required"],
@@ -29,6 +32,10 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+        firstLogIn: {
+            type: Boolean,
+            default: true,
+        },
         verificationCode: {
             code: {
                 type: String,
@@ -43,8 +50,6 @@ const userSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
-        socialMediaLinks: Array,
-        portfolioLink: String,
     },
     {
         timestamps: true,

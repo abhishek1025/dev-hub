@@ -12,6 +12,7 @@ import {
     AskQuestion,
     QuestionSummary,
     PageNotFound,
+    UserOnboarding,
 } from "@pages";
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
             <Route path="authentication" element={<AuthenticationPage />} />
             <Route path="verification" element={<EmailVerificationPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="onboarding" element={<UserOnboarding />} />
             <Route path="/" element={<AppLayout />}>
                 <Route path="questions/:questionID" element={<QuestionSummary />} />
                 <Route index element={<HomePage />} />

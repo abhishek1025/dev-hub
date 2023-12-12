@@ -37,7 +37,7 @@ const SavedQsCollection = () => {
         queryFn: ({ queryKey }) => {
             const [_key, userID, _page, searchText] = queryKey;
             return getRequest({
-                endpoint: `/saved-questions/user/${userID}?page=${_page}`,
+                endpoint: `/saved-questions/user/${userID}?page=${_page}&search=${searchText}`,
             });
         },
     });

@@ -109,6 +109,9 @@ export const getSavedQuestions = asyncErrorHandler(async (req, res) => {
 });
 
 export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
+    const page = req.query.page || 1;
+    const pageSize = 10;
+
     const userID = req.params.userID;
 
     if (!mongoose.isValidObjectId(userID)) {
@@ -118,43 +121,21 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    // const query = SavedQuestion.find({ user: userID })
-    //     .populate({
-    //         path: "question",
-    //         populate: {
-    //             path: "user",
-    //             select: "name email userImg",
-    //         },
-    //     })
-    //     .find({
-    //         "question.questionTitle": { $regex: new RegExp(" ", "i") },
-    //     });
-
     const searchStr = req.query.search || "";
 
-    const query = SavedQuestion.aggregate([
-        // {
-        //     $match: {
-        //         questionTitle: {
-        //             $regex: "Optimizing CSS Delivery",
-        //             $options: "i",
-        //         },
-        //     },
-        // },
-        {
-            $lookup: {
-                from: "questions",
-                localField: "question",
-                foreignField: "_id",
-                as: "question",
+    let savedQuestions = await SavedQuestion.find()
+        .populate({
+            path: "question", // Select only the fields you need
+            match: {
+                questionTitle: { $regex: searchStr },
             },
-        },
-        { $unwind: "$question" },
-    ]);
+        })
+        .skip((page - 1) * pageSize)
+        .limit(pageSize);
 
-    const apiFeature = new ApiFeatures(query, req.query).paginate();
-
-    const savedQuestions = await apiFeature.query;
+    savedQuestions = savedQuestions.filter(
+        (savedQuestion) => savedQuestion.question !== null
+    );
 
     sendSuccessResponse({
         res,
