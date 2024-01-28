@@ -10,9 +10,9 @@ import {
 
 import { getRequest } from "@utils";
 import { v4 as uuidv4 } from "uuid";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useUserAuthContext, useDebounce } from "@utils/hooks";
-import NO_QUESTIONS_IMG from "@assets/No_Questions.png";
+import NO_QUESTIONS_IMG from "@assets/images/No_Questions.png";
 import { Link } from "react-router-dom";
 
 const SavedQsCollection = () => {
@@ -41,6 +41,10 @@ const SavedQsCollection = () => {
             });
         },
     });
+
+    useEffect(() => {
+        setPage(1);
+    }, [debouncedSearchTextValue]);
 
     if (isLoading || !currentUser) {
         return (
@@ -144,7 +148,7 @@ const SavedQsCollection = () => {
                         )}
                         <p className="text-2xl">{page}</p>
 
-                        {savedQuestions?.length === 10 ? (
+                        {savedQuestions?.length === 2 ? (
                             <NormalButton
                                 type="button"
                                 className="w-[100px]"

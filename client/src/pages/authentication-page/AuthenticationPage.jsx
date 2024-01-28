@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import "./authenticationPage.scss";
-import FeelingProudImg from "@assets/FeelingProudImg.svg";
-import WebDevImg from "@assets/WebDevImg.svg";
+import FeelingProudImg from "@assets/images/FeelingProudImg.svg";
+import WebDevImg from "@assets/images/WebDevImg.svg";
 
 import { SignUpForm, SignInForm, Loader } from "@components";
 import { Link } from "react-router-dom";

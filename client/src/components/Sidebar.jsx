@@ -79,10 +79,11 @@ export const Sidebar = ({ children }) => {
                 {authToken ? (
                     <Link to="">
                         <div
-                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 ${
+                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer ${
                                 expanded ? "" : "justify-center"
                             }`}
                             onClick={logout}
+                            title="Sign out"
                         >
                             <CiLogin size="25px" className="rotate-180" />
 
@@ -101,9 +102,10 @@ export const Sidebar = ({ children }) => {
                 ) : (
                     <Link to="/authentication">
                         <div
-                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 ${
+                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer ${
                                 expanded ? "" : "justify-center"
                             }`}
+                            title="Sign in"
                         >
                             <CiLogin size="25px" />
 
@@ -156,7 +158,7 @@ export const SidebarItem = ({ sidebarItem }) => {
                     </span>
 
                     {!expanded && (
-                        <div className="absolute left-full rounded-md px-2 py-1 ml-6 bg-blue-100 text-blue-800 text-sm invisible -translate-x-3 transition-all group-hover:visible group-hover:opacity-100 group-hover:translate-x-0 ">
+                        <div className="absolute z-50 left-full rounded-md px-2 py-1 ml-6 bg-blue-100 text-blue-800 text-sm invisible -translate-x-3 transition-all group-hover:visible group-hover:opacity-100 group-hover:translate-x-0 ">
                             {text}
                         </div>
                     )}

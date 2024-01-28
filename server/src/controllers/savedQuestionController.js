@@ -123,19 +123,19 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
 
     const searchStr = req.query.search || "";
 
-    let savedQuestions = await SavedQuestion.find()
-        .populate({
-            path: "question", // Select only the fields you need
-            match: {
-                questionTitle: { $regex: searchStr },
-            },
-        })
-        .skip((page - 1) * pageSize)
-        .limit(pageSize);
+    let savedQuestions = await SavedQuestion.find().populate({
+        path: "question", // Select only the fields you need
+        match: {
+            questionTitle: { $regex: new RegExp(searchStr, "i") },
+        },
+    });
 
-    savedQuestions = savedQuestions.filter(
-        (savedQuestion) => savedQuestion.question !== null
-    );
+
+    const skip = (page - 1) * pageSize;
+
+    savedQuestions = savedQuestions
+        .filter((savedQuestion) => savedQuestion.question !== null)
+        .slice(skip, pageSize * page);
 
     sendSuccessResponse({
         res,

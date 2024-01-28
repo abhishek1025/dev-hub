@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import UserAvatar from "@assets/User-avatar.png";
-import ConversationImage from "@assets/onboarding-page-img.svg";
+import UserAvatar from "@assets/images/User-avatar.png";
+import ConversationImage from "@assets/images/onboarding-page-img.svg";
 import { ButtonWithHoverEffect, Loader } from "@components";
 import { patchRequest, showNotification } from "@utils";
 import { useUserAuthContext } from "@utils/hooks";

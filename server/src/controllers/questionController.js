@@ -124,6 +124,11 @@ export const getAllQuestions = asyncErrorHandler(async (req, res) => {
                 "user.__v": 0,
             },
         },
+        {
+            $sort: {
+                createdAt: -1,
+            },
+        },
     ]);
 
     const apiFeature = new ApiFeatures(getQuestionQuery, req.query).paginate();
@@ -406,12 +411,12 @@ export const recordQuestionViews = asyncErrorHandler(async (req, res) => {
         //     statusCode: HttpStatus.CONFLICT,
         //     message: "View has been already registered",
         // });
-         sendSuccessResponse({
-             res,
-             data: question,
-             message: "Question views are already recorded.",
-         });
-         return;
+        sendSuccessResponse({
+            res,
+            data: question,
+            message: "Question views are already recorded.",
+        });
+        return;
     }
 
     question.views.push(userID);

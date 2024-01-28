@@ -17,7 +17,10 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
     const { _id, questionTitle, upVotes, tags, user, createdAt, answersCount, views } =
         question;
 
-    const formattedViews = views.length > 1000 ? views.length / 1000 : views.length;
+    const formattedViews =
+        views && (views.length > 1000 ? views.length / 1000 : views.length);
+
+        console.log(formattedViews);
 
     const [displayLoader, setDisplayLoader] = useState(false);
 
