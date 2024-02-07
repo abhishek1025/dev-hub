@@ -148,10 +148,10 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
     }
 
     //   Generating OTP
-    const verificationCode = randomInt(100000, 999999);
+    const OTPCode = randomInt(100000, 999999);
 
-    user.verificationCode.code = verificationCode;
-    user.verificationCode.expiration = new Date(Date.now() + 5 * 60 * 1000);
+    user.OTP.code = OTPCode;
+    user.OTP.expiration = new Date(Date.now() + 5 * 60 * 1000);
 
     // Sending mail to the user
     const mailMessage = {
@@ -163,7 +163,7 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
         html: `
             <h3>Your One-Time Password (OTP) Code</h3>
             <p>Dear ${user.name},</p>
-            <p>Your OTP code for Password change is:<strong>${verificationCode}</strong></p>
+            <p>Your OTP code for Password change is:<strong>${OTPCode}</strong></p>
             <p>This OTP code is valid for a 5 minutes only. Please use it within the specified time frame.</p>
             <p>Regards,</p>
             <p>Doctor Appointment System </p>
@@ -177,22 +177,22 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
         message: "Your OPT code has been sent to mail. Please check it",
         statusCode: HttpStatus.OK,
         data: {
-            verificationCode,
+            OTPCode,
         },
     });
 });
 
 export const forgotPassword = asyncErrorHandler(async (req, res) => {
-    const { email, verificationCode, newPassword } = req.body;
+    const { email, OTPCode, newPassword } = req.body;
 
-    if (!email || !verificationCode || !newPassword) {
+    if (!email || !OTPCode || !newPassword) {
         throwError({
             message: "Email, OTP code and password is required",
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
 
-    const user = await User.findOne({ email }).select("+verificationCode");
+    const user = await User.findOne({ email }).select("+OTPCode");
 
     if (!user) {
         throwError({
@@ -201,19 +201,17 @@ export const forgotPassword = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const verificationCodeExpiration = new Date(
-        user.verificationCode.expiration
-    );
+    const OTPCodeExpiration = new Date(user.OTP.expiration);
 
-    const isOPTCodeValid = user.verificationCode.code === verificationCode;
-    
+    const isOPTCodeValid = user.OTP.code === OTPCode;
+
     if (!isOPTCodeValid) {
         throwError({
             message: "Incorrect code, please check and enter correct code.",
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
-    const isOTPCodeExpired = verificationCodeExpiration < new Date();
+    const isOTPCodeExpired = OTPCodeExpiration < new Date();
 
     if (isOTPCodeExpired) {
         throwError({
@@ -222,8 +220,8 @@ export const forgotPassword = asyncErrorHandler(async (req, res) => {
         });
     }
     user.password = newPassword;
-    user.verificationCode.code = null;
-    user.verificationCode.expiration = null;
+    user.OTP.code = null;
+    user.OTP.expiration = null;
 
     await user.save();
 

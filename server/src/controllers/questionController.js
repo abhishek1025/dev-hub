@@ -113,7 +113,7 @@ export const getAllQuestions = asyncErrorHandler(async (req, res) => {
             $project: {
                 answers: 0,
                 "user._id": 0,
-                "user.verificationCode": 0,
+                "user.OTP": 0,
                 "user.socialMediaLinks": 0,
                 "user.isVerified": 0,
                 "user.address": 0,

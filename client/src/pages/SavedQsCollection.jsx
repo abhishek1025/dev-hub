@@ -148,7 +148,7 @@ const SavedQsCollection = () => {
                         )}
                         <p className="text-2xl">{page}</p>
 
-                        {savedQuestions?.length === 2 ? (
+                        {savedQuestions?.length === 10 ? (
                             <NormalButton
                                 type="button"
                                 className="w-[100px]"

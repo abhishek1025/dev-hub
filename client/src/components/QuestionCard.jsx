@@ -20,8 +20,6 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
     const formattedViews =
         views && (views.length > 1000 ? views.length / 1000 : views.length);
 
-        console.log(formattedViews);
-
     const [displayLoader, setDisplayLoader] = useState(false);
 
     const { currentUser } = useUserAuthContext();

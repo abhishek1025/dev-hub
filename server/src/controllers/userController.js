@@ -92,7 +92,7 @@ export const addUser = asyncErrorHandler(async (req, res) => {
 });
 
 export const getAllUsers = asyncErrorHandler(async (req, res) => {
-    const users = await User.find().select("-verificationCode").sort({
+    const users = await User.find().select("-OTP").sort({
         createdAt: -1,
     });
 
@@ -184,7 +184,12 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
 
     // Updating profile img if new img comes
     if (newUserImg) {
-        if (user.userImg && !user.userImg.startsWith("https://")) {
+        if (
+            user.userImg &&
+            user.userImg !== "null" &&
+            user.userImg !== "undefined" &&
+            !user.userImg.startsWith("https://")
+        ) {
             // Deleting the previous user img
             deleteFile(user.userImg);
         }

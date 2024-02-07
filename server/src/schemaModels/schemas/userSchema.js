@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: true,
         },
-        verificationCode: {
+        OTP: {
             code: {
                 type: String,
                 default: "",
@@ -50,6 +50,12 @@ const userSchema = new mongoose.Schema(
         points: {
             type: Number,
             default: 0,
+        },
+        socialAccounts: {
+            github: String,
+            linkedin: String,
+            twitter: String,
+            portfolio: String,
         },
     },
     {

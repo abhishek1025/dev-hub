@@ -1,10 +1,15 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import { Option, Select } from "@material-tailwind/react";
+
+import Typography from "@mui/material/Typography";
+import Breadcrumbs from "@mui/material/Breadcrumbs";
+import LinkMatUI from "@mui/material/Link";
+
 import moment from "moment";
 import Markdown from "react-markdown";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
 import rehypeRaw from "rehype-raw";
 
 import { AiFillLike, AiOutlineClockCircle, AiOutlineLike } from "react-icons/ai";
@@ -44,6 +49,7 @@ const QuestionSummary = () => {
     const screenWidth = window.screen.width;
     const questionSummarySecWidth =
         screenWidth < 768 ? `${screenWidth * 0.92}px` : "100%";
+
     const QUERY_PARAMS_VALUE = {
         highestVotes: "-upVotes",
         lowestVotes: "upVotes",
@@ -62,6 +68,9 @@ const QuestionSummary = () => {
 
     /** Built-in and third party hooks */
     const { questionID } = useParams();
+    const navigate = useNavigate();
+    const topRef = useRef();
+
     const [searchParams, setSearchParams] = useSearchParams();
     const sortBy =
         QUERY_PARAMS_VALUE[searchParams.get("sortBy")] || QUERY_PARAMS_VALUE.highestVotes;
@@ -72,8 +81,12 @@ const QuestionSummary = () => {
         } else if (page !== 1) {
             searchParams.append("page", page);
         }
-        searchParams.delete("sortBy");
+
         setSearchParams(searchParams);
+
+        if (topRef.current) {
+            topRef.current.scrollIntoView();
+        }
     }, [page]);
 
     // --------------------------------------------------------------------
@@ -109,10 +122,6 @@ const QuestionSummary = () => {
 
     const { data: hasUserSavedQuesResData, refetch: refetchHasUserSavedQ } =
         useHasUserSavedQuestion(questionID, currentUser?._id);
-
-    // useEffect(() => {
-    //     refetchHasUserSavedQ();
-    // }, [currentUser]);
 
     // --------------------------------------------------------------------
 
@@ -205,6 +214,7 @@ const QuestionSummary = () => {
             searchParams.append("sortBy", value);
         }
 
+        setPage(1);
         setSearchParams(searchParams);
     };
 
@@ -285,7 +295,7 @@ const QuestionSummary = () => {
         downVotes,
         createdAt,
         totalAnswers,
-        views
+        views,
     } = question;
 
     const formattedViews = views.length > 1000 ? views.length / 1000 : views.length;
@@ -293,8 +303,6 @@ const QuestionSummary = () => {
     const votingStatus = hasUserVoted(votes, currentUser?._id);
 
     const { hasUserSavedQuestion } = hasUserSavedQuesResData?.data || {};
-
-    // console.log(hasUserSavedQuesResData?.data);
 
     return (
         <>
@@ -305,7 +313,19 @@ const QuestionSummary = () => {
                 style={{
                     width: questionSummarySecWidth,
                 }}
+                ref={topRef}
             >
+                {/* Breadcrumbs */}
+                <Breadcrumbs aria-label="breadcrumb">
+                    <Link to="/">
+                        <LinkMatUI color="inherit" underline="hover">
+                            Questions
+                        </LinkMatUI>
+                    </Link>
+
+                    <Typography color="text.primary">Question Details</Typography>
+                </Breadcrumbs>
+
                 {/* Header */}
                 <section className="flex flex-col md:flex-row justify-between items-start gap-y-5 md:items-center flex-wrap">
                     <Link to="">
@@ -441,6 +461,7 @@ const QuestionSummary = () => {
                                 />
                             ))}
                     </div>
+
                     {/* Pagination buttons */}
                     {((page === 1 && answers?.length === 10) || page !== 1) && (
                         <div className="flex items-center justify-center pb-8">
@@ -488,53 +509,6 @@ const QuestionSummary = () => {
                             </div>
                         </div>
                     )}
-
-                    {/* {page !== 1 && (
-                        <div className="flex items-center justify-center pb-8">
-                            <div className="flex gap-x-10 items-center">
-                                {page === 1 ? (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
-                                        onClick={() => null}
-                                    >
-                                        Prev
-                                    </NormalButton>
-                                ) : (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px]"
-                                        onClick={() => {
-                                            setPage((prevPage) => prevPage - 1);
-                                        }}
-                                    >
-                                        Prev
-                                    </NormalButton>
-                                )}
-                                <p className="text-2xl">{page}</p>
-
-                                {answers?.length === LIMIT ? (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px]"
-                                        onClick={() => {
-                                            setPage((prevPage) => prevPage + 1);
-                                        }}
-                                    >
-                                        Next
-                                    </NormalButton>
-                                ) : (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
-                                        onClick={() => null}
-                                    >
-                                        Next
-                                    </NormalButton>
-                                )}
-                            </div>
-                        </div>
-                    )} */}
 
                     {/* Write Answer Section */}
                     <div className="space-y-7">

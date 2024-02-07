@@ -9,6 +9,8 @@ import { useState } from "react";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
 import { useNavigate } from "react-router-dom";
+import TextField from "@mui/material/TextField";
+import validator from "validator";
 
 import { v4 as uuvid4 } from "uuid";
 
@@ -16,6 +18,7 @@ const UserOnboarding = () => {
     const { currentUser } = useUserAuthContext();
 
     const [step, setStep] = useState(1);
+    const totalStep = 6;
     const [userImg, setUserImg] = useState(null);
 
     const defaultUserOnboardingInfo = {
@@ -25,8 +28,16 @@ const UserOnboarding = () => {
         education: "",
         userImgForClientSide: UserAvatar,
         skills: [],
+        socialAccounts: {},
         firstLogIn: false,
     };
+
+    const [socialAccountsErrors, setSocialAccountsErrors] = useState({
+        github: false,
+        twitter: false,
+        linkedin: false,
+        portfolio: false,
+    });
 
     const [userOnboardingInfo, setOnboardingInfo] = useState(defaultUserOnboardingInfo);
 
@@ -38,57 +49,47 @@ const UserOnboarding = () => {
 
         setOnboardingInfo((prevInfo) => ({ ...prevInfo, [key]: value }));
     };
-
-    const showStep = () => {
-        switch (step) {
-            case 1:
-                return (
-                    <Step1
-                        summary={userOnboardingInfo.summary}
-                        updateUserOnboardingInfo={updateUserOnboardingInfo}
-                    />
-                );
-            case 2:
-                return (
-                    <Step2
-                        status={userOnboardingInfo.status}
-                        yearsOfWorkingExperience={
-                            userOnboardingInfo.yearsOfWorkingExperience
-                        }
-                        updateUserOnboardingInfo={updateUserOnboardingInfo}
-                    />
-                );
-            case 3:
-                return (
-                    <Step3
-                        education={userOnboardingInfo.education}
-                        updateUserOnboardingInfo={updateUserOnboardingInfo}
-                    />
-                );
-            case 4:
-                return (
-                    <Step4
-                        userImgForClientSide={userOnboardingInfo.userImgForClientSide}
-                        updateUserOnboardingInfo={updateUserOnboardingInfo}
-                    />
-                );
-            case 5:
-                return (
-                    <Step5
-                        currentUser={currentUser}
-                        userImg={userImg}
-                        userOnboardingInfo={userOnboardingInfo}
-                        updateUserOnboardingInfo={updateUserOnboardingInfo}
-                    />
-                );
-            default:
-                return (
-                    <Step1
-                        summary={userOnboardingInfo.summary}
-                        updateUserOnboardingInfo={updateUserOnboardingInfo}
-                    />
-                );
-        }
+    const stepComponentMapping = {
+        1: (
+            <Step1
+                summary={userOnboardingInfo.summary}
+                updateUserOnboardingInfo={updateUserOnboardingInfo}
+            />
+        ),
+        2: (
+            <Step2
+                status={userOnboardingInfo.status}
+                yearsOfWorkingExperience={userOnboardingInfo.yearsOfWorkingExperience}
+                updateUserOnboardingInfo={updateUserOnboardingInfo}
+            />
+        ),
+        3: (
+            <Step3
+                education={userOnboardingInfo.education}
+                updateUserOnboardingInfo={updateUserOnboardingInfo}
+            />
+        ),
+        4: (
+            <Step4
+                userImgForClientSide={userOnboardingInfo.userImgForClientSide}
+                updateUserOnboardingInfo={updateUserOnboardingInfo}
+            />
+        ),
+        5: (
+            <Step5
+                socialAccounts={userOnboardingInfo.socialAccounts}
+                updateUserOnboardingInfo={updateUserOnboardingInfo}
+                errors={socialAccountsErrors}
+            />
+        ),
+        6: (
+            <Step6
+                currentUser={currentUser}
+                userImg={userImg}
+                userOnboardingInfo={userOnboardingInfo}
+                updateUserOnboardingInfo={updateUserOnboardingInfo}
+            />
+        ),
     };
 
     const prevStep = () => {
@@ -99,10 +100,79 @@ const UserOnboarding = () => {
     };
 
     const nextStep = () => {
+        const errorMessage = validateUserOnboardingDetails();
+
+        if (errorMessage) {
+            showNotification({ icon: "error", title: "Error", message: errorMessage });
+            return;
+        }
+
+        console.log(errorMessage);
+
         setStep((prevStep) => {
-            if (prevStep === 5) return 5;
+            if (prevStep === totalStep) return totalStep;
             return prevStep + 1;
         });
+    };
+
+    const validateUserOnboardingDetails = () => {
+        const { summary, status, yearsOfWorkingExperience, education, socialAccounts } =
+            userOnboardingInfo;
+
+        if (summary.split(" ").length < 5 && step === 1) {
+            return "Write minimum 10 words for summary";
+        }
+
+        if (!status && step === 2) {
+            return "Please provide status";
+        }
+
+        if (
+            status === "Working Professional" &&
+            yearsOfWorkingExperience <= 0 &&
+            step === 2
+        ) {
+            return "Please provide valid years of working experience";
+        }
+
+        if (!education && step === 3) {
+            return "Please provide education";
+        }
+
+        const _socialAccounts = Object.keys(socialAccounts);
+
+        if (
+            (!_socialAccounts.includes("linkedin") ||
+                !_socialAccounts.includes("github")) &&
+            step === 5
+        ) {
+            return "Please provide the linkedin and github social accounts link";
+        }
+
+        if (step === 5) {
+            const hasError = _socialAccounts.some((type) => {
+                return checkForErrorInSocialAccounts(type);
+            });
+
+            if (hasError) {
+                return "Invalid URLs, Please check it";
+            }
+        }
+    };
+
+    const checkForErrorInSocialAccounts = (type) => {
+        const { socialAccounts } = userOnboardingInfo;
+
+        type = type.toLowerCase();
+        const socialAccount = socialAccounts[type]?.toLowerCase();
+
+        if (socialAccount && !validator.isURL(socialAccount)) {
+            setSocialAccountsErrors((prevErrors) => ({ ...prevErrors, [type]: true }));
+            return true;
+        }
+
+        setSocialAccountsErrors((prevErrors) => ({ ...prevErrors, [type]: false }));
+        return false;
     };
 
     return (
@@ -145,7 +215,7 @@ const UserOnboarding = () => {
 
                     <button
                         className={`flex items-center gap-x-2 ${
-                            step === 5 ? "text-gray-400 cursor-not-allowed" : ""
+                            step === totalStep ? "text-gray-400 cursor-not-allowed" : ""
                         }`}
                         onClick={nextStep}
                     >
@@ -156,8 +226,10 @@ const UserOnboarding = () => {
 
                 {/* Onboarding details */}
                 <div className="my-10 xl:my-20">
-                    <p className="text-gray-600 text-sm">Step {step} out of 5</p>
-                    {showStep()}
+                    <p className="text-gray-600 text-sm">
+                        Step {step} out of {totalStep}
+                    </p>
+                    {stepComponentMapping[step]}
                 </div>
             </div>
         </div>
@@ -184,6 +256,7 @@ const Step1 = ({ summary, updateUserOnboardingInfo }) => {
 };
 
 const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) => {
+    const [userStatus, setUserStatus] = useState();
     return (
         <div className="my-4">
             <h1 className="text-3xl">I am a</h1>
@@ -203,31 +276,40 @@ const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) =
 
                 <button
                     className={`border ${
-                        status === "Working Professional"
+                        userStatus === "Working Professional"
                             ? "border-blue-600"
                             : "border-black"
                     } bg-white  px-5 py-2 hover:shadow-xl `}
-                    onClick={() =>
-                        updateUserOnboardingInfo("status", "Working Professional")
-                    }
+                    onClick={() => setUserStatus("Working Professional")}
                 >
                     Working Professional
                 </button>
             </div>
 
-            {status === "Working Professional" && (
+            {userStatus === "Working Professional" && (
                 <>
                     <h1 className="text-3xl">Years of experience</h1>
                     <div className="my-8">
                         <input
                             type="number"
-                            className="border border-black w-[200px] px-3 py-2"
+                            className="border border-black w-[300px] px-3 py-2"
                             value={yearsOfWorkingExperience}
                             onChange={(e) =>
                                 updateUserOnboardingInfo(
                                     "yearsOfWorkingExperience",
                                     e.target.value
                                 )
+                            }
+                        />
+                    </div>
+
+                    <h1 className="text-3xl">Profession</h1>
+                    <div className="my-8">
+                        <input
+                            type="text"
+                            className="border border-black w-[300px] px-3 py-2"
+                            onChange={(e) =>
+                                updateUserOnboardingInfo("status", e.target.value)
                             }
                         />
                     </div>
@@ -324,7 +406,83 @@ const Step4 = ({ userImgForClientSide, updateUserOnboardingInfo }) => {
     );
 };
 
-const Step5 = ({ currentUser, userImg, userOnboardingInfo, updateUserOnboardingInfo }) => {
+const Step5 = ({ errors, socialAccounts, updateUserOnboardingInfo }) => {
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        updateUserOnboardingInfo("socialAccounts", {
+            ...socialAccounts,
+            [name]: value,
+        });
+    };
+
+    return (
+        <div className="my-4">
+            <h1 className="text-3xl">Add Social Accounts</h1>
+
+            <div className="space-y-4 mt-8">
+                <div>
+                    <TextField
+                        error={errors.github}
+                        label="Github"
+                        size="small"
+                        fullWidth
+                        name="github"
+                        onChange={handleChange}
+                        helperText={errors.github ? "Invalid Github Link" : ""}
+                        value={socialAccounts.github}
+                    />
+                </div>
+
+                <div>
+                    <TextField
+                        error={errors.linkedin}
+                        label="LinkedIn"
+                        size="small"
+                        fullWidth
+                        name="linkedin"
+                        onChange={handleChange}
+                        helperText={errors.linkedin ? "Invalid LinkedIn Link" : ""}
+                        value={socialAccounts.linkedin}
+                    />
+                </div>
+
+                <div>
+                    <TextField
+                        error={errors.twitter}
+                        label="Twitter"
+                        size="small"
+                        fullWidth
+                        name="twitter"
+                        onChange={handleChange}
+                        helperText={errors.twitter ? "Invalid Twitter Link" : ""}
+                        value={socialAccounts.twitter}
+                    />
+                </div>
+
+                <div>
+                    <TextField
+                        error={errors.portfolio}
+                        label="Portfolio"
+                        size="small"
+                        fullWidth
+                        name="portfolio"
+                        onChange={handleChange}
+                        helperText={errors.portfolio ? "Invalid Portfolio Link" : ""}
+                        value={socialAccounts.portfolio}
+                    />
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const Step6 = ({
+    currentUser,
+    userImg,
+    userOnboardingInfo,
+    updateUserOnboardingInfo,
+}) => {
     const { skills } = userOnboardingInfo;
     const [skill, setSkill] = useState("");
     const [displayLoader, setDisplayLoader] = useState(false);
@@ -344,7 +502,17 @@ const Step5 = ({ currentUser, userImg, userOnboardingInfo, updateUserOnboardingI
     };
 
     const updateUserInfo = async () => {
+        if (skills.length < 3) {
+            showNotification({
+                title: "Error!!",
+                message: "Add at least 3 skills",
+                icon: "error",
+            });
+            return;
+        }
+
         setDisplayLoader(true);
+
         const formData = new FormData();
 
         formData.append("userImg", userImg);
