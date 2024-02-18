@@ -1,12 +1,7 @@
 import { useQuery } from "react-query";
-import REACT_QUERY_KEYS from "../constants/reactQueryKeys";
+import { REACT_QUERY_KEYS } from "@constants";
 
-import {
-    QSkeletonLoader,
-    QuestionCard,
-    NormalButton,
-    ButtonWithHoverEffect,
-} from "@components";
+import { QSkeletonLoader, QuestionCard, ButtonWithHoverEffect } from "@components";
 
 import { getRequest } from "@utils";
 import { v4 as uuidv4 } from "uuid";
@@ -16,7 +11,7 @@ import NO_QUESTIONS_IMG from "@assets/images/No_Questions.png";
 import { Link } from "react-router-dom";
 import { FaSearch } from "react-icons/fa";
 import { Button, Input, Typography } from "@material-tailwind/react";
-import { PageTitle } from "../components";
+import { PageTitle } from "../../components";
 
 const SavedQsCollection = () => {
     const [page, setPage] = useState(1);

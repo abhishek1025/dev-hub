@@ -19,6 +19,8 @@ export default defineConfig({
             "@components": "/src/components",
             "@utils": "/src/utils",
             "@assets": "/src/assets",
+            "@constants": "/src/constants",
+            "@config": "/src/config",
         },
     },
 });

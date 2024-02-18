@@ -5,7 +5,7 @@ import { RxCross2 } from "react-icons/rx";
 import { v4 as uuvid4 } from "uuid";
 
 import { NormalButton, Loader, TextEditor, PageTitle } from "@components";
-import { usePostQuestion, useUserAuthContext } from "../utils/hooks";
+import { usePostQuestion, useUserAuthContext } from "@utils/hooks";
 
 const AskQuestion = () => {
     const { currentUser } = useUserAuthContext();

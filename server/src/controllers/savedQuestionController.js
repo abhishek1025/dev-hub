@@ -72,8 +72,11 @@ export const removeSavedQuestion = asyncErrorHandler(async (req, res) => {
     }
 
     const savedQuestion = await SavedQuestion.findOneAndDelete({
-        $and: [{ user: userID, question: questionID }],
+        user: userID,
+        question: questionID,
     });
+
+    console.log(savedQuestion);
 
     if (!savedQuestion) {
         throwError({
@@ -123,18 +126,19 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
 
     const searchStr = req.query.search || "";
 
-    let savedQuestions = await SavedQuestion.find().populate({
+    let savedQuestions = await SavedQuestion.find({
+        user: userID,
+    }).populate({
         path: "question", // Select only the fields you need
         match: {
             questionTitle: { $regex: new RegExp(searchStr, "i") },
         },
     });
 
-
     const skip = (page - 1) * pageSize;
 
     savedQuestions = savedQuestions
-        .filter((savedQuestion) => savedQuestion.question !== null)
+        .filter((savedQuestion) => savedQuestion.question)
         .slice(skip, pageSize * page);
 
     sendSuccessResponse({

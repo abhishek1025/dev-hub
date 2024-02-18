@@ -1,8 +1,8 @@
 import { v4 as uuid4 } from "uuid";
 import { NavLink } from "react-router-dom";
-import { SIDEBAR_LINKS } from "../constants/SidebarLinks";
+import { SIDEBAR_LINKS } from "@constants";
 
-const BottomNavBar = () => {
+const MobileBottomNav = () => {
     return (
         <div className="fixed -bottom-1 left-0 bg-white w-full z-50">
             <ul className="flex justify-between px-3 py-4">
@@ -30,4 +30,4 @@ const BottomNavBar = () => {
     );
 };
 
-export default BottomNavBar;
+export default MobileBottomNav;

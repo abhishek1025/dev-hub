@@ -32,9 +32,9 @@ import {
     TextEditor,
 } from "@components";
 
-import { hasUserVoted, showNotification } from "@utils";
+import { deleteRequest, hasUserVoted, postRequest, showNotification } from "@utils";
 
-import { deleteRequest, postRequest } from "@utils";
+import { REACT_QUERY_KEYS } from "@constants";
 
 import {
     useGetAnsByQuesID,
@@ -44,8 +44,8 @@ import {
     useSubmitVote,
     useUserAuthContext,
 } from "@utils/hooks";
-import REACT_QUERY_KEYS from "../constants/reactQueryKeys";
-import { queryClient } from "../main";
+
+import { queryClient } from "../../main";
 
 const QuestionSummary = () => {
     /*** Constant */

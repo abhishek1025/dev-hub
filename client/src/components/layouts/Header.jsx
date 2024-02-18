@@ -3,7 +3,7 @@ import { CiLogin, CiLogout, CiSettings } from "react-icons/ci";
 import { RxCross2 } from "react-icons/rx";
 import { Link, NavLink } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
-import { SIDEBAR_LINKS } from "../constants/SidebarLinks";
+import { SIDEBAR_LINKS } from "@constants";
 
 import { GiHamburgerMenu } from "react-icons/gi";
 

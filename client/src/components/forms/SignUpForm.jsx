@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { NormalButton } from "@components";
 
-import { postRequest, showNotification } from "@utils";
+import { apiHandler, showNotification } from "@utils";
 
 const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const defaultUserInfo = {
@@ -38,7 +38,7 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
         setDisplayLoader(true);
 
-        const res = await postRequest({
+        const res = await apiHandler.postRequest({
             endpoint: "/users",
             data: userInfo,
         });

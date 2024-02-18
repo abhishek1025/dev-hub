@@ -1,11 +1,12 @@
-export { default as AppLayout } from "./AppLayout";
-export { default as AskQuestion } from "./AskQuestion";
-export { default as SavedQsCollection } from "./SavedQsCollection";
-export { default as EmailVerificationPage } from "./EmailVerificationPage";
-export { default as ForgotPasswordPage } from "./ForgotPasswordPage";
 export { default as HomePage } from "./HomePage";
 export { default as Jobs } from "./Jobs";
-export { default as QuestionSummary } from "./QuestionSummary";
-export { default as PageNotFound } from "./PageNotFound";
-export { default as ErrorPage } from "./ErrorPage";
-export {default as UserOnboarding } from "./UserOnboarding";
+export { default as AuthenticationPage } from "./auth/AuthenticationPage";
+export { default as EmailVerificationPage } from "./auth/EmailVerificationPage";
+export { default as ForgotPasswordPage } from "./auth/ForgotPasswordPage";
+export { default as ErrorPage } from "./error/InternalServerErrorPage";
+export { default as PageNotFound } from "./error/PageNotFound";
+export { default as AskQuestion } from "./question/AskQuestion";
+export { default as QuestionSummary } from "./question/QuestionSummary";
+export { default as SavedQsCollection } from "./question/SavedQsCollection";
+export { default as UserOnboarding } from "./user/UserOnboarding";
+

@@ -6,9 +6,9 @@ import { RxCrossCircled } from "react-icons/rx";
 import Modal from "react-modal";
 import { Link, useSearchParams } from "react-router-dom";
 
-import { showNotification, postRequest } from "@utils";
+import { postRequest, showNotification } from "@utils";
 
-import { ButtonWithHoverEffect, NormalButton, Loader } from "@components";
+import { ButtonWithHoverEffect, Loader, NormalButton } from "@components";
 
 const EmailVerificationPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();

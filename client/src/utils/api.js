@@ -1,8 +1,6 @@
 import axios from "axios";
 import { getAuthTokenFromCookie } from "./handleCookies";
 
-// const SERVER_URL = "http://localhost:3000";
-
 const authToken = getAuthTokenFromCookie();
 
 const axiosInstance = axios.create({

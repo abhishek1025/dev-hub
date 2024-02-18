@@ -8,7 +8,9 @@ const ErrorPage = ({ error, resetErrorBoundary }) => {
                     Uh-oh! <br /> Something went wrong
                 </p>
                 <p className="mt-4 text-red-500">{error.message}</p>
-                <p className="mt-1 text-red-500">An unexpected error occured. Please try again</p>
+                <p className="mt-1 text-red-500">
+                    An unexpected error occured. Please try again
+                </p>
                 <button
                     onClick={() => window.location.replace("/")}
                     className="inline-block px-5 py-3 mt-6 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 focus:outline-none focus:ring"

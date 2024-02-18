@@ -1,8 +1,8 @@
 import { v4 as uuidv4 } from "uuid";
 import { Outlet, useLocation } from "react-router-dom";
-import { SIDEBAR_LINKS } from "../constants/SidebarLinks";
+import { SIDEBAR_LINKS } from "@constants";
 
-import { Sidebar, SidebarItem, BottomNavBar, Header } from "@components";
+import { Sidebar, SidebarItem, MobileBottomNav, Header } from "@components";
 
 const AppLayout = () => {
     const mobileView = window.screen.width < 768;
@@ -36,7 +36,7 @@ const AppLayout = () => {
                     <Outlet />
                 </div>
 
-                {mobileView && <BottomNavBar />}
+                {mobileView && <MobileBottomNav />}
             </div>
         </div>
     );

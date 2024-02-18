@@ -1,6 +1,6 @@
 import { useQuery } from "react-query";
 import { getRequest } from "../api";
-import REACT_QUERY_KEYS from "../../constants/reactQueryKeys";
+import { REACT_QUERY_KEYS } from "@constants";
 
 const useHasUserSavedQuestion = (questionID, userID) => {
     return useQuery({

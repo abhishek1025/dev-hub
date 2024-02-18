@@ -1,19 +1,20 @@
-import AuthenticationPage from "@pages/authentication-page/AuthenticationPage";
 import { Route, Routes } from "react-router-dom";
 import "./App.scss";
 
 import {
+    AskQuestion,
+    AuthenticationPage,
     EmailVerificationPage,
     ForgotPasswordPage,
-    AppLayout,
-    Jobs,
-    SavedQsCollection,
     HomePage,
-    AskQuestion,
-    QuestionSummary,
+    Jobs,
     PageNotFound,
+    QuestionSummary,
+    SavedQsCollection,
     UserOnboarding,
 } from "@pages";
+
+import { AppLayout } from "@components";
 
 function App() {
     return (
@@ -22,6 +23,7 @@ function App() {
             <Route path="verification" element={<EmailVerificationPage />} />
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="onboarding" element={<UserOnboarding />} />
+
             <Route path="/" element={<AppLayout />}>
                 <Route path="questions/:questionID" element={<QuestionSummary />} />
                 <Route index element={<HomePage />} />
@@ -30,6 +32,7 @@ function App() {
                 <Route path="saved-questions/:questionID" element={<QuestionSummary />} />
                 <Route path="ask-question" element={<AskQuestion />} />
             </Route>
+            
             <Route path="/*" element={<PageNotFound />} />
         </Routes>
     );

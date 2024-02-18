@@ -4,8 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { showNotification, postRequest } from "@utils";
 
-import { ButtonWithHoverEffect, NormalButton, Loader } from "@components";
-import { PageTitle } from "../components";
+import { ButtonWithHoverEffect, NormalButton, Loader, PageTitle } from "@components";
 
 const ForgotPasswordPage = () => {
     const [email, setEmail] = useState("");

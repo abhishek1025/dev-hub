@@ -3,7 +3,7 @@ import { BsBookmarkCheck, BsQuestionSquare } from "react-icons/bs";
 import { RiCommunityLine } from "react-icons/ri";
 import { TfiBag } from "react-icons/tfi";
 
-export const SIDEBAR_LINKS = [
+const SIDEBAR_LINKS = [
     {
         text: "Home",
         icon: <BiHomeAlt2 size="25px" />,
@@ -30,3 +30,5 @@ export const SIDEBAR_LINKS = [
         path: "ask-question",
     },
 ];
+
+export default SIDEBAR_LINKS;

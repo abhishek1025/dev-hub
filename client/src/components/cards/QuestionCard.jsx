@@ -10,8 +10,8 @@ import { FaRegCommentDots } from "react-icons/fa";
 import { HiOutlineEye } from "react-icons/hi";
 import { Link, useLocation } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import { deleteRequest, patchRequest } from "../utils/api";
-import { showNotification } from "@utils";
+
+import { showNotification, deleteRequest, patchRequest } from "@utils";
 
 const QuestionCard = ({ question, refetchSavedQuestions }) => {
     const { _id, questionTitle, upVotes, tags, user, createdAt, answersCount, views } =

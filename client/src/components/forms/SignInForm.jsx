@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { NormalButton } from "@components";
-import { postRequest, showNotification } from "@utils";
+import {} from "@utils";
 import { useUserAuthContext } from "@utils/hooks";
-import { createCookie } from "@utils/";
+import { apiHandler, showNotification, createCookie } from "@utils/";
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const { setAuthToken } = useUserAuthContext();
@@ -32,7 +32,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
         setDisplayLoader(true);
 
-        const res = await postRequest({
+        const res = await apiHandler.postRequest({
             endpoint: "/auth/login",
             data: authInfo,
         });
