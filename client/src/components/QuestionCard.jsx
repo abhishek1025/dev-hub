@@ -90,6 +90,8 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
         });
     };
 
+    const isThisSavedQuestionsPage = location.pathname === "/saved-questions";
+
     return (
         <>
             {displayLoader && <Loader />}
@@ -99,11 +101,17 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
                 ref={postRef}
             >
                 <div className="flex md:items-center justify-between gap-x-2">
-                    <Link to={`/questions/${_id}`}>
-                        <h2 className="text-lg font-semibold">{questionTitle}</h2>
-                    </Link>
+                    {isThisSavedQuestionsPage ? (
+                        <Link to={`/saved-questions/${_id}`}>
+                            <h2 className="text-lg font-bold">{questionTitle}</h2>
+                        </Link>
+                    ) : (
+                        <Link to={`/questions/${_id}`}>
+                            <h2 className="text-lg font-bold">{questionTitle}</h2>
+                        </Link>
+                    )}
 
-                    {location.pathname === "/saved-questions" && (
+                    {isThisSavedQuestionsPage && (
                         <div className="pt-1 md:pt-0 cursor-pointer">
                             <BsFillBookmarkCheckFill
                                 className="text-blue-600 text-2xl"
@@ -116,7 +124,7 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
                 <section className="flex flex-wrap gap-x-4 gap-y-3">
                     {tags.map((tag) => (
                         <section
-                            className="border bg-white text-xs rounded-3xl py-2 px-6 inline-flex"
+                            className="border border-gray-400 bg-white text-xs rounded py-2 px-6 inline-flex"
                             key={uuidv4()}
                         >
                             <p>{tag}</p>

@@ -9,3 +9,4 @@ export { default as SignUpForm } from "./SignUpForm";
 export { default as TextEditor } from "./TextEditor";
 export * from "./SkeletonLoaders";
 export { default as QuestionCard } from "./QuestionCard";
+export { default as PageTitle } from "./PageTitle";

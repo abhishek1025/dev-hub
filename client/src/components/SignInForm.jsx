@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { NormalButton } from "@components";
 import { postRequest, showNotification } from "@utils";
 import { useUserAuthContext } from "@utils/hooks";
-import { getAuthTokenFromCookie } from "@utils/";
+import { createCookie } from "@utils/";
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const { setAuthToken } = useUserAuthContext();
@@ -47,7 +47,10 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             });
 
             setAuthInfo(defaultAuthInfo);
-            setAuthToken(getAuthTokenFromCookie());
+
+            setAuthToken(res.data.authToken);
+
+            createCookie("authToken", res.data.authToken, 7);
 
             if (res.data.firstLogIn) {
                 navigate("/onboarding", { replace: true });

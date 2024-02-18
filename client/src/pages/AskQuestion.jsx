@@ -4,7 +4,7 @@ import { useState } from "react";
 import { RxCross2 } from "react-icons/rx";
 import { v4 as uuvid4 } from "uuid";
 
-import { NormalButton, Loader, TextEditor } from "@components";
+import { NormalButton, Loader, TextEditor, PageTitle } from "@components";
 import { usePostQuestion, useUserAuthContext } from "../utils/hooks";
 
 const AskQuestion = () => {
@@ -66,9 +66,8 @@ const AskQuestion = () => {
             {isLoading && <Loader />}
 
             <div>
-                <h1 className="text-center md:text-left text-3xl font-bold">
-                    Ask a Question
-                </h1>
+
+                <PageTitle title="Ask a Question" className="text-center md:text-left" />
 
                 <section className="mt-8 w-[100%] space-y-8">
                     <section className="space-y-3">

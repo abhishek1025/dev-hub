@@ -53,21 +53,21 @@ export const login = asyncErrorHandler(async (req, res) => {
 
     const authToken = generateAuthToken(userInfoForToken);
 
-    //   Cookie expiry date will be one month from date of cookie set
-    const cookieExpiryDate = new Date();
-    cookieExpiryDate.setDate(cookieExpiryDate.getDate() + 7);
+    // //   Cookie expiry date will be one month from date of cookie set
+    // const cookieExpiryDate = new Date();
+    // cookieExpiryDate.setDate(cookieExpiryDate.getDate() + 7);
 
-    //   Setting cookie to response
-    res.cookie("authToken", authToken, {
-        domain: "localhost",
-        expires: cookieExpiryDate,
-    });
+    // //   Setting cookie to response
+    // res.cookie("authToken", authToken, {
+    //     domain: "localhost",
+    //     expires: cookieExpiryDate,
+    // });
 
     sendSuccessResponse({
         res,
         statusCode: HttpStatus.OK,
         message: `Authentication successful, Welcome ${user.name}`,
-        data: user,
+        data: { user, authToken },
     });
 });
 
@@ -79,7 +79,7 @@ export const logout = asyncErrorHandler(async (req, res) => {
         await tokeStore.save();
     }
 
-    res.clearCookie("authToken");
+    // res.clearCookie("authToken");
 
     sendSuccessResponse({
         res,

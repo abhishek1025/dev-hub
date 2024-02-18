@@ -1,15 +1,21 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Option, Select } from "@material-tailwind/react";
 
-import Typography from "@mui/material/Typography";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import LinkMatUI from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
 
 import moment from "moment";
 import Markdown from "react-markdown";
-import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
+import {
+    Link,
+    useLocation,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from "react-router-dom";
 import rehypeRaw from "rehype-raw";
 
 import { AiFillLike, AiOutlineClockCircle, AiOutlineLike } from "react-icons/ai";
@@ -28,17 +34,16 @@ import {
 
 import { hasUserVoted, showNotification } from "@utils";
 
-import { postRequest } from "@utils";
+import { deleteRequest, postRequest } from "@utils";
 
 import {
     useGetAnsByQuesID,
     useGetQuestionByID,
+    useHasUserSavedQuestion,
     usePostAnswer,
     useSubmitVote,
     useUserAuthContext,
-    useHasUserSavedQuestion,
 } from "@utils/hooks";
-import { deleteRequest } from "../utils/api";
 import REACT_QUERY_KEYS from "../constants/reactQueryKeys";
 import { queryClient } from "../main";
 
@@ -272,6 +277,8 @@ const QuestionSummary = () => {
         });
     };
 
+    const location = useLocation();
+
     // --------------------------------------------------------------------
 
     /*** Loader */
@@ -317,12 +324,19 @@ const QuestionSummary = () => {
             >
                 {/* Breadcrumbs */}
                 <Breadcrumbs aria-label="breadcrumb">
-                    <Link to="/">
-                        <LinkMatUI color="inherit" underline="hover">
-                            Questions
-                        </LinkMatUI>
-                    </Link>
-
+                    {location.pathname.split("/")[1] === "questions" ? (
+                        <Link to="/">
+                            <LinkMatUI color="inherit" underline="hover">
+                                Questions
+                            </LinkMatUI>
+                        </Link>
+                    ) : (
+                        <Link to="/saved-questions">
+                            <LinkMatUI color="inherit" underline="hover">
+                                Saved Questions
+                            </LinkMatUI>
+                        </Link>
+                    )}
                     <Typography color="text.primary">Question Details</Typography>
                 </Breadcrumbs>
 
@@ -418,14 +432,16 @@ const QuestionSummary = () => {
                             <span className="text-xs">{formattedViews} views</span>
                         </div>
                     </div>
+
                     {/* Question Explanation */}
-                    <div className="unreset">
+                    <div className="unreset overflow-scroll">
                         <div className="border-t mb-5" />
 
                         <Markdown rehypePlugins={[rehypeRaw]}>{explanation}</Markdown>
 
                         <div className="border-b mt-5" />
                     </div>
+
                     <div className="flex items-center justify-between py-8 flex-wrap gap-y-4">
                         {/* Total number of answers */}
                         <h2 className="text-xl font-semibold text-blue-500">

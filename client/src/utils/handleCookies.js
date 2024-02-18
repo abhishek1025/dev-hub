@@ -4,8 +4,18 @@ export const getAuthTokenFromCookie = () => {
         return cookie.split("=")[0] === "authToken";
     });
 
-
     if (authToken) return authToken.split("=")[1];
 
     return null;
+};
+
+export const createCookie = (name, value, daysToExpire) => {
+    const date = new Date();
+    date.setTime(date.getTime() + daysToExpire * 24 * 60 * 60 * 1000); // Convert days to milliseconds
+    const expires = "expires=" + date.toUTCString();
+    document.cookie = name + "=" + value + ";" + expires + ";path=/";
+};
+
+export const removeCookie = (name = "authToken") => {
+    document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 };

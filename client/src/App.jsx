@@ -27,6 +27,7 @@ function App() {
                 <Route index element={<HomePage />} />
                 <Route path="jobs" element={<Jobs />} />
                 <Route path="saved-questions" element={<SavedQsCollection />} />
+                <Route path="saved-questions/:questionID" element={<QuestionSummary />} />
                 <Route path="ask-question" element={<AskQuestion />} />
             </Route>
             <Route path="/*" element={<PageNotFound />} />

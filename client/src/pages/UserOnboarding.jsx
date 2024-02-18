@@ -107,8 +107,6 @@ const UserOnboarding = () => {
             return;
         }
 
-        console.log(errorMessage);
-
         setStep((prevStep) => {
             if (prevStep === totalStep) return totalStep;
             return prevStep + 1;
@@ -256,7 +254,7 @@ const Step1 = ({ summary, updateUserOnboardingInfo }) => {
 };
 
 const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) => {
-    const [userStatus, setUserStatus] = useState();
+    // const [userStatus, setUserStatus] = useState();
     return (
         <div className="my-4">
             <h1 className="text-3xl">I am a</h1>
@@ -269,6 +267,7 @@ const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) =
                     onClick={() => {
                         updateUserOnboardingInfo("status", "Student");
                         updateUserOnboardingInfo("yearsOfWorkingExperience", 0);
+                        // setUserStatus("Student");
                     }}
                 >
                     Student
@@ -276,17 +275,19 @@ const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) =
 
                 <button
                     className={`border ${
-                        userStatus === "Working Professional"
+                        status === "Working Professional"
                             ? "border-blue-600"
                             : "border-black"
                     } bg-white  px-5 py-2 hover:shadow-xl `}
-                    onClick={() => setUserStatus("Working Professional")}
+                    onClick={() => {
+                        updateUserOnboardingInfo("status", "Working Professional");
+                    }}
                 >
                     Working Professional
                 </button>
             </div>
 
-            {userStatus === "Working Professional" && (
+            {status === "Working Professional" && (
                 <>
                     <h1 className="text-3xl">Years of experience</h1>
                     <div className="my-8">

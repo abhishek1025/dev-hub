@@ -1,10 +1,11 @@
 /* eslint-disable react/prop-types */
-import { LuChevronLast, LuChevronFirst } from "react-icons/lu";
-import { useContext, createContext, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Tooltip } from "@material-tailwind/react";
+import { getRequest, removeCookie } from "@utils";
+import { useUserAuthContext } from "@utils/hooks";
+import { createContext, useContext, useState } from "react";
 import { CiLogin } from "react-icons/ci";
-import useUserAuthContext from "@utils/hooks/useUserAuthContext";
-import { getRequest } from "@utils/api";
+import { LuChevronFirst, LuChevronLast } from "react-icons/lu";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 const SidebarContext = createContext();
 
@@ -26,6 +27,7 @@ export const Sidebar = ({ children }) => {
 
         setAuthToken(null);
         setCurrentUser(null);
+        removeCookie();
 
         navigate("/authentication");
     };
@@ -77,50 +79,52 @@ export const Sidebar = ({ children }) => {
                 </SidebarContext.Provider>
 
                 {authToken ? (
-                    <Link to="">
-                        <div
-                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer ${
-                                expanded ? "" : "justify-center"
-                            }`}
-                            onClick={logout}
-                            title="Sign out"
-                        >
-                            <CiLogin size="25px" className="rotate-180" />
-
+                    <Tooltip content="Sign Out">
+                        <Link to="">
                             <div
-                                className={`
+                                className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer ${
+                                    expanded ? "" : "justify-center"
+                                }`}
+                                onClick={logout}
+                            >
+                                <CiLogin size="25px" className="rotate-180" />
+
+                                <div
+                                    className={`
                                 flex justify-between items-center
                                 overflow-hidden transition-all ${
                                     expanded ? "w-full ml-3" : "w-0 overflow-hidden"
                                 }
                             `}
-                            >
-                                Sign Out
+                                >
+                                    Sign Out
+                                </div>
                             </div>
-                        </div>
-                    </Link>
+                        </Link>
+                    </Tooltip>
                 ) : (
-                    <Link to="/authentication">
-                        <div
-                            className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer ${
-                                expanded ? "" : "justify-center"
-                            }`}
-                            title="Sign in"
-                        >
-                            <CiLogin size="25px" />
-
+                    <Tooltip content="Sign In">
+                        <Link to="/authentication">
                             <div
-                                className={`
+                                className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer ${
+                                    expanded ? "" : "justify-center"
+                                }`}
+                            >
+                                <CiLogin size="25px" />
+
+                                <div
+                                    className={`
                                 flex justify-between items-center
                                 overflow-hidden transition-all ${
                                     expanded ? "w-full ml-3" : "w-0 overflow-hidden"
                                 }
                             `}
-                            >
-                                Sign In
+                                >
+                                    Sign In
+                                </div>
                             </div>
-                        </div>
-                    </Link>
+                        </Link>
+                    </Tooltip>
                 )}
             </nav>
         </aside>

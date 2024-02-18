@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { showNotification, postRequest } from "@utils";
 
 import { ButtonWithHoverEffect, NormalButton, Loader } from "@components";
+import { PageTitle } from "../components";
 
 const ForgotPasswordPage = () => {
     const [email, setEmail] = useState("");
@@ -102,7 +103,9 @@ const ForgotPasswordPage = () => {
 
             <div className="bg-gray-400 h-[100vh] flex items-center justify-center">
                 <div className="bg-white w-[90%] md:w-[60%] lg:w-[40%] border-gray-400 rounded px-5 py-8">
-                    <h1 className="text-3xl font-bold text-center">Forgot Password</h1>
+                    {/* <h1 className="text-3xl font-bold text-center"></h1> */}
+
+                    <PageTitle title="Forgot Password" className="text-center" />
 
                     {isOTPCodeSent ? (
                         <p className="text-center text-gray-600 text-sm mt-4">
