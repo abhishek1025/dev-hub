@@ -6,6 +6,7 @@ import { v4 as uuvid4 } from "uuid";
 
 import { NormalButton, Loader, TextEditor, PageTitle } from "@components";
 import { usePostQuestion, useUserAuthContext } from "@utils/hooks";
+import { showNotification } from "../../utils/alerts";
 
 const AskQuestion = () => {
     const { currentUser } = useUserAuthContext();
@@ -23,7 +24,7 @@ const AskQuestion = () => {
         setExplanation("");
     };
 
-    const { mutate, isLoading } = usePostQuestion(resetForm);
+    const { mutate, isPending } = usePostQuestion(resetForm);
 
     const minCharCounts = {
         questionTitle: 20,
@@ -38,6 +39,15 @@ const AskQuestion = () => {
     };
 
     const postQuestion = async () => {
+        if (!currentUser) {
+            showNotification({
+                icon: "warning",
+                title: "Warning",
+                message: "Please sign in to post a question",
+            });
+            return;
+        }
+
         if (
             questionTitle.split("").length < minCharCounts.questionTitle ||
             explanation.split("").length < minCharCounts.explanation ||
@@ -63,10 +73,9 @@ const AskQuestion = () => {
 
     return (
         <>
-            {isLoading && <Loader />}
+            {isPending && <Loader />}
 
             <div>
-
                 <PageTitle title="Ask a Question" className="text-center md:text-left" />
 
                 <section className="mt-8 w-[100%] space-y-8">

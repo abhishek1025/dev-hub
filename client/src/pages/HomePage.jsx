@@ -9,11 +9,12 @@ import {
 import { useGetQuestions, useDebounce } from "@utils/hooks";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { getRequest } from "@utils";
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { Input } from "@material-tailwind/react";
+import NoDataImage from "@assets/images/NoDataImage.png";
 
 const HomePage = () => {
     const [searchText, setSearchText] = useState("");
@@ -29,7 +30,7 @@ const HomePage = () => {
     } = useGetQuestions(debouncedSearchTextValue);
 
     const { isLoading: areTopQuestionsFetching, data: topQuestionResData } = useQuery({
-        queryKey: "topQuestions",
+        queryKey: ["topQuestions"],
         queryFn: () =>
             getRequest({
                 endpoint: "/questions/top-questions",
@@ -37,7 +38,7 @@ const HomePage = () => {
     });
 
     const { isLoading: areTagsFetching, data: tagsResData } = useQuery({
-        queryKey: "popularTags",
+        queryKey: ["popularTags"],
         queryFn: () => getRequest({ endpoint: "/tags" }),
     });
 
@@ -61,7 +62,6 @@ const HomePage = () => {
                     </section>
 
                     {/* SearchBox */}
-
                     <section className="w-full my-8">
                         <Input
                             type="text"
@@ -111,12 +111,14 @@ const HomePage = () => {
     const infiniteScrollHeight =
         window.innerHeight - (window.screen.width < 768 ? 180 : 180);
 
+    console.log(questions[0].data.length > 3);
+
     return (
         <div className="flex gap-x-7">
             <div className="flex-1 px-2 md:px-5 py-5 md:pt-3 bg-white">
                 {isSuccess && (
                     <InfiniteScroll
-                        dataLength={resData.pages.length * 5} //This is important field to render the next data
+                        dataLength={resData.pages.length * 10} //This is important field to render the next data
                         next={fetchNextPage}
                         hasMore={hasNextPage}
                         height={infiniteScrollHeight}
@@ -127,9 +129,30 @@ const HomePage = () => {
                             </div>
                         }
                         endMessage={
-                            <p style={{ textAlign: "center" }}>
-                                <b>Yay! You have seen it all</b>
-                            </p>
+                            questions[0].data.length === 0 ? (
+                                <div className="mt-8 flex justify-center flex-col items-center">
+                                    <img
+                                        src={NoDataImage}
+                                        alt="No Data"
+                                        className="w-full md:w-[40%]"
+                                    />
+                                    <div className="text-center space-y-1 mt-5">
+                                        <h2 className="text-lg font-bold">
+                                            NO QUESTIONS HAS BEEN POSTED IN THIS PLATFORM
+                                            AT THE MOMENT
+                                        </h2>
+                                        <p className="text-gray-600">
+                                            Be the first user to post a question !!!
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : questions[0].data.length > 3 ? (
+                                <p style={{ textAlign: "center" }}>
+                                    <b>Yay! You have seen it all</b>
+                                </p>
+                            ) : (
+                                <div></div>
+                            )
                         }
                     >
                         <section className="flex items-center justify-center md:justify-between">
@@ -147,66 +170,75 @@ const HomePage = () => {
                             </div>
                         </section>
 
-                        <section className="w-full my-8">
-                            <Input
-                                type="text"
-                                value={searchText}
-                                onChange={(e) => setSearchText(e.target.value)}
-                                icon={<FaSearch />}
-                                label="Search Questions"
-                            />
-                        </section>
+                        {questions[0].data.length !== 0 && (
+                            <>
+                                <section className="w-full my-8">
+                                    <Input
+                                        type="text"
+                                        value={searchText}
+                                        onChange={(e) => setSearchText(e.target.value)}
+                                        icon={<FaSearch />}
+                                        label="Search Questions"
+                                    />
+                                </section>
 
-                        <section className="space-y-7">
-                            {questions.map((page) => {
-                                return page.data.map((question) => (
-                                    <QuestionCard key={uuidv4()} question={question} />
-                                ));
-                            })}
-                        </section>
+                                <section className="space-y-7">
+                                    {questions.map((page) => {
+                                        return page.data.map((question) => (
+                                            <QuestionCard
+                                                key={uuidv4()}
+                                                question={question}
+                                            />
+                                        ));
+                                    })}
+                                </section>
+                            </>
+                        )}
                     </InfiniteScroll>
                 )}
             </div>
 
             {/* Right Sidebar */}
-            <div className="w-[25%] bg-white border hidden lg:block p-6 pb-0">
-                <h1 className="text-xl font-bold">Top Questions</h1>
-                <div className="py-4 space-y-2">
-                    {topQuestions.map(({ questionTitle, _id }) => (
-                        <div
-                            key={uuidv4()}
-                            className="hover:text-blue-700 hover:underline"
-                        >
-                            <Link to={`/questions/${_id}`}>
-                                <p className="text-sm">
-                                    {questionTitle.split(" ").length < 15
-                                        ? questionTitle
-                                        : `${questionTitle
-                                              .split(" ")
-                                              .slice(0, 12)
-                                              .join(" ")} .......`}
+            {(topQuestions.length !== 0 || tags.length !== 0) && (
+                <div className="w-[25%] bg-white border hidden lg:block p-6 pb-0">
+                    <h1 className="text-xl font-bold">Top Questions</h1>
+                    <div className="py-4 space-y-2">
+                        {topQuestions.map(({ questionTitle, _id }) => (
+                            <div
+                                key={uuidv4()}
+                                className="hover:text-blue-700 hover:underline"
+                            >
+                                <Link to={`/questions/${_id}`}>
+                                    <p className="text-sm">
+                                        {questionTitle.split(" ").length < 15
+                                            ? questionTitle
+                                            : `${questionTitle
+                                                  .split(" ")
+                                                  .slice(0, 12)
+                                                  .join(" ")} .......`}
+                                    </p>
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
+
+                    <h1 className="text-xl font-bold">Popular Tags</h1>
+
+                    <div className="py-4 space-y-3">
+                        {tags.map(({ tagName, count }) => (
+                            <div key={uuidv4()} className="flex items-center gap-x-5">
+                                <p className="text-sm bg-black text-white py-1 px-4 rounded">
+                                    {tagName}
                                 </p>
-                            </Link>
-                        </div>
-                    ))}
+                                <p className="text-sm text-gray-600 space-x-2">
+                                    <span className="text-lg font-light">x</span>{" "}
+                                    <span>{count}</span>
+                                </p>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-
-                <h1 className="text-xl font-bold">Popular Tags</h1>
-
-                <div className="py-4 space-y-3">
-                    {tags.map(({ tagName, count }) => (
-                        <div key={uuidv4()} className="flex items-center gap-x-5">
-                            <p className="text-sm bg-black text-white py-1 px-4 rounded">
-                                {tagName}
-                            </p>
-                            <p className="text-sm text-gray-600 space-x-2">
-                                <span className="text-lg font-light">x</span>{" "}
-                                <span>{count}</span>
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            )}
         </div>
     );
 };

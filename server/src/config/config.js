@@ -1,4 +1,6 @@
 import { config } from "dotenv";
+import swaggerJsdoc from "swagger-jsdoc";
+import swaggerUi from "swagger-ui-express";
 
 config();
 
@@ -17,7 +19,7 @@ export const CLIENT_URL = process.env.CLIENT_URL;
 
 export const STATIC_FOLDER = "./public";
 
-export const ROLE_ENUM = ["admin", "doctor"];
+export const ROLE_ENUM = ["admin", "user", "mentor"];
 
 export const TOKEN_COOKIE_NAME = "authToken";
 
@@ -35,3 +37,19 @@ export const POINTS_CRITERIA = {
     deleteQuestion: -7, // Per ans
     removeVote: -5,
 };
+
+const swaggerDefinition = {
+    openapi: "3.0.0",
+    info: {
+        title: "My API",
+        version: "1.0.0",
+        description: "My API Description",
+    },
+};
+
+const options = {
+    swaggerDefinition,
+    apis: ["./routes/*.js’"], // Path to the API routes in your Node.js application
+};
+
+export const swaggerSpec = swaggerJsdoc(options);

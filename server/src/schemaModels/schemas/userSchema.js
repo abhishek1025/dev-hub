@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import { categorizeUser } from "../../utils/index.js";
+import { ROLE_ENUM } from "../../config/config.js";
 
 const userSchema = new mongoose.Schema(
     {
@@ -8,11 +9,6 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, "Full Name is required"],
         },
-        status: String,
-        summary: String,
-        education: String,
-        skills: Array,
-        yearsOfWorkingExperience: Number,
         email: {
             type: String,
             required: [true, "Email is required"],
@@ -23,7 +19,6 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, "Address is required"],
         },
-        userImg: String,
         password: {
             type: String,
             required: [true, "Password is required"],
@@ -51,11 +46,17 @@ const userSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
-        socialAccounts: {
-            github: String,
-            linkedin: String,
-            twitter: String,
-            portfolio: String,
+        role: {
+            type: String,
+            enum: ROLE_ENUM,
+            enum: {
+                values: ROLE_ENUM,
+                message: `{VALUE} is not supported for the role`,
+            },
+            default: "user",
+        },
+        lastLogInDate: {
+            type: Date,
         },
     },
     {

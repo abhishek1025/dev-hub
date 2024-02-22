@@ -1,4 +1,4 @@
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import { REACT_QUERY_KEYS } from "@constants";
 import { apiHandler } from "@utils";
 

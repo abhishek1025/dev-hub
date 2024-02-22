@@ -3,11 +3,14 @@ import { Outlet, useLocation } from "react-router-dom";
 import { SIDEBAR_LINKS } from "@constants";
 
 import { Sidebar, SidebarItem, MobileBottomNav, Header } from "@components";
+import { useUserAuthContext } from "@utils/hooks";
 
 const AppLayout = () => {
     const mobileView = window.screen.width < 768;
 
     const location = useLocation();
+
+    const { currentUser } = useUserAuthContext();
 
     return (
         <div className="h-screen w-screen overflow-hidden flex flex-row">
@@ -15,9 +18,12 @@ const AppLayout = () => {
 
             {!mobileView && (
                 <Sidebar>
-                    {SIDEBAR_LINKS.map((sidebarItem) => (
-                        <SidebarItem key={uuidv4()} sidebarItem={sidebarItem} />
-                    ))}
+                    {SIDEBAR_LINKS.map((sidebarItem) => {
+                        if (sidebarItem.showIfLoggedIn && !currentUser) {
+                            return null;
+                        }
+                        return <SidebarItem key={uuidv4()} sidebarItem={sidebarItem} />;
+                    })}
                 </Sidebar>
             )}
 

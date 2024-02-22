@@ -114,13 +114,13 @@ const QuestionSummary = () => {
     } = useGetAnsByQuesID(questionID, page, sortBy, LIMIT);
 
     // Posting new answer
-    const { mutate: submitAnswer, isLoading: isPostAnsLoading } = usePostAnswer(
+    const { mutate: submitAnswer, isPending: isPostAnsLoading } = usePostAnswer(
         setAnswer,
         refetchAns
     );
 
     // Voting the question
-    const { mutate: submitVote, isLoading: isSubmitVoteLoading } = useSubmitVote(
+    const { mutate: submitVote, isPending: isSubmitVoteLoading } = useSubmitVote(
         `/questions/${questionID}/vote`,
         refetchQuestion
     );
@@ -183,32 +183,6 @@ const QuestionSummary = () => {
             userID: currentUser._id,
             votingStatus: newVotingStatus,
         });
-
-        // const res = await patchRequest({
-        //     endpoint: `/questions/${questionID}/vote`,
-        //     data: {
-        //         userID: currentUser._id,
-        //         votingStatus: newVotingStatus,
-        //     },
-        // });
-
-        // setDisplayLoader(false);
-
-        // if (res.ok) {
-        //     showNotification({
-        //         icon: "success",
-        //         title: "Success!",
-        //         message: res.message,
-        //     });
-        //     setQuestion(res.data);
-        //     return;
-        // }
-
-        // showNotification({
-        //     icon: "error",
-        //     title: "Error!",
-        //     message: res.message,
-        // });
     };
 
     // Func to filter answers
@@ -291,7 +265,7 @@ const QuestionSummary = () => {
     /*** Destructing the data from API response */
     const question = quesResData.data;
     // const answers = ansResData.pages[page - 1]?.data;
-    const answers = ansResData.data;
+    const answers = ansResData?.data || [];
 
     const {
         questionTitle,

@@ -40,24 +40,6 @@ export const Sidebar = ({ children }) => {
                         expanded ? "justify-end" : "justify-center"
                     }`}
                 >
-                    {/* Logo */}
-                    {/* <img
-                        src="https://img.logoipsum.com/243.svg"
-                        className={`overflow-hidden transition-all ${
-                            expanded ? "w-32" : "w-0"
-                        }`}
-                        alt=""
-                    /> */}
-
-                    {/* <p
-                        className={`text-xl overflow-hidden transition-all ${
-                            expanded ? "w-32" : "w-0"
-                        }`}
-                    >
-                        Dev
-                        <span className="font-bold text-blue-500">Hub</span>
-                    </p> */}
-
                     {window.screen.width >= 1100 && (
                         <button
                             onClick={handleSidebarExansion}

@@ -8,16 +8,19 @@ const SIDEBAR_LINKS = [
         text: "Home",
         icon: <BiHomeAlt2 size="25px" />,
         path: "/",
+        showIfLoggedIn: false,
     },
     {
         text: "Community",
         icon: <RiCommunityLine size="25px" />,
         path: "/community",
+        showIfLoggedIn: false,
     },
     {
         text: "Collections",
         icon: <BsBookmarkCheck size="25px" />,
         path: "/saved-questions",
+        showIfLoggedIn: true,
     },
     {
         text: "Jobs",

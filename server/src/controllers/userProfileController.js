@@ -1,0 +1,133 @@
+import { mongoose } from "mongoose";
+import { User, UserProfile } from "../schemaModels/model.js";
+import { asyncErrorHandler, sendSuccessResponse, throwError } from "../helpers/index.js";
+import { HttpStatus } from "../constant/constants.js";
+
+// POST /user/user-profile/:userID
+export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
+    const userID = req.params.userID;
+
+    const userImg = req?.file?.filename || req.body.userImg;
+
+    let userInfo = req.body.userInfo;
+
+    //   Checking if any info is missing
+    const propertiesToCheck = [
+        "status",
+        "summary",
+        "education",
+        "skills",
+        "socialAccounts",
+    ];
+
+    // checking if user id is valid mongoose _id
+    if (!mongoose.Types.ObjectId.isValid(userID)) {
+        throwError({
+            message: "User does not exists",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    if (!userInfo) {
+        throwError({
+            message: "User info is required",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    // Parsing string to object
+    userInfo = JSON.parse(userInfo);
+
+    if (propertiesToCheck.some((prop) => !userInfo[prop])) {
+        throwError({
+            message: "Please fill out all fields in the form.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    const user = await User.findById(userID);
+
+    if (!user) {
+        throwError({
+            message: "User not found",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    const userProfile = new UserProfile({
+        user: userID,
+        ...userInfo,
+        userImg,
+    });
+
+    user.firstLogIn = false;
+
+    await Promise.all([userProfile.save(), user.save()]);
+
+    sendSuccessResponse({
+        res,
+        message: "Onboarding details are stored successfully",
+    });
+});
+
+// PATCH /user/user-profile/:userID
+export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
+    const userID = req.params.userID;
+
+    const newUserImg = req?.file?.filename || req.body.userImg;
+
+    let userInfo = req.body.userInfo;
+
+    // checking if user id is valid mongoose _id
+    if (!mongoose.Types.ObjectId.isValid(userID)) {
+        throwError({
+            message: "User does not exists",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    if (!userInfo) {
+        throwError({
+            message: "User info is required",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    // Parsing string to object
+    userInfo = JSON.parse(userInfo);
+
+    const userProfile = await UserProfile.findOne({ user: userID });
+
+    if (!userProfile) {
+        throwError({
+            message: "User or User Profile not found",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    if (newUserImg) {
+        if (
+            userProfile.userImg &&
+            userProfile.userImg !== "null" &&
+            userProfile.userImg !== "undefined" &&
+            !userProfile.userImg.startsWith("https://")
+        ) {
+            // Deleting the previous user img
+            deleteFile(userProfile.userImg);
+        }
+
+        // Updating the user img
+        userProfile.userImg = newUserImg;
+    }
+
+    // Merging the initial user details with new updated details
+    Object.assign(userProfile, userInfo);
+
+    // Saving the updated user details
+    await userProfile.save();
+
+    sendSuccessResponse({
+        res,
+        message: "User Profile updated sucessfully",
+    });
+});

@@ -52,7 +52,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
             createCookie("authToken", res.data.authToken, 7);
 
-            if (res.data.firstLogIn) {
+            if (res.data.user.firstLogIn) {
                 navigate("/onboarding", { replace: true });
             } else {
                 navigate("/", { replace: true });

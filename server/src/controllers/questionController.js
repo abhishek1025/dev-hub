@@ -76,6 +76,7 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 });
 
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
+    
     const searchStr = req.query.search || "";
 
     const getQuestionQuery = Question.aggregate([
@@ -242,12 +243,8 @@ export const getQuestionByID = asyncErrorHandler(async (req, res) => {
             select: "name userImg",
         }),
         Answer.find({ question: questionID }).countDocuments(),
+        // Vote.find({ doc: "Question", docID: questionID }),
     ]);
-
-    // const question = await Question.findById(questionID).populate({
-    //     path: "user",
-    //     select: "name userImg",
-    // });
 
     if (!question) {
         throwError({

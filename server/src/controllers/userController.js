@@ -7,7 +7,7 @@ import {
     sendSuccessResponse,
 } from "../helpers/index.js";
 
-import { ExpiredTokenStore, User } from "../schemaModels/model.js";
+import { ExpiredTokenStore, User, UserProfile } from "../schemaModels/model.js";
 import { deleteFile, sendMail, generateAuthToken } from "../utils/index.js";
 
 export const addUser = asyncErrorHandler(async (req, res) => {
@@ -123,7 +123,7 @@ export const deleteUser = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    if (user.userImg) {
+    if (user.userImg && !user.userImg.startsWith("https://")) {
         // Deleting the user img
         deleteFile(user.userImg);
     }
@@ -200,7 +200,6 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
 
     // Merging the initial user details with new updated details
     Object.assign(user, userInfo);
-    console.log(userInfo);
 
     // Saving the updated user details
     user = await user.save();
@@ -241,8 +240,6 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
 
 export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
     const { _id: userID } = req.user;
-
-    console.log(userID);
 
     // checking if user id is valid mongoose _id
     if (!mongoose.Types.ObjectId.isValid(userID)) {
@@ -369,3 +366,4 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
         message: "Verification link is sent to mail successfully",
     });
 });
+

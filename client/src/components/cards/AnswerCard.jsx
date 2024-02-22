@@ -25,7 +25,7 @@ const AnswerCard = ({ answer, refetch }) => {
 
     const votingStatus = hasUserVoted(votes, currentUser?._id);
 
-    const { mutate: submitVote, isLoading } = useSubmitVote(
+    const { mutate: submitVote, isPending } = useSubmitVote(
         `/answers/${answerID}/vote`,
         refetch
     );
@@ -50,20 +50,16 @@ const AnswerCard = ({ answer, refetch }) => {
             return;
         }
 
-        submitVote({
+        await submitVote({
             userID: currentUser._id,
             votingStatus: newVotingStatus,
         });
     };
 
- 
-
     return (
         <>
-            {isLoading && <Loader />}
-            <div
-                className="py-8 space-y-8 overflow-auto"
-            >
+            {isPending && <Loader />}
+            <div className="py-8 space-y-8 overflow-auto">
                 <div>
                     {/* User name and answer votes */}
                     <section className="flex justify-between items-center flex-wrap gap-y-2">

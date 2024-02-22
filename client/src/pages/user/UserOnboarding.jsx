@@ -13,6 +13,7 @@ import TextField from "@mui/material/TextField";
 import validator from "validator";
 
 import { v4 as uuvid4 } from "uuid";
+import { postRequest } from '@utils';
 
 const UserOnboarding = () => {
     const { currentUser } = useUserAuthContext();
@@ -139,11 +140,7 @@ const UserOnboarding = () => {
 
         const _socialAccounts = Object.keys(socialAccounts);
 
-        if (
-            (!_socialAccounts.includes("linkedin") ||
-                !_socialAccounts.includes("github")) &&
-            step === 5
-        ) {
+        if ((!socialAccounts?.linkedin || !socialAccounts?.github) && step === 5) {
             return "Please provide the linkedin and github social accounts link";
         }
 
@@ -247,6 +244,7 @@ const Step1 = ({ summary, updateUserOnboardingInfo }) => {
                     placeholder="Write in few sentences that describes you the best..."
                     value={summary}
                     onChange={(e) => updateUserOnboardingInfo("summary", e.target.value)}
+                    maxLength={200}
                 ></textarea>
             </div>
         </div>
@@ -519,8 +517,8 @@ const Step6 = ({
         formData.append("userImg", userImg);
         formData.append("userInfo", JSON.stringify(userOnboardingInfo));
 
-        const res = await patchRequest({
-            endpoint: `/users/${currentUser?._id}`,
+        const res = await postRequest({
+            endpoint: `/users/user-profile/${currentUser?._id}`,
             data: formData,
         });
 

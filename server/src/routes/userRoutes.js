@@ -11,6 +11,10 @@ import {
 } from "../controllers/userController.js";
 import { authenticateToken } from "../middlewares/auth.js";
 import upload from "../middlewares/fileUpload.js";
+import {
+    storeProfileDetails,
+    updateUserProfileDetails,
+} from "../controllers/userProfileController.js";
 
 const userRouter = express.Router();
 
@@ -29,11 +33,15 @@ userRouter
 userRouter.route("/me").get(authenticateToken, getUserInfoUsingJwtToken);
 
 userRouter
+    .route("/user-profile/:userID")
+    .post(upload.single("userImg"), storeProfileDetails)
+    .patch(upload.single("userImg"), updateUserProfileDetails);
+
+userRouter
     .route("/:userID")
     .post()
     .get(getUserByID)
     .patch(upload.single("userImg"), updateUser)
     .delete(deleteUser);
-
 
 export default userRouter;
