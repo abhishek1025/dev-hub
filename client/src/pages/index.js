@@ -9,4 +9,5 @@ export { default as AskQuestion } from "./question/AskQuestion";
 export { default as QuestionSummary } from "./question/QuestionSummary";
 export { default as SavedQsCollection } from "./question/SavedQsCollection";
 export { default as UserOnboarding } from "./user/UserOnboarding";
-
+export { default as UserProfile } from "./user/UserProfile";
+export { default as EditProfilePage } from "./user/EditProfilePage";

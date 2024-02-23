@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { REACT_QUERY_KEYS } from "@constants";
 import { apiHandler } from "@utils";
 
@@ -13,7 +13,7 @@ const useGetAnsByQuesID = (quesID, page, sortBy, LIMIT) => {
     return useQuery({
         queryKey: [REACT_QUERY_KEYS.GET_ANSWER_BY_ID_KEY, page, sortBy, LIMIT],
         queryFn: fetchAnsByQuesID,
-        keepPreviousData: true,
+        placeholderData: keepPreviousData,
     });
 };
 

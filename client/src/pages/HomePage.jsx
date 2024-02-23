@@ -111,8 +111,6 @@ const HomePage = () => {
     const infiniteScrollHeight =
         window.innerHeight - (window.screen.width < 768 ? 180 : 180);
 
-    console.log(questions[0].data.length > 3);
-
     return (
         <div className="flex gap-x-7">
             <div className="flex-1 px-2 md:px-5 py-5 md:pt-3 bg-white">

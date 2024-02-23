@@ -18,12 +18,7 @@ import {
 
 const userRouter = express.Router();
 
-userRouter
-    .route("/")
-    .post(upload.single("userImg"), addUser)
-    .get(getAllUsers)
-    .patch()
-    .delete();
+userRouter.route("/").post(addUser).get(getAllUsers).patch().delete();
 
 userRouter
     .route("/verification")
@@ -41,7 +36,7 @@ userRouter
     .route("/:userID")
     .post()
     .get(getUserByID)
-    .patch(upload.single("userImg"), updateUser)
+    .patch(updateUser)
     .delete(deleteUser);
 
 export default userRouter;

@@ -137,9 +137,7 @@ export const deleteUser = asyncErrorHandler(async (req, res) => {
 export const updateUser = asyncErrorHandler(async (req, res) => {
     const userID = req.params.userID;
 
-    const newUserImg = req?.file?.filename || req.body.userImg;
-
-    let userInfo = req.body.userInfo;
+    const userInfo = req.body;
 
     // checking if user id is valid mongoose _id
     if (!mongoose.Types.ObjectId.isValid(userID)) {
@@ -155,9 +153,6 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
-
-    // Parsing string to object
-    userInfo = JSON.parse(userInfo);
 
     let user = await User.findById(userID);
 
@@ -182,21 +177,21 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    // Updating profile img if new img comes
-    if (newUserImg) {
-        if (
-            user.userImg &&
-            user.userImg !== "null" &&
-            user.userImg !== "undefined" &&
-            !user.userImg.startsWith("https://")
-        ) {
-            // Deleting the previous user img
-            deleteFile(user.userImg);
-        }
+    // // Updating profile img if new img comes
+    // if (newUserImg) {
+    //     if (
+    //         user.userImg &&
+    //         user.userImg !== "null" &&
+    //         user.userImg !== "undefined" &&
+    //         !user.userImg.startsWith("https://")
+    //     ) {
+    //         // Deleting the previous user img
+    //         deleteFile(user.userImg);
+    //     }
 
-        // Updating the user img
-        user.userImg = newUserImg;
-    }
+    //     // Updating the user img
+    //     user.userImg = newUserImg;
+    // }
 
     // Merging the initial user details with new updated details
     Object.assign(user, userInfo);
@@ -222,7 +217,10 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    let user = await User.findById(userID);
+    const [user, userProfile] = await Promise.all([
+        User.findById(userID),
+        UserProfile.findOne({ user: userID }, { _id: false }),
+    ]);
 
     if (!user) {
         throwError({
@@ -233,7 +231,10 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        data: user,
+        data: {
+            ...user.toObject(),
+            ...(userProfile && userProfile.toObject()),
+        },
         message: "User detail is fetched successfully",
     });
 });
@@ -249,7 +250,10 @@ export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    let user = await User.findById(userID);
+    const [user, userProfile] = await Promise.all([
+        User.findById(userID),
+        UserProfile.findOne({ user: userID }, { _id: false }),
+    ]);
 
     if (!user) {
         throwError({
@@ -260,7 +264,10 @@ export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        data: user,
+        data: {
+            ...user.toObject(),
+            ...(userProfile && userProfile.toObject()),
+        },
         message: "User detail is fetched successfully",
     });
 });
@@ -366,4 +373,3 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
         message: "Verification link is sent to mail successfully",
     });
 });
-

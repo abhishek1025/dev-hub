@@ -1,11 +1,14 @@
+import { SIDEBAR_LINKS } from "@constants";
 import { useRef, useState } from "react";
 import { CiLogin, CiLogout, CiSettings } from "react-icons/ci";
 import { RxCross2 } from "react-icons/rx";
 import { Link, NavLink } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
-import { SIDEBAR_LINKS } from "@constants";
 
+import { useUserAuthContext } from "@utils/hooks";
 import { GiHamburgerMenu } from "react-icons/gi";
+import { SERVER_URL } from "../../config";
+import { getFormattedUserImageURL } from "../../utils";
 
 const LOGO = () => (
     <Link to="/">
@@ -18,6 +21,7 @@ const LOGO = () => (
 
 const Header = () => {
     const [displayDropdown, setDisplayDropdown] = useState(false);
+    const { currentUser } = useUserAuthContext();
 
     const mobileView = window.screen.width < 768;
 
@@ -25,7 +29,7 @@ const Header = () => {
         return <MobileViewHeader />;
     }
     return (
-        <header className="px-8 py-3 flex items-center justify-between border-b">
+        <header className="px-8 py-3 flex items-center justify-between border-b h-[80px]">
             {/* Logo */}
             <LOGO />
 
@@ -52,54 +56,59 @@ const Header = () => {
 
             {/* Profile Section */}
             <section>
-                <div
-                    className={`w-[70px] h-[70px] rounded-full relative ${
-                        displayDropdown && "outline outline-blue-500"
-                    }`}
-                    onClick={() => setDisplayDropdown(!displayDropdown)}
-                >
-                    <img
-                        src="https://img.freepik.com/free-vector/isolated-young-handsome-man-different-poses-white-background-illustration_632498-859.jpg?w=1380&t=st=1698566945~exp=1698567545~hmac=2fc8af20d03245e69977bec24456963cb4b37be25036da41c383eda5a6df4114"
-                        alt="User"
-                        className="w-full  cursor-pointer rounded-full"
-                    />
+                {currentUser && (
+                    <div
+                        className={`w-[55px] h-[55px] rounded-full relative ${
+                            displayDropdown && "outline outline-blue-500"
+                        }`}
+                        onClick={() => {
+                            setDisplayDropdown(!displayDropdown);
+                        }}
+                    >
+                        <img
+                            src={getFormattedUserImageURL(currentUser.userImg)}
+                            alt="User"
+                            className="w-full h-full cursor-pointer rounded-full"
+                        />
 
-                    {/* Dropdown */}
-                    {displayDropdown && (
-                        <div className="absolute z-20 transform -translate-x-[80%] translate-y-3  w-[320px] shadow-lg bg-white py-6 rounded-lg">
-                            {/* Image and Name */}
-                            <div className="flex items-center gap-x-3 px-6">
-                                <img
-                                    src="https://img.freepik.com/free-vector/isolated-young-handsome-man-different-poses-white-background-illustration_632498-859.jpg?w=1380&t=st=1698566945~exp=1698567545~hmac=2fc8af20d03245e69977bec24456963cb4b37be25036da41c383eda5a6df4114"
-                                    alt="User"
-                                    className="w-[50px] h-[50px] rounded-full outline outline-blue-500"
-                                />
-                                <p className="font-semibold text-lg">
-                                    Abhishek Shrestha
-                                </p>
+                        {/* Dropdown */}
+                        {displayDropdown && (
+                            <div className="absolute z-50 transform -translate-x-[80%] translate-y-3  w-[320px] shadow-lg bg-white py-6 rounded-lg">
+                                {/* Image and Name */}
+                                <div className="flex items-center gap-x-3 px-6">
+                                    <img
+                                        src={getFormattedUserImageURL(
+                                            currentUser.userImg
+                                        )}
+                                        className="w-[50px] h-[50px] rounded-full"
+                                    />
+                                    <p className="font-semibold text-lg">
+                                        {currentUser.name}
+                                    </p>
+                                </div>
+
+                                <div className="border-b mt-4"></div>
+
+                                {/* Other Links */}
+                                <div className="mt-4">
+                                    <Link to={`profile/${currentUser._id}`}>
+                                        <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
+                                            <CiSettings size="25px" />
+                                            <p>Manage Account</p>
+                                        </div>
+                                    </Link>
+
+                                    <Link to="/profile">
+                                        <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
+                                            <CiLogout size="25px" />
+                                            <p>Sign out</p>
+                                        </div>
+                                    </Link>
+                                </div>
                             </div>
-
-                            <div className="border-b mt-4"></div>
-
-                            {/* Other Links */}
-                            <div className="mt-4">
-                                <Link to="">
-                                    <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
-                                        <CiSettings size="25px" />
-                                        <p>Manage Account</p>
-                                    </div>
-                                </Link>
-
-                                <Link to="">
-                                    <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
-                                        <CiLogout size="25px" />
-                                        <p>Sign out</p>
-                                    </div>
-                                </Link>
-                            </div>
-                        </div>
-                    )}
-                </div>
+                        )}
+                    </div>
+                )}
             </section>
         </header>
     );
@@ -110,6 +119,7 @@ export default Header;
 const MobileViewHeader = () => {
     const mobMenuRef = useRef(null);
     const mobHeaderRef = useRef(null);
+    const { currentUser } = useUserAuthContext();
 
     const displayMenu = () => {
         if (mobMenuRef.current) {
@@ -151,28 +161,37 @@ const MobileViewHeader = () => {
             >
                 <div className="flex flex-col h-full bg-white w-[80%] overflow-scroll py-4 px-4">
                     <div>
-                        {/* Image and Name */}
-                        <div className="flex items-center justify-between">
-                            <img
-                                src="https://img.freepik.com/free-vector/isolated-young-handsome-man-different-poses-white-background-illustration_632498-859.jpg?w=1380&t=st=1698566945~exp=1698567545~hmac=2fc8af20d03245e69977bec24456963cb4b37be25036da41c383eda5a6df4114"
-                                alt="User"
-                                className="w-[50px] h-[50px] rounded-full outline outline-blue-500"
-                            />
+                        {/*  Image and Name  */}
+                        {currentUser && (
+                            <>
+                                <div className="flex items-center justify-between">
+                                    <img
+                                        src={getFormattedUserImageURL(
+                                            currentUser.userImg
+                                        )}
+                                        alt="User"
+                                        className="w-[50px] h-[50px] rounded-full outline outline-blue-500"
+                                    />
 
-                            <div onClick={closeMenu}>
-                                <RxCross2 size="30px" />
-                            </div>
-                        </div>
-
-                        <p className="font-semibold text-lg mt-4">
-                            Abhishek Shrestha
-                        </p>
+                                    <div onClick={closeMenu}>
+                                        <RxCross2 size="30px" />
+                                    </div>
+                                </div>
+                                <p className="font-semibold text-lg mt-4">
+                                    {currentUser.name}
+                                </p>
+                            </>
+                        )}
                     </div>
 
                     <ul className="flex-1 py-5">
                         {SIDEBAR_LINKS.map(({ text, icon, path }) => (
                             <NavLink
-                                to={path}
+                                to={
+                                    path === "/profile" && currentUser
+                                        ? `/profile/${currentUser._id}`
+                                        : path
+                                }
                                 key={uuid4()}
                                 onClick={closeMenu}
                             >

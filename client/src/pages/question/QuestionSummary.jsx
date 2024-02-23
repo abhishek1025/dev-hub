@@ -1,11 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 
-import { Option, Select } from "@material-tailwind/react";
-
-import Breadcrumbs from "@mui/material/Breadcrumbs";
-import LinkMatUI from "@mui/material/Link";
-import Typography from "@mui/material/Typography";
+import { Breadcrumbs, Option, Select, Typography } from "@material-tailwind/react";
 
 import moment from "moment";
 import Markdown from "react-markdown";
@@ -297,21 +293,13 @@ const QuestionSummary = () => {
                 ref={topRef}
             >
                 {/* Breadcrumbs */}
-                <Breadcrumbs aria-label="breadcrumb">
+                <Breadcrumbs className="bg-white">
                     {location.pathname.split("/")[1] === "questions" ? (
-                        <Link to="/">
-                            <LinkMatUI color="inherit" underline="hover">
-                                Questions
-                            </LinkMatUI>
-                        </Link>
+                        <Link to="/">Questions</Link>
                     ) : (
-                        <Link to="/saved-questions">
-                            <LinkMatUI color="inherit" underline="hover">
-                                Saved Questions
-                            </LinkMatUI>
-                        </Link>
+                        <Link to="/saved-questions">Saved Questions</Link>
                     )}
-                    <Typography color="text.primary">Question Details</Typography>
+                    <span>Question Details</span>
                 </Breadcrumbs>
 
                 {/* Header */}

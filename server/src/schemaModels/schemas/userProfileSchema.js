@@ -7,10 +7,10 @@ const userProfileSchema = new Schema(
             ref: "User",
             required: true,
         },
-        status: {
+        profession: {
             type: String,
         },
-        summary: {
+        bio: {
             type: String,
             maxLength: 200,
         },

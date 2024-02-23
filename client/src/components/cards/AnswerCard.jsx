@@ -23,6 +23,8 @@ const AnswerCard = ({ answer, refetch }) => {
 
     const { currentUser } = useUserAuthContext();
 
+
+
     const votingStatus = hasUserVoted(votes, currentUser?._id);
 
     const { mutate: submitVote, isPending } = useSubmitVote(

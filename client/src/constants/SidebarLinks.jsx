@@ -1,5 +1,6 @@
 import { BiHomeAlt2 } from "react-icons/bi";
 import { BsBookmarkCheck, BsQuestionSquare } from "react-icons/bs";
+import { FiUser } from "react-icons/fi";
 import { RiCommunityLine } from "react-icons/ri";
 import { TfiBag } from "react-icons/tfi";
 
@@ -9,6 +10,12 @@ const SIDEBAR_LINKS = [
         icon: <BiHomeAlt2 size="25px" />,
         path: "/",
         showIfLoggedIn: false,
+    },
+    {
+        text: "Profile",
+        icon: <FiUser size="25px" />,
+        path: "/profile",
+        showIfLoggedIn: true,
     },
     {
         text: "Community",

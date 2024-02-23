@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { REACT_QUERY_KEYS } from "@constants";
 
 import { QSkeletonLoader, QuestionCard, ButtonWithHoverEffect } from "@components";
@@ -38,6 +38,7 @@ const SavedQsCollection = () => {
                 endpoint: `/saved-questions/user/${userID}?page=${_page}&search=${searchText}`,
             });
         },
+        placeholderData: keepPreviousData,
     });
 
     useEffect(() => {

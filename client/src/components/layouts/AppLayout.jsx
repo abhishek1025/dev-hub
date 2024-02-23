@@ -4,6 +4,7 @@ import { SIDEBAR_LINKS } from "@constants";
 
 import { Sidebar, SidebarItem, MobileBottomNav, Header } from "@components";
 import { useUserAuthContext } from "@utils/hooks";
+import { getAuthTokenFromCookie } from "@utils";
 
 const AppLayout = () => {
     const mobileView = window.screen.width < 768;
@@ -19,10 +20,16 @@ const AppLayout = () => {
             {!mobileView && (
                 <Sidebar>
                     {SIDEBAR_LINKS.map((sidebarItem) => {
-                        if (sidebarItem.showIfLoggedIn && !currentUser) {
+                        if (sidebarItem.showIfLoggedIn && !getAuthTokenFromCookie()) {
                             return null;
                         }
-                        return <SidebarItem key={uuidv4()} sidebarItem={sidebarItem} />;
+                        return (
+                            <SidebarItem
+                                key={uuidv4()}
+                                sidebarItem={sidebarItem}
+                                currentUser={currentUser}
+                            />
+                        );
                     })}
                 </Sidebar>
             )}

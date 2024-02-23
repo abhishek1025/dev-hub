@@ -1,3 +1,14 @@
+import {
+    Button,
+    Tab,
+    TabsHeader,
+    Tabs,
+    TabsBody,
+    TabPanel,
+} from "@material-tailwind/react";
+import { BsQuestionCircle } from "react-icons/bs";
+import { FaTags } from "react-icons/fa";
+import { MdEvent, MdOutlineArticle, MdOutlineQuestionAnswer } from "react-icons/md";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -199,6 +210,119 @@ export const DescSkeletonLoader = () => {
                     <div className="h-[0.1px]">
                         <Skeleton height="100%" />
                     </div>
+                </div>
+            </div>
+        </SkeletonTheme>
+    );
+};
+
+export const UserProfileLoader = () => {
+    return (
+        <SkeletonTheme baseColor="#c6c8cc">
+            <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3 relative">
+                <div className="flex flex-col gap-y-5 lg:flex-row gap-x-7">
+                    {/* General Info */}
+                    <div className="flex flex-col gap-x-3 gap-y-4 lg:flex-row w-full lg:w-[60%]">
+                        {/* User Img */}
+                        <div className="h-24 w-24 rounded-full ">
+                            <Skeleton circle height="100%" />
+                        </div>
+
+                        {/* Info */}
+                        <div className="flex-1 space-y-3">
+                            <div className="h-[40px]">
+                                <Skeleton height="100%" />
+                            </div>
+
+                            <div className="h-[60px]">
+                                <Skeleton height="100%" />
+                            </div>
+
+                            <div className="h-[90px]">
+                                <Skeleton height="100%" />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Skills and Social Account Links */}
+                    <div className="flex-1">
+                        <div className="mt-4">
+                            <div className="h-[40px]">
+                                <Skeleton height="100%" />
+                            </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-3">
+                            <div className="h-[40px] w-[100px]">
+                                <Skeleton height="100%" />
+                            </div>
+                            <div className="h-[40px] w-[100px]">
+                                <Skeleton height="100%" />
+                            </div>
+                            <div className="h-[40px] w-[100px]">
+                                <Skeleton height="100%" />
+                            </div>
+                            <div className="h-[40px] w-[100px]">
+                                <Skeleton height="100%" />
+                            </div>
+                            <div className="h-[40px] w-[100px]">
+                                <Skeleton height="100%" />
+                            </div>
+                            <div className="h-[40px] w-[100px]">
+                                <Skeleton height="100%" />
+                            </div>
+                            <div className="h-[40px] w-[100px]">
+                                <Skeleton height="100%" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Tabs */}
+                <div className="mt-8">
+                    <Tabs value="Questions" className="w-[100%] hidden md:block">
+                        <TabsHeader>
+                            <Tab className="cursor-pointer" value="Questions">
+                                <div className="flex items-center gap-2">
+                                    <BsQuestionCircle className="w-6 h-6" />
+                                    <span>Questions</span>
+                                </div>
+                            </Tab>
+                            <Tab className="cursor-pointer" value="Answers">
+                                <div className="flex items-center gap-2">
+                                    <MdOutlineQuestionAnswer className="w-6 h-6" />
+                                    <span>Answers</span>
+                                </div>
+                            </Tab>
+                            <Tab className="cursor-pointer" value="Posts">
+                                <div className="flex items-center gap-2">
+                                    <MdOutlineArticle className="w-6 h-6" />
+                                    <span>Posts</span>
+                                </div>
+                            </Tab>
+                            <Tab className="cursor-pointer" value="Events">
+                                <div className="flex items-center gap-2">
+                                    <MdEvent className="w-6 h-6" />
+                                    <span>Events</span>
+                                </div>
+                            </Tab>
+                            <Tab className="cursor-pointer" value="Tags">
+                                <div className="flex items-center gap-2">
+                                    <FaTags className="w-6 h-6" />
+                                    <span>Tags</span>
+                                </div>
+                            </Tab>
+                        </TabsHeader>
+
+                        <TabsBody>
+                            <TabPanel value="Questions">
+                                <div className="space-y-5 mt-5">
+                                    <QSkeletonLoader />
+                                    <QSkeletonLoader />
+                                </div>
+                            </TabPanel>
+                        </TabsBody>
+                    </Tabs>
                 </div>
             </div>
         </SkeletonTheme>

@@ -1,6 +1,10 @@
 import { mongoose } from "mongoose";
 import { User, UserProfile } from "../schemaModels/model.js";
-import { asyncErrorHandler, sendSuccessResponse, throwError } from "../helpers/index.js";
+import {
+    asyncErrorHandler,
+    sendSuccessResponse,
+    throwError,
+} from "../helpers/index.js";
 import { HttpStatus } from "../constant/constants.js";
 
 // POST /user/user-profile/:userID
@@ -117,7 +121,7 @@ export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
         }
 
         // Updating the user img
-        userProfile.userImg = newUserImg;
+        userInfo.userImg = newUserImg;
     }
 
     // Merging the initial user details with new updated details

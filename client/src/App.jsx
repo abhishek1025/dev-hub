@@ -12,6 +12,8 @@ import {
     QuestionSummary,
     SavedQsCollection,
     UserOnboarding,
+    UserProfile,
+    EditProfilePage,
 } from "@pages";
 
 import { AppLayout } from "@components";
@@ -31,8 +33,10 @@ function App() {
                 <Route path="saved-questions" element={<SavedQsCollection />} />
                 <Route path="saved-questions/:questionID" element={<QuestionSummary />} />
                 <Route path="ask-question" element={<AskQuestion />} />
+                <Route path="profile/:userID" element={<UserProfile />} />
+                <Route path="edit-profile/:userID" element={<EditProfilePage />} />
             </Route>
-            
+
             <Route path="/*" element={<PageNotFound />} />
         </Routes>
     );

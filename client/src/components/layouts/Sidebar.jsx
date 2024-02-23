@@ -14,7 +14,7 @@ export const Sidebar = ({ children }) => {
 
     const [expanded, setExpanded] = useState(false);
 
-    const { authToken, setAuthToken, setCurrentUser } = useUserAuthContext();
+    const { authToken, setAuthToken, setCurrentUser, currentUser } = useUserAuthContext();
 
     const handleSidebarExansion = () => {
         if (window.screen.width >= 1100) {
@@ -54,7 +54,7 @@ export const Sidebar = ({ children }) => {
                     )}
                 </div>
 
-                <SidebarContext.Provider value={{ expanded }}>
+                <SidebarContext.Provider value={{ expanded, currentUser }}>
                     <ul className="flex-1 px-3 gap-y-4 transition-all xl:mt-6">
                         {children}
                     </ul>
@@ -115,10 +115,12 @@ export const Sidebar = ({ children }) => {
 
 export const SidebarItem = ({ sidebarItem }) => {
     const { icon, text, path } = sidebarItem;
-    const { expanded } = useContext(SidebarContext);
+    const { expanded, currentUser } = useContext(SidebarContext);
 
     return (
-        <NavLink to={path}>
+        <NavLink
+            to={path === "/profile" && currentUser ? `/profile/${currentUser._id}` : path}
+        >
             {({ isActive }) => (
                 <li
                     className={`

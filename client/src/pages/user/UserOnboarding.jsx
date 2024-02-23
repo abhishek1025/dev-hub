@@ -2,29 +2,30 @@
 import UserAvatar from "@assets/images/User-avatar.png";
 import ConversationImage from "@assets/images/onboarding-page-img.svg";
 import { ButtonWithHoverEffect, Loader } from "@components";
-import { patchRequest, showNotification } from "@utils";
+import TextField from "@mui/material/TextField";
+import { postRequest, showNotification } from "@utils";
 import { useUserAuthContext } from "@utils/hooks";
 import { AvatarGenerator } from "random-avatar-generator";
 import { useState } from "react";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
 import { useNavigate } from "react-router-dom";
-import TextField from "@mui/material/TextField";
-import validator from "validator";
-
 import { v4 as uuvid4 } from "uuid";
-import { postRequest } from '@utils';
+import validator from "validator";
 
 const UserOnboarding = () => {
     const { currentUser } = useUserAuthContext();
 
     const [step, setStep] = useState(1);
     const totalStep = 6;
+
+    // State to store the image file
     const [userImg, setUserImg] = useState(null);
 
     const defaultUserOnboardingInfo = {
-        summary: "",
+        bio: "",
         status: "",
+        profession: "",
         yearsOfWorkingExperience: 0,
         education: "",
         userImgForClientSide: UserAvatar,
@@ -34,10 +35,10 @@ const UserOnboarding = () => {
     };
 
     const [socialAccountsErrors, setSocialAccountsErrors] = useState({
-        github: false,
-        twitter: false,
-        linkedin: false,
-        portfolio: false,
+        github: { error: false, message: "" },
+        twitter: { error: false, message: "" },
+        linkedin: { error: false, message: "" },
+        portfolio: { error: false, message: "" },
     });
 
     const [userOnboardingInfo, setOnboardingInfo] = useState(defaultUserOnboardingInfo);
@@ -53,13 +54,14 @@ const UserOnboarding = () => {
     const stepComponentMapping = {
         1: (
             <Step1
-                summary={userOnboardingInfo.summary}
+                bio={userOnboardingInfo.bio}
                 updateUserOnboardingInfo={updateUserOnboardingInfo}
             />
         ),
         2: (
             <Step2
                 status={userOnboardingInfo.status}
+                profession={userOnboardingInfo.profession}
                 yearsOfWorkingExperience={userOnboardingInfo.yearsOfWorkingExperience}
                 updateUserOnboardingInfo={updateUserOnboardingInfo}
             />
@@ -115,11 +117,17 @@ const UserOnboarding = () => {
     };
 
     const validateUserOnboardingDetails = () => {
-        const { summary, status, yearsOfWorkingExperience, education, socialAccounts } =
-            userOnboardingInfo;
+        const {
+            bio,
+            status,
+            yearsOfWorkingExperience,
+            education,
+            socialAccounts,
+            profession,
+        } = userOnboardingInfo;
 
-        if (summary.split(" ").length < 5 && step === 1) {
-            return "Write minimum 10 words for summary";
+        if (bio.split(" ").length < 8 && step === 1) {
+            return "Write minimum 10 words for bio";
         }
 
         if (!status && step === 2) {
@@ -129,9 +137,10 @@ const UserOnboarding = () => {
         if (
             status === "Working Professional" &&
             yearsOfWorkingExperience <= 0 &&
+            !profession &&
             step === 2
         ) {
-            return "Please provide valid years of working experience";
+            return "Please provide valid years of working experience and profession name";
         }
 
         if (!education && step === 3) {
@@ -161,12 +170,27 @@ const UserOnboarding = () => {
         type = type.toLowerCase();
         const socialAccount = socialAccounts[type]?.toLowerCase();
 
-        if (socialAccount && !validator.isURL(socialAccount)) {
-            setSocialAccountsErrors((prevErrors) => ({ ...prevErrors, [type]: true }));
+        if (socialAccount && !socialAccount.startsWith("https://")) {
+            setSocialAccountsErrors((prevErrors) => ({
+                ...prevErrors,
+                [type]: { error: true, message: "URL must start with https://" },
+            }));
             return true;
         }
 
-        setSocialAccountsErrors((prevErrors) => ({ ...prevErrors, [type]: false }));
+        if (socialAccount && !validator.isURL(socialAccount)) {
+            setSocialAccountsErrors((prevErrors) => ({
+                ...prevErrors,
+                [type]: { error: true, message: "Invalid URL" },
+            }));
+            return true;
+        }
+
+        setSocialAccountsErrors((prevErrors) => ({
+            ...prevErrors,
+            [type]: { error: false, message: "" },
+        }));
+
         return false;
     };
 
@@ -233,7 +257,7 @@ const UserOnboarding = () => {
 
 export default UserOnboarding;
 
-const Step1 = ({ summary, updateUserOnboardingInfo }) => {
+const Step1 = ({ bio, updateUserOnboardingInfo }) => {
     return (
         <div className="my-4">
             <h1 className="text-3xl">Tell us about your self</h1>
@@ -242,17 +266,22 @@ const Step1 = ({ summary, updateUserOnboardingInfo }) => {
                 <textarea
                     className="border border-black w-full h-[200px] p-4 text-md"
                     placeholder="Write in few sentences that describes you the best..."
-                    value={summary}
-                    onChange={(e) => updateUserOnboardingInfo("summary", e.target.value)}
-                    maxLength={200}
+                    value={bio}
+                    onChange={(e) => updateUserOnboardingInfo("bio", e.target.value)}
+                    minLength={20}
+                    maxLength={150}
                 ></textarea>
             </div>
         </div>
     );
 };
 
-const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) => {
-    // const [userStatus, setUserStatus] = useState();
+const Step2 = ({
+    status,
+    profession,
+    yearsOfWorkingExperience,
+    updateUserOnboardingInfo,
+}) => {
     return (
         <div className="my-4">
             <h1 className="text-3xl">I am a</h1>
@@ -264,8 +293,8 @@ const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) =
                     } bg-white  px-5 py-2 hover:shadow-xl `}
                     onClick={() => {
                         updateUserOnboardingInfo("status", "Student");
+                        updateUserOnboardingInfo("profession", "Student");
                         updateUserOnboardingInfo("yearsOfWorkingExperience", 0);
-                        // setUserStatus("Student");
                     }}
                 >
                     Student
@@ -279,6 +308,7 @@ const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) =
                     } bg-white  px-5 py-2 hover:shadow-xl `}
                     onClick={() => {
                         updateUserOnboardingInfo("status", "Working Professional");
+                        updateUserOnboardingInfo("profession", "");
                     }}
                 >
                     Working Professional
@@ -307,8 +337,9 @@ const Step2 = ({ status, yearsOfWorkingExperience, updateUserOnboardingInfo }) =
                         <input
                             type="text"
                             className="border border-black w-[300px] px-3 py-2"
+                            value={profession}
                             onChange={(e) =>
-                                updateUserOnboardingInfo("status", e.target.value)
+                                updateUserOnboardingInfo("profession", e.target.value)
                             }
                         />
                     </div>
@@ -422,52 +453,54 @@ const Step5 = ({ errors, socialAccounts, updateUserOnboardingInfo }) => {
             <div className="space-y-4 mt-8">
                 <div>
                     <TextField
-                        error={errors.github}
+                        error={errors.github.error}
                         label="Github"
                         size="small"
                         fullWidth
                         name="github"
                         onChange={handleChange}
-                        helperText={errors.github ? "Invalid Github Link" : ""}
+                        helperText={errors.github.error ? errors.github.message : ""}
                         value={socialAccounts.github}
                     />
                 </div>
 
                 <div>
                     <TextField
-                        error={errors.linkedin}
+                        error={errors.linkedin.error}
                         label="LinkedIn"
                         size="small"
                         fullWidth
                         name="linkedin"
                         onChange={handleChange}
-                        helperText={errors.linkedin ? "Invalid LinkedIn Link" : ""}
+                        helperText={errors.linkedin.error ? errors.linkedin.message : ""}
                         value={socialAccounts.linkedin}
                     />
                 </div>
 
                 <div>
                     <TextField
-                        error={errors.twitter}
+                        error={errors.twitter.error}
                         label="Twitter"
                         size="small"
                         fullWidth
                         name="twitter"
                         onChange={handleChange}
-                        helperText={errors.twitter ? "Invalid Twitter Link" : ""}
+                        helperText={errors.twitter.error ? errors.twitter.message : ""}
                         value={socialAccounts.twitter}
                     />
                 </div>
 
                 <div>
                     <TextField
-                        error={errors.portfolio}
+                        error={errors.portfolio.error}
                         label="Portfolio"
                         size="small"
                         fullWidth
                         name="portfolio"
                         onChange={handleChange}
-                        helperText={errors.portfolio ? "Invalid Portfolio Link" : ""}
+                        helperText={
+                            errors.portfolio.error ? errors.portfolio.message : ""
+                        }
                         value={socialAccounts.portfolio}
                     />
                 </div>
