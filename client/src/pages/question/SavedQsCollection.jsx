@@ -131,33 +131,6 @@ const SavedQsCollection = () => {
                 </div>
             )}
 
-            {/* <div className="flex items-center justify-center pb-4 mt-8">
-                    <div className="flex gap-x-10 items-center">
-                        
-                        <p className="text-2xl">{page}</p>
-
-                        {savedQuestions?.length === 10 ? (
-                            <NormalButton
-                                type="button"
-                                className="w-[100px]"
-                                onClick={() => {
-                                    setPage((prevPage) => prevPage + 1);
-                                }}
-                            >
-                                Next
-                            </NormalButton>
-                        ) : (
-                            <NormalButton
-                                type="button"
-                                className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
-                                onClick={() => null}
-                            >
-                                Next
-                            </NormalButton>
-                        )}
-                    </div>
-                </div> */}
-
             {/* Pagination buttons */}
             {((page === 1 && savedQuestions?.length === 10) || page !== 1) && (
                 <div className="flex items-center justify-between py-8">
@@ -165,53 +138,32 @@ const SavedQsCollection = () => {
                         Page {page}
                     </Typography>
                     <div className="flex gap-2">
-                        {page === 1 ? (
+                        <div className="flex gap-2">
                             <Button
                                 variant="outlined"
                                 type="button"
                                 size="sm"
-                                disabled={true}
-                                onClick={() => null}
+                                onClick={() =>
+                                    page !== 1 && setPage((prevPage) => prevPage - 1)
+                                }
+                                disabled={page === 1}
                             >
                                 Previous
                             </Button>
-                        ) : (
-                            <>
-                                <Button
-                                    variant="outlined"
-                                    type="button"
-                                    size="sm"
-                                    onClick={() => {
-                                        setPage((prevPage) => prevPage - 1);
-                                    }}
-                                >
-                                    Previous
-                                </Button>
-                            </>
-                        )}
 
-                        {savedQuestions?.length !== 10 ? (
                             <Button
                                 type="button"
                                 variant="outlined"
                                 size="sm"
-                                onClick={() => null}
-                                disabled={true}
+                                onClick={() =>
+                                    savedQuestions?.length === 10 &&
+                                    setPage((prevPage) => prevPage + 1)
+                                }
+                                disabled={savedQuestions?.length !== 10}
                             >
                                 Next
                             </Button>
-                        ) : (
-                            <Button
-                                type="button"
-                                variant="outlined"
-                                size="sm"
-                                onClick={() => {
-                                    setPage((prevPage) => prevPage + 1);
-                                }}
-                            >
-                                Next
-                            </Button>
-                        )}
+                        </div>
                     </div>
                 </div>
             )}

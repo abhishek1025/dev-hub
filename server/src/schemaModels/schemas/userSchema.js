@@ -27,20 +27,25 @@ const userSchema = new mongoose.Schema(
         isVerified: {
             type: Boolean,
             default: false,
+            select: false,
         },
         firstLogIn: {
             type: Boolean,
             default: true,
+            select: false,
         },
         OTP: {
-            code: {
-                type: String,
-                default: "",
+            type: {
+                code: {
+                    type: String,
+                    default: "",
+                },
+                expiration: {
+                    type: String,
+                    default: "",
+                },
             },
-            expiration: {
-                type: String,
-                default: "",
-            },
+            select: false,
         },
         points: {
             type: Number,
@@ -57,6 +62,7 @@ const userSchema = new mongoose.Schema(
         },
         lastLogInDate: {
             type: Date,
+            select: false,
         },
     },
     {

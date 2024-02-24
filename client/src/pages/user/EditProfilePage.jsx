@@ -69,7 +69,7 @@ const EditProfilePage = () => {
 
     useEffect(() => {
         if (user) {
-            setUserInfo(user);
+            setUserInfo({ ...user });
         }
     }, [user]);
 
@@ -523,6 +523,7 @@ const EditProfilePage = () => {
                                             }
                                             label="Profession Name"
                                             name="profession"
+                                            onChange={handleChange}
                                             required
                                         />
 
@@ -533,6 +534,7 @@ const EditProfilePage = () => {
                                             value={yearsOfWorkingExperience}
                                             label="Years of working Experience"
                                             name="yearsOfWorkingExperience"
+                                            onChange={handleChange}
                                             required
                                         />
                                     </>

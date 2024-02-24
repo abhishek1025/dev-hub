@@ -135,3 +135,80 @@ export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
         message: "User Profile updated sucessfully",
     });
 });
+
+// GET /user/user-profiles
+export const getUserProfiles = asyncErrorHandler(async (req, res) => {
+    const role = req.query.role || "";
+    const searchText = req.query.search || "";
+    const page = req.query.page || 1;
+    const limit = req.query.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const aggregatePipeline = [
+        {
+            $lookup: {
+                from: "userprofiles",
+                localField: "_id",
+                foreignField: "user",
+                as: "userProfile",
+            },
+        },
+        {
+            $unwind: "$userProfile",
+        },
+        {
+            $project: {
+                "userProfile.skills": 1,
+                "userProfile.profession": 1,
+                "userProfile.userImg": 1,
+                name: 1,
+                role: 1,
+                createdAt: 1,
+            },
+        },
+        {
+            $limit: limit,
+        },
+        {
+            $skip: skip,
+        },
+    ];
+
+    if (role) {
+        aggregatePipeline.unshift({
+            $match: {
+                role,
+            },
+        });
+    }
+
+    if (searchText) {
+        aggregatePipeline.push({
+            $match: {
+                $or: [
+                    { name: { $regex: searchText, $options: "i" } },
+                    {
+                        "userProfile.profession": {
+                            $regex: searchText,
+                            $options: "i",
+                        },
+                    },
+                    {
+                        "userProfile.skills": {
+                            $regex: searchText,
+                            $options: "i",
+                        },
+                    },
+                ],
+            },
+        });
+    }
+
+    const users = await User.aggregate(aggregatePipeline);
+
+    sendSuccessResponse({
+        res,
+        message: "User Profiles fetched successfully",
+        data: users,
+    });
+});

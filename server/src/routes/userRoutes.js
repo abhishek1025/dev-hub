@@ -12,6 +12,7 @@ import {
 import { authenticateToken } from "../middlewares/auth.js";
 import upload from "../middlewares/fileUpload.js";
 import {
+    getUserProfiles,
     storeProfileDetails,
     updateUserProfileDetails,
 } from "../controllers/userProfileController.js";
@@ -26,6 +27,8 @@ userRouter
     .post(generateVerificationLink);
 
 userRouter.route("/me").get(authenticateToken, getUserInfoUsingJwtToken);
+
+userRouter.route("/user-profiles").get(getUserProfiles);
 
 userRouter
     .route("/user-profile/:userID")

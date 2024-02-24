@@ -1,5 +1,6 @@
 import { UserProfileLoader } from "@components";
 import {
+    Breadcrumbs,
     Button,
     Tab,
     Tabs,
@@ -17,9 +18,13 @@ import { FaCode, FaGraduationCap, FaLocationDot } from "react-icons/fa6";
 import { MdEvent, MdOutlineArticle, MdOutlineQuestionAnswer } from "react-icons/md";
 import { Link, useParams } from "react-router-dom";
 import { REACT_QUERY_KEYS } from "@constants";
+import { useUserAuthContext } from "@utils";
+import { FaTrophy } from "react-icons/fa";
 
 const UserProfile = () => {
     const { userID } = useParams();
+    const { currentUser } = useUserAuthContext();
+    const isUserLoggedIn = currentUser?._id === userID;
 
     const { data: user, isLoading } = useQuery({
         queryKey: [REACT_QUERY_KEYS.USER_PROFILE_KEY, userID],
@@ -38,13 +43,23 @@ const UserProfile = () => {
 
     return (
         <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3 relative">
-            <div className="absolute right-2 top-2">
-                <Link to={`/edit-profile/${userID}`}>
-                    <Button color="green" size="sm">
-                        Edit Profile
-                    </Button>
-                </Link>
-            </div>
+            {isUserLoggedIn && (
+                <div className="absolute right-2 top-2">
+                    <Link to={`/edit-profile/${userID}`}>
+                        <Button color="green" size="sm">
+                            Edit Profile
+                        </Button>
+                    </Link>
+                </div>
+            )}
+
+            {/* Breadcrumbs */}
+            {!isUserLoggedIn && (
+                <Breadcrumbs className="bg-white mb-4">
+                    <Link to="/community"> Developer&apos;s Directory</Link>
+                    <span>Profile</span>
+                </Breadcrumbs>
+            )}
 
             <div className="flex flex-col gap-y-5 lg:flex-row gap-x-7">
                 {/* General Info */}
@@ -59,7 +74,7 @@ const UserProfile = () => {
                         />
                     </div>
 
-                    {/* Informations */}
+                    {/* Information */}
                     <div className="flex-1">
                         <h1 className="text-2xl font-medium text-black">{user.name}</h1>
 
@@ -68,6 +83,13 @@ const UserProfile = () => {
                             <span className="text-sm">
                                 Joined at{" "}
                                 {format(new Date(user.createdAt), "MMMM dd, yyyy")}
+                            </span>
+                        </div>
+
+                        <div className="space-x-3 flex items-center mt-2">
+                            <FaTrophy className="w-4 h-4" />
+                            <span className="text-sm">
+                                {user?.points} Points
                             </span>
                         </div>
 
@@ -101,11 +123,11 @@ const UserProfile = () => {
                             )}
                             <div className="flex items-center gap-x-2 ">
                                 <MdOutlineQuestionAnswer className="w-6 h-6" />
-                                <span>50 Answers</span>
+                                <span>{user?.questionsCount} Answers</span>
                             </div>
                             <div className="flex items-center gap-x-2">
                                 <BsQuestionCircle className="w-6 h-6" />
-                                <span>30 Questions</span>
+                                <span>{user?.answersCount} Questions</span>
                             </div>
                         </div>
                         {user.role === "mentor" && (

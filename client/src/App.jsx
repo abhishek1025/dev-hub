@@ -14,6 +14,7 @@ import {
     UserOnboarding,
     UserProfile,
     EditProfilePage,
+    DeveloperDirectory,
 } from "@pages";
 
 import { AppLayout } from "@components";
@@ -35,6 +36,7 @@ function App() {
                 <Route path="ask-question" element={<AskQuestion />} />
                 <Route path="profile/:userID" element={<UserProfile />} />
                 <Route path="edit-profile/:userID" element={<EditProfilePage />} />
+                <Route path="community" element={<DeveloperDirectory />} />
             </Route>
 
             <Route path="/*" element={<PageNotFound />} />

@@ -1,7 +1,13 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 
-import { Breadcrumbs, Option, Select, Typography } from "@material-tailwind/react";
+import {
+    Breadcrumbs,
+    Button,
+    Option,
+    Select,
+    Typography,
+} from "@material-tailwind/react";
 
 import moment from "moment";
 import Markdown from "react-markdown";
@@ -442,48 +448,40 @@ const QuestionSummary = () => {
 
                     {/* Pagination buttons */}
                     {((page === 1 && answers?.length === 10) || page !== 1) && (
-                        <div className="flex items-center justify-center pb-8">
-                            <div className="flex gap-x-10 items-center">
-                                {page === 1 ? (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
-                                        onClick={() => null}
-                                    >
-                                        Prev
-                                    </NormalButton>
-                                ) : (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px]"
-                                        onClick={() => {
-                                            setPage((prevPage) => prevPage - 1);
-                                        }}
-                                    >
-                                        Prev
-                                    </NormalButton>
-                                )}
-                                <p className="text-2xl">{page}</p>
+                        <div className="flex items-center justify-between py-8">
+                            <Typography
+                                variant="p"
+                                color="blue-gray"
+                                className="font-semibold"
+                            >
+                                Page {page}
+                            </Typography>
 
-                                {answers?.length === LIMIT ? (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px]"
-                                        onClick={() => {
-                                            setPage((prevPage) => prevPage + 1);
-                                        }}
-                                    >
-                                        Next
-                                    </NormalButton>
-                                ) : (
-                                    <NormalButton
-                                        type="button"
-                                        className="w-[100px] bg-blue-400 hover:bg-blue-400 cursor-not-allowed"
-                                        onClick={() => null}
-                                    >
-                                        Next
-                                    </NormalButton>
-                                )}
+                            <div className="flex gap-2">
+                                <Button
+                                    variant="outlined"
+                                    type="button"
+                                    size="sm"
+                                    onClick={() =>
+                                        page !== 1 && setPage((prevPage) => prevPage - 1)
+                                    }
+                                    disabled={page === 1}
+                                >
+                                    Previous
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    variant="outlined"
+                                    size="sm"
+                                    onClick={() =>
+                                        answers?.length === 10 &&
+                                        setPage((prevPage) => prevPage + 1)
+                                    }
+                                    disabled={answers?.length !== 10}
+                                >
+                                    Next
+                                </Button>
                             </div>
                         </div>
                     )}

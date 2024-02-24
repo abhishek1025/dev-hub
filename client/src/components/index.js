@@ -11,3 +11,4 @@ export * from "./ui/SkeletonLoaders";
 export { default as QuestionCard } from "./cards/QuestionCard";
 export { default as PageTitle } from "./ui/PageTitle";
 export { default as AppLayout } from "./layouts/AppLayout";
+export { default as UserProfileCard } from "./cards/UserProfileCard";

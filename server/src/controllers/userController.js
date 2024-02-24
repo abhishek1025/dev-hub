@@ -7,7 +7,13 @@ import {
     sendSuccessResponse,
 } from "../helpers/index.js";
 
-import { ExpiredTokenStore, User, UserProfile } from "../schemaModels/model.js";
+import {
+    Answer,
+    ExpiredTokenStore,
+    Question,
+    User,
+    UserProfile,
+} from "../schemaModels/model.js";
 import { deleteFile, sendMail, generateAuthToken } from "../utils/index.js";
 
 export const addUser = asyncErrorHandler(async (req, res) => {
@@ -177,22 +183,6 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    // // Updating profile img if new img comes
-    // if (newUserImg) {
-    //     if (
-    //         user.userImg &&
-    //         user.userImg !== "null" &&
-    //         user.userImg !== "undefined" &&
-    //         !user.userImg.startsWith("https://")
-    //     ) {
-    //         // Deleting the previous user img
-    //         deleteFile(user.userImg);
-    //     }
-
-    //     // Updating the user img
-    //     user.userImg = newUserImg;
-    // }
-
     // Merging the initial user details with new updated details
     Object.assign(user, userInfo);
 
@@ -217,10 +207,14 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const [user, userProfile] = await Promise.all([
-        User.findById(userID),
-        UserProfile.findOne({ user: userID }, { _id: false }),
-    ]);
+    const [user, userProfile, questionsCount, answersCount] = await Promise.all(
+        [
+            User.findById(userID),
+            UserProfile.findOne({ user: userID }, { _id: false }),
+            Question.findOne({ user: userID }).countDocuments(),
+            Answer.findOne({ user: userID }).countDocuments(),
+        ]
+    );
 
     if (!user) {
         throwError({
@@ -234,6 +228,8 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
         data: {
             ...user.toObject(),
             ...(userProfile && userProfile.toObject()),
+            questionsCount,
+            answersCount,
         },
         message: "User detail is fetched successfully",
     });
