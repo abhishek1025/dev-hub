@@ -66,7 +66,7 @@ const Header = () => {
                         }}
                     >
                         <img
-                            src={getFormattedUserImageURL(currentUser.userImg)}
+                            src={getFormattedUserImageURL(currentUser?.userImg)}
                             alt="User"
                             className="w-full h-full cursor-pointer rounded-full"
                         />
@@ -78,12 +78,12 @@ const Header = () => {
                                 <div className="flex items-center gap-x-3 px-6">
                                     <img
                                         src={getFormattedUserImageURL(
-                                            currentUser.userImg
+                                            currentUser?.userImg
                                         )}
                                         className="w-[50px] h-[50px] rounded-full"
                                     />
                                     <p className="font-semibold text-lg">
-                                        {currentUser.name}
+                                        {currentUser?.name}
                                     </p>
                                 </div>
 
@@ -98,7 +98,7 @@ const Header = () => {
                                         </div>
                                     </Link>
 
-                                    <Link to="/profile">
+                                    <Link to="">
                                         <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
                                             <CiLogout size="25px" />
                                             <p>Sign out</p>

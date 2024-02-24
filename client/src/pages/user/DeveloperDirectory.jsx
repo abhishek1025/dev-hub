@@ -5,6 +5,8 @@ import { getRequest, useDebounce } from "@utils";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { v4 as uuid } from "uuid";
+import { FaSearch } from "react-icons/fa";
+import DeveloperImage from "@assets/images/Developer.jpeg";
 
 const DeveloperDirectory = () => {
     const [searchText, setSearchText] = useState("");
@@ -37,10 +39,13 @@ const DeveloperDirectory = () => {
                     <PageTitle title="Developers" />
 
                     <div className="flex flex-col md:flex-row gap-y-4 gap-x-4">
-                        <Input
-                            label="Search Developer"
-                            onChange={(e) => setSearchText(e.target.value)}
-                        />
+                        <div>
+                            <Input
+                                label="Search Developer"
+                                icon={<FaSearch />}
+                                type="text"
+                            />
+                        </div>
                         <Select
                             label="Select User Type"
                             onChange={(value) => setRole(value)}
@@ -67,6 +72,9 @@ const DeveloperDirectory = () => {
                     <Input
                         label="Search Developer"
                         onChange={(e) => setSearchText(e.target.value)}
+                        icon={<FaSearch />}
+                        type="text"
+                        value={searchText}
                     />
                     <Select label="Select User Type" onChange={(value) => setRole(value)}>
                         <Option value="user">Users</Option>
@@ -75,6 +83,22 @@ const DeveloperDirectory = () => {
                     </Select>
                 </div>
             </div>
+
+            {/* Display the div when there are no users */}
+            {users?.length === 0 && (
+                <div className="flex justify-center flex-col items-center">
+                    <img
+                        src={DeveloperImage}
+                        alt="No USER"
+                        className="w-full md:w-[40%]"
+                    />
+                    <div className="text-center space-y-1 mt-4">
+                        <h2 className="text-lg font-bold">
+                            NO DEVELOPERS FOUND AT THE MOMENT
+                        </h2>
+                    </div>
+                </div>
+            )}
 
             <div className="mt-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

@@ -76,7 +76,6 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 });
 
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
-    
     const searchStr = req.query.search || "";
 
     const getQuestionQuery = Question.aggregate([
@@ -113,9 +112,7 @@ export const getAllQuestions = asyncErrorHandler(async (req, res) => {
         {
             $project: {
                 answers: 0,
-                "user._id": 0,
                 "user.OTP": 0,
-                "user.socialMediaLinks": 0,
                 "user.isVerified": 0,
                 "user.address": 0,
                 "user.points": 0,
@@ -123,6 +120,9 @@ export const getAllQuestions = asyncErrorHandler(async (req, res) => {
                 "user.updatedAt": 0,
                 "user.password": 0,
                 "user.__v": 0,
+                "user.email": 0,
+                firstLogin: 0,
+                role: 0,
             },
         },
         {

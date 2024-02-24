@@ -22,7 +22,9 @@ export const login = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email }).select(
+        "+password +isVerified +firstLogIn"
+    );
 
     if (!user) {
         throwError({
@@ -138,7 +140,7 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select("+OTP");
 
     if (!user) {
         throwError({
@@ -161,12 +163,32 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
         subject: "OTP for password reset",
         // Mail Message should be here in html format
         html: `
-            <h3>Your One-Time Password (OTP) Code</h3>
-            <p>Dear ${user.name},</p>
-            <p>Your OTP code for Password change is:<strong>${OTPCode}</strong></p>
-            <p>This OTP code is valid for a 5 minutes only. Please use it within the specified time frame.</p>
-            <p>Regards,</p>
-            <p>Doctor Appointment System </p>
+            <html>
+            <head>
+                <title>OTP for Password Reset</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        margin: 20px;
+                        color: #333;
+                    }
+                    .otp-code {
+                        font-size: 18px;
+                        font-weight: bold;
+                        color: #007bff;
+                    }
+                </style>
+            </head>
+            <body>
+                <p>Dear ${user.name},</p>
+                <p>You recently requested to reset your password for your account. Use the OTP code below to proceed with setting a new password:</p>
+                <p class="otp-code">${OTPCode}</p>
+                <p>Please note, this OTP is valid for <strong>5 minutes</strong> only. If you did not request a password reset, please ignore this email.
+                <p>Warm regards,</p>
+                <p>The DevHub Team</p>
+            </body>
+            </html>
+
         `,
     };
 
@@ -192,7 +214,7 @@ export const forgotPassword = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const user = await User.findOne({ email }).select("+OTPCode");
+    const user = await User.findOne({ email }).select("+OTP");
 
     if (!user) {
         throwError({

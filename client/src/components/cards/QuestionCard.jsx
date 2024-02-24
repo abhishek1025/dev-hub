@@ -17,6 +17,8 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
     const { _id, questionTitle, upVotes, tags, user, createdAt, answersCount, views } =
         question;
 
+    console.log(user);
+
     const formattedViews =
         views && (views.length > 1000 ? views.length / 1000 : views.length);
 
@@ -154,7 +156,7 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
 
                     {/* User Info */}
                     <div className="flex gap-x-2 items-center flex-wrap">
-                        <Link to="">
+                        <Link to={`/profile/${user._id}`}>
                             <div className="flex items-center  gap-x-2">
                                 <div className="w-[20px] h-[20px] border border-blue-300 rounded-full">
                                     <img

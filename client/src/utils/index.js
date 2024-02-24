@@ -13,6 +13,11 @@ export const hasUserVoted = (votes = [], userID) => {
 };
 
 export const getFormattedUserImageURL = (url) => {
+    
+    if (!url) {
+        return;
+    }
+
     if (url.startsWith("https://")) {
         return url;
     }

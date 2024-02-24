@@ -17,8 +17,8 @@ export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
 
     //   Checking if any info is missing
     const propertiesToCheck = [
-        "status",
-        "summary",
+        "profession",
+        "bio",
         "education",
         "skills",
         "socialAccounts",
@@ -42,7 +42,11 @@ export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
     // Parsing string to object
     userInfo = JSON.parse(userInfo);
 
-    if (propertiesToCheck.some((prop) => !userInfo[prop])) {
+    const hasAllProfileDetails = propertiesToCheck.every(
+        (prop) => userInfo[prop] !== undefined
+    );
+
+    if (!hasAllProfileDetails) {
         throwError({
             message: "Please fill out all fields in the form.",
             statusCode: HttpStatus.BAD_REQUEST,

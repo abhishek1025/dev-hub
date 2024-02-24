@@ -1,20 +1,31 @@
 /* eslint-disable no-unused-vars */
-import { Input } from "@material-tailwind/react";
+import { Input, Typography } from "@material-tailwind/react";
 import { useEffect, useState } from "react";
 import { BsCheck2Circle } from "react-icons/bs";
 import { RxCrossCircled } from "react-icons/rx";
-import Modal from "react-modal";
+
 import { Link, useSearchParams } from "react-router-dom";
 
 import { postRequest, showNotification } from "@utils";
 
 import { ButtonWithHoverEffect, Loader, NormalButton } from "@components";
 
+import React from "react";
+import {
+    Button,
+    Dialog,
+    DialogHeader,
+    DialogBody,
+    DialogFooter,
+} from "@material-tailwind/react";
+import { toast } from "react-toastify";
+
 const EmailVerificationPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const verificationToken = searchParams.get("verificationToken");
     const [displayLoader, setDisplayLoader] = useState(true);
     const [isVerified, setIsVerified] = useState(false);
+
     useEffect(() => {
         const verifyUser = async () => {
             const res = await fetch("/api/users/verification", {
@@ -81,15 +92,15 @@ const NotVerifiedComponent = () => {
         });
         setDisplayLoader(false);
 
+        setIsModalOpen(false);
+        setEmail("");
+
         if (res.ok) {
             showNotification({
                 icon: "success",
                 title: "Success!",
                 message: res.message,
             });
-
-            setEmail("");
-            setIsModalOpen(false);
 
             return;
         }
@@ -100,6 +111,8 @@ const NotVerifiedComponent = () => {
             message: res.message,
         });
     };
+
+    const handleOpen = () => setIsModalOpen(!isModalOpen);
 
     return (
         <>
@@ -122,58 +135,53 @@ const NotVerifiedComponent = () => {
                     <ButtonWithHoverEffect
                         type="button"
                         className="w-[80%] lg:w-[40%]"
-                        onClick={() => setIsModalOpen(true)}
+                        onClick={handleOpen}
                     >
                         Resend Verification Link
                     </ButtonWithHoverEffect>
                 </div>
 
-                <Modal
-                    isOpen={isModalOpen}
-                    style={{
-                        overlay: {
-                            backgroundColor: "rgba(0,0,0,0.7)",
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-                        },
-                        content: {
-                            position: "relative",
-                            border: "none",
-                            background: "#fff",
-                            overflow: "auto",
-                            padding: "20px",
-                        },
-                    }}
-                    className="w-[90%] lg:w-[45%]"
-                >
-                    <div className="flex justify-end w-full mb-8">
-                        <button
-                            type="button"
-                            className="cursor-pointer"
-                            onClick={() => setIsModalOpen(false)}
-                        >
-                            <RxCrossCircled className="text-red-600 text-3xl" />
-                        </button>
-                    </div>
+                <Dialog open={isModalOpen} className="border border-red-600">
+                    <DialogHeader>
+                        <h1 className="text-xl font-bold">Resend Verification Link</h1>
+                    </DialogHeader>
 
-                    <form
-                        className="w-full lg:w-[80%] m-auto flex items-center justify-center flex-col space-y-5"
-                        onSubmit={submitHandler}
-                    >
-                        <Input
-                            type="email"
-                            label="Email"
-                            name="email"
-                            onChange={(e) => setEmail(e.target.value)}
-                            value={email}
-                            required
-                        />
-                        <NormalButton type="submit" className="w-[50%] text-sm">
-                            Send Link
-                        </NormalButton>
-                    </form>
-                </Modal>
+                    <DialogBody>
+                        <form
+                            className="w-full m-auto flex items-center justify-center flex-col space-y-5"
+                            onSubmit={submitHandler}
+                            id="resend-verification-form"
+                        >
+                            <Input
+                                type="email"
+                                label="Email"
+                                name="email"
+                                onChange={(e) => setEmail(e.target.value)}
+                                value={email}
+                                required
+                            />
+                        </form>
+                    </DialogBody>
+
+                    <DialogFooter>
+                        <Button
+                            variant="text"
+                            color="red"
+                            onClick={handleOpen}
+                            className="mr-1"
+                        >
+                            <span>Cancel</span>
+                        </Button>
+                        <Button
+                            variant="gradient"
+                            color="green"
+                            form="resend-verification-form"
+                            type="submit"
+                        >
+                            <span> Send Link</span>
+                        </Button>
+                    </DialogFooter>
+                </Dialog>
             </div>
         </>
     );

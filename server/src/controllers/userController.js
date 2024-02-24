@@ -59,26 +59,41 @@ export const addUser = asyncErrorHandler(async (req, res) => {
 
     const authToken = generateAuthToken(userInfoForToken, "5min");
 
-    // Sending mail to the user
     const mailMessage = {
         from: FROM_EMAIL,
         // Email or array of email
         to: userInfo.email,
-        subject: "Account Created",
+        subject: "Verify Your Email to Activate Your Account",
         // Mail Message should be here in html format
         html: `
-    <html>
-    <head>
-      <title> Account Created</title>
-    </head>
-    <body>
-      <h1></h1>
-      <p>Your account has been successfully created</p>
-      <p> <a href="${CLIENT_URL}/verification?verificationToken=${authToken}"> Click Here </a> to verify your email </p>
-      <p> <b>Note:</b> The link will be expired in 5 minutes </p>
-      <p>Best regards,<br>Your App Team</p>
-    </body>
-    </html>
+        <html>
+        <head>
+            <title>Welcome to DevHub!</title>
+            <style>
+                .verify-btn{
+                    margin:30px 0;
+                }
+                .verify-btn a {
+                    color: #ffffff; 
+                    background-color: #007bff; 
+                    padding: 10px 20px; 
+                    text-decoration: none; border-radius: 20px; 
+                }
+            </style>
+        </head>
+        <body>
+            <h2>
+            Welcome to DevHub!</h2>
+            <p>Hi there,</p>
+            <p>We're excited to have you on board! To get started with DevHub, you just need to verify your email address.</p>
+            <p class="verify-btn" ><a href="${CLIENT_URL}/verification?verificationToken=${authToken}" >Verify Email</a></p>
+            <p>Please note, this verification link will expire in <strong>5 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
+            <p>If you're having trouble clicking the "Verify Email Now" button, copy and paste the URL below into your web browser:</p>
+            <p><a href="${CLIENT_URL}/verification?verificationToken=${authToken}">${CLIENT_URL}/verification?verificationToken=${authToken}</a></p>
+            <p>Need help? Feel free to <a href="mailto:${FROM_EMAIL}">contact our support team</a>.</p>
+            <p>Best regards,<br>The DevHub Team</p>
+        </body>
+        </html>
   `,
     };
 
@@ -278,7 +293,9 @@ export const verifyUser = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const user = await User.findOne({ email: email });
+    const user = await User.findOne({ email: email }).select("+isVerified");
+
+    console.log(user);
 
     if (!user) {
         throwError({
@@ -318,7 +335,7 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const user = await User.findOne({ email: email });
+    const user = await User.findOne({ email: email }).select("+isVerified");
 
     if (!user) {
         throwError({
@@ -343,21 +360,37 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
         from: FROM_EMAIL,
         // Email or array of email
         to: email,
-        subject: "User Verification Link",
+        subject: "Verify Your Email to Activate Your Account",
         // Mail Message should be here in html format
         html: `
         <html>
         <head>
-        <title> Account Created</title>
+            <title>Welcome to DevHub!</title>
+            <style>
+                .verify-btn{
+                    margin:30px 0;
+                }
+                .verify-btn a {
+                    color: #ffffff; 
+                    background-color: #007bff; 
+                    padding: 10px 20px; 
+                    text-decoration: none; border-radius: 20px; 
+                }
+            </style>
         </head>
         <body>
-        <h1></h1>
-        <p>Your account has been successfully created</p>
-        <p> <a href="${CLIENT_URL}/verification?verificationToken=${authToken}"> Click Here </a> to verify your email </p>
-        <p> <b>Note:</b> The link will be expired in 15 minutes </p>
-        <p>Best regards,<br>Your App Team</p>
+            <h2>
+            Welcome to DevHub!</h2>
+            <p>Hi there,</p>
+            <p>We're excited to have you on board! To get started with DevHub, you just need to verify your email address.</p>
+            <p class="verify-btn" ><a href="${CLIENT_URL}/verification?verificationToken=${authToken}" >Verify Email</a></p>
+            <p>Please note, this verification link will expire in <strong>5 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
+            <p>If you're having trouble clicking the "Verify Email Now" button, copy and paste the URL below into your web browser:</p>
+            <p><a href="${CLIENT_URL}/verification?verificationToken=${authToken}">${CLIENT_URL}/verification?verificationToken=${authToken}</a></p>
+            <p>Need help? Feel free to <a href="mailto:${FROM_EMAIL}">contact our support team</a>.</p>
+            <p>Best regards,<br>The DevHub Team</p>
         </body>
-    </html>
+        </html>
   `,
     };
 
