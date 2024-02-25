@@ -30,8 +30,7 @@ import {
     ButtonWithHoverEffect,
     DescSkeletonLoader,
     Loader,
-    NormalButton,
-    TextEditor,
+    TextEditor
 } from "@components";
 
 import { deleteRequest, hasUserVoted, postRequest, showNotification } from "@utils";
@@ -39,15 +38,17 @@ import { deleteRequest, hasUserVoted, postRequest, showNotification } from "@uti
 import { REACT_QUERY_KEYS } from "@constants";
 
 import {
+    patchRequest,
     useGetAnsByQuesID,
     useGetQuestionByID,
     useHasUserSavedQuestion,
     usePostAnswer,
     useSubmitVote,
     useUserAuthContext,
-} from "@utils/hooks";
+} from "@utils";
 
 import { queryClient } from "../../main";
+import { getFormattedUserImageURL } from '@utils';
 
 const QuestionSummary = () => {
     /*** Constant */
@@ -118,7 +119,8 @@ const QuestionSummary = () => {
     // Posting new answer
     const { mutate: submitAnswer, isPending: isPostAnsLoading } = usePostAnswer(
         setAnswer,
-        refetchAns
+        refetchAns,
+        refetchQuestion
     );
 
     // Voting the question
@@ -131,6 +133,22 @@ const QuestionSummary = () => {
         useHasUserSavedQuestion(questionID, currentUser?._id);
 
     // --------------------------------------------------------------------
+
+    // UseEffect to record the views
+
+    useEffect(() => {
+        const recordViews = async () => {
+            await patchRequest({
+                endpoint: "/questions/views",
+                data: {
+                    questionID,
+                    userID: currentUser?._id,
+                },
+            });
+        };
+
+        recordViews();
+    }, [currentUser?._id, questionID]);
 
     /** Necessary functions  */
     // Func to post an answer
@@ -277,7 +295,7 @@ const QuestionSummary = () => {
         upVotes,
         downVotes,
         createdAt,
-        totalAnswers,
+        answerCount,
         views,
     } = question;
 
@@ -314,7 +332,7 @@ const QuestionSummary = () => {
                         <div className="flex items-center  gap-x-2">
                             <div className="w-[20px] h-[20px] border border-blue-300 rounded-full">
                                 <img
-                                    src="https://avatars.githubusercontent.com/u/55258560?v=4"
+                                    src={getFormattedUserImageURL(user?.userImg)}
                                     alt="user"
                                     className="w-full h-full rounded-full"
                                 />
@@ -392,7 +410,7 @@ const QuestionSummary = () => {
 
                         <div className="flex items-center gap-x-1 text-sm">
                             <FaRegCommentDots />
-                            <span className="text-xs">{totalAnswers} answers</span>
+                            <span className="text-xs">{answerCount} answers</span>
                         </div>
 
                         <div className="flex items-center gap-x-1 text-sm">

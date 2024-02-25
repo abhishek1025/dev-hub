@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcrypt";
 import { categorizeUser } from "../../utils/index.js";
 import { ROLE_ENUM } from "../../config/config.js";
@@ -63,6 +63,9 @@ const userSchema = new mongoose.Schema(
         lastLogInDate: {
             type: Date,
             select: false,
+        },
+        userImg: {
+            type: String,
         },
     },
     {

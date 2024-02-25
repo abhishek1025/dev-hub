@@ -3,7 +3,7 @@ import { showNotification } from "../alerts";
 import { postRequest } from "../api";
 
 
-const usePostAnswer = (setAnswer, refetch) => {
+const usePostAnswer = (setAnswer, refetch, refetchQuestionDetails) => {
     return useMutation({
         mutationFn: (data) =>
             postRequest({
@@ -13,6 +13,7 @@ const usePostAnswer = (setAnswer, refetch) => {
         onSuccess: (data) => {
             setAnswer("");
             refetch();
+            refetchQuestionDetails();
             showNotification({
                 icon: "success",
                 title: "Success!",

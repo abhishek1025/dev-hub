@@ -23,9 +23,6 @@ const userProfileSchema = new Schema(
         yearsOfWorkingExperience: {
             type: Number,
         },
-        userImg: {
-            type: String,
-        },
         socialAccounts: {
             github: String,
             linkedin: String,

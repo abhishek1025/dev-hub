@@ -1,8 +1,8 @@
 /* eslint-disable react/prop-types */
-import { useUserAuthContext } from "@utils/hooks";
 import { Loader } from "@components";
+import { useUserAuthContext } from "@utils/hooks";
 import moment from "moment";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AiOutlineLike } from "react-icons/ai";
 import { BsFillBookmarkCheckFill } from "react-icons/bs";
 
@@ -11,13 +11,11 @@ import { HiOutlineEye } from "react-icons/hi";
 import { Link, useLocation } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 
-import { showNotification, deleteRequest, patchRequest } from "@utils";
+import { deleteRequest, getFormattedUserImageURL, showNotification } from "@utils";
 
 const QuestionCard = ({ question, refetchSavedQuestions }) => {
-    const { _id, questionTitle, upVotes, tags, user, createdAt, answersCount, views } =
+    const { _id, questionTitle, upVotes, tags, user, createdAt, answerCount, views } =
         question;
-
-    console.log(user);
 
     const formattedViews =
         views && (views.length > 1000 ? views.length / 1000 : views.length);
@@ -29,42 +27,6 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
     const postRef = useRef();
 
     const location = useLocation();
-
-    useEffect(() => {
-        const recordViews = async () => {
-            await patchRequest({
-                endpoint: "/questions/views",
-                data: {
-                    questionID: _id,
-                    userID: currentUser?._id,
-                },
-            });
-        };
-
-        if (location.pathname === "/") {
-            // The intersection observer takes a callback function with paramaters as entries, the entires are the arrays of the props that it observes
-            const observer = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        // As the post appears in the screen, the observer will unobserve it and the api for views will be called
-                        if (entry.isIntersecting) {
-                            recordViews();
-                            observer.unobserve(entry.target);
-                        }
-                    });
-                },
-                // Threshold means that the observer will be triggered when the post is 100% visible
-                { threshold: 1 }
-            );
-
-            observer.observe(postRef.current);
-
-            // Clean up the observer when the component is unmounted
-            return () => {
-                observer.disconnect();
-            };
-        }
-    }, [_id, currentUser, location.pathname]);
 
     const removeSavedQuestions = async () => {
         setDisplayLoader(true);
@@ -145,7 +107,7 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
 
                         <div className="flex items-center gap-x-1 text-sm">
                             <FaRegCommentDots />
-                            <span className="text-xs"> {answersCount} answers</span>
+                            <span className="text-xs"> {answerCount} answers</span>
                         </div>
 
                         <div className="flex items-center gap-x-1 text-sm">
@@ -160,7 +122,7 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
                             <div className="flex items-center  gap-x-2">
                                 <div className="w-[20px] h-[20px] border border-blue-300 rounded-full">
                                     <img
-                                        src="https://avatars.githubusercontent.com/u/55258560?v=4"
+                                        src={getFormattedUserImageURL(user?.userImg)}
                                         alt="user"
                                         className="w-full h-full rounded-full"
                                     />

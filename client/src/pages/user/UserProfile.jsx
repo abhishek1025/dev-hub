@@ -88,9 +88,7 @@ const UserProfile = () => {
 
                         <div className="space-x-3 flex items-center mt-2">
                             <FaTrophy className="w-4 h-4" />
-                            <span className="text-sm">
-                                {user?.points} Points
-                            </span>
+                            <span className="text-sm">{user?.points} Points</span>
                         </div>
 
                         <div className="flex gap-x-8 items-center flex-wrap">
@@ -121,13 +119,13 @@ const UserProfile = () => {
                                     <span>14 Followers</span>
                                 </div>
                             )}
-                            <div className="flex items-center gap-x-2 ">
-                                <MdOutlineQuestionAnswer className="w-6 h-6" />
-                                <span>{user?.questionsCount} Answers</span>
-                            </div>
                             <div className="flex items-center gap-x-2">
                                 <BsQuestionCircle className="w-6 h-6" />
-                                <span>{user?.answersCount} Questions</span>
+                                <span>{user?.questionsCount} Questions</span>
+                            </div>
+                            <div className="flex items-center gap-x-2 ">
+                                <MdOutlineQuestionAnswer className="w-6 h-6" />
+                                <span>{user?.answersCount} Answers</span>
                             </div>
                         </div>
                         {user.role === "mentor" && (

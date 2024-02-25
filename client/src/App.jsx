@@ -19,13 +19,9 @@ import {
 
 import { AppLayout } from "@components";
 
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-
 function App() {
     return (
         <>
-            <ToastContainer />
             <Routes>
                 <Route path="authentication" element={<AuthenticationPage />} />
                 <Route path="verification" element={<EmailVerificationPage />} />

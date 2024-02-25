@@ -133,6 +133,10 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
         match: {
             questionTitle: { $regex: new RegExp(searchStr, "i") },
         },
+        populate: {
+            path: "user",
+            select: "name userImg",
+        },
     });
 
     const skip = (page - 1) * pageSize;

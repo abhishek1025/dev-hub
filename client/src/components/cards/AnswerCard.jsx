@@ -9,6 +9,7 @@ import { showNotification, hasUserVoted } from "@utils/";
 import { useSubmitVote, useUserAuthContext } from "@utils/hooks";
 
 import { Loader } from "@components";
+import { getFormattedUserImageURL } from "@utils";
 
 const AnswerCard = ({ answer, refetch }) => {
     const {
@@ -22,8 +23,6 @@ const AnswerCard = ({ answer, refetch }) => {
     } = answer;
 
     const { currentUser } = useUserAuthContext();
-
-
 
     const votingStatus = hasUserVoted(votes, currentUser?._id);
 
@@ -69,7 +68,7 @@ const AnswerCard = ({ answer, refetch }) => {
                             <div className="flex items-center  gap-x-2">
                                 <div className="w-[20px] h-[20px] border border-blue-300 rounded-full">
                                     <img
-                                        src="https://avatars.githubusercontent.com/u/55258560?v=4"
+                                        src={getFormattedUserImageURL(user?.userImg)}
                                         alt="user"
                                         className="w-full h-full rounded-full"
                                     />

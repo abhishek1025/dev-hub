@@ -9,6 +9,7 @@ import {
 import { Answer, Question, User } from "../schemaModels/model.js";
 import { ApiFeatures, countVotes } from "../utils/index.js";
 
+// POST /answers
 export const addAnswer = asyncErrorHandler(async (req, res) => {
     const { questionID, userID, ansExplanation } = req.body;
 
@@ -29,21 +30,14 @@ export const addAnswer = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const [isQuestionExists, isUserExists] = await Promise.all([
+    const [question, user] = await Promise.all([
         Question.findById(questionID),
         User.findById(userID),
     ]);
 
-    if (!isUserExists) {
+    if (!user || !question) {
         throwError({
-            message: "User not found",
-            statusCode: HttpStatus.NOT_FOUND,
-        });
-    }
-
-    if (!isQuestionExists) {
-        throwError({
-            message: "Question not found",
+            message: "User or User not found",
             statusCode: HttpStatus.NOT_FOUND,
         });
     }
@@ -61,7 +55,14 @@ export const addAnswer = asyncErrorHandler(async (req, res) => {
             $inc: { points: POINTS_CRITERIA.postAnswer },
         }).session(session);
 
-        answer = await answer.save({ session });
+        question.answerCount += 1;
+
+        const results = await Promise.all([
+            answer.save({ session }),
+            question.save({ session }),
+        ]);
+
+        answer = results[0];
     });
 
     await session.endSession();

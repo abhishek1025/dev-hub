@@ -65,10 +65,10 @@ export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
     const userProfile = new UserProfile({
         user: userID,
         ...userInfo,
-        userImg,
     });
 
     user.firstLogIn = false;
+    user.userImg = userImg;
 
     await Promise.all([userProfile.save(), user.save()]);
 
@@ -104,9 +104,12 @@ export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
     // Parsing string to object
     userInfo = JSON.parse(userInfo);
 
-    const userProfile = await UserProfile.findOne({ user: userID });
+    const [userProfile, user] = await Promise.all([
+        UserProfile.findOne({ user: userID }),
+        User.findById(userID),
+    ]);
 
-    if (!userProfile) {
+    if (!userProfile || !user) {
         throwError({
             message: "User or User Profile not found",
             statusCode: HttpStatus.NOT_FOUND,
@@ -115,24 +118,26 @@ export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
 
     if (newUserImg) {
         if (
-            userProfile.userImg &&
-            userProfile.userImg !== "null" &&
-            userProfile.userImg !== "undefined" &&
-            !userProfile.userImg.startsWith("https://")
+            user.userImg &&
+            user.userImg !== "null" &&
+            user.userImg !== "undefined" &&
+            !user.userImg.startsWith("https://")
         ) {
             // Deleting the previous user img
-            deleteFile(userProfile.userImg);
+            deleteFile(user.userImg);
         }
 
         // Updating the user img
         userInfo.userImg = newUserImg;
     }
 
+    user.userImg = userInfo.userImg;
+
     // Merging the initial user details with new updated details
     Object.assign(userProfile, userInfo);
 
     // Saving the updated user details
-    await userProfile.save();
+    await Promise.all([userProfile.save(), user.save()]);
 
     sendSuccessResponse({
         res,

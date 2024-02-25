@@ -78,59 +78,90 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
     const searchStr = req.query.search || "";
 
-    const getQuestionQuery = Question.aggregate([
-        {
-            $match: {
-                questionTitle: {
-                    $regex: searchStr,
-                    $options: "i",
-                },
-            },
+
+    // const getQuestionQuery = Question.aggregate([
+    //     {
+    //         $match: {
+    //             questionTitle: {
+    //                 $regex: searchStr,
+    //                 $options: "i",
+    //             },
+    //         },
+    //     },
+    //     {
+    //         $lookup: {
+    //             from: "answers",
+    //             localField: "_id",
+    //             foreignField: "question",
+    //             as: "answers",
+    //         },
+    //     },
+    //     {
+    //         $lookup: {
+    //             from: "users",
+    //             localField: "user",
+    //             foreignField: "_id",
+    //             as: "user",
+    //         },
+    //     },
+    //     {
+    //         $lookup: {
+    //             from: "userprofiles",
+    //             localField: "user._id",
+    //             foreignField: "user",
+    //             as: "userProfile",
+    //         },
+    //     },
+    //     {
+    //         $addFields: {
+    //             answersCount: { $size: "$answers" },
+    //             user: { $arrayElemAt: ["$user", 0] },
+    //             userProfile: { $arrayElemAt: ["$userProfile", 0] },
+    //         },
+    //     },
+
+    //     {
+    //         $project: {
+    //             answers: 0,
+    //             "user.OTP": 0,
+    //             "user.isVerified": 0,
+    //             "user.address": 0,
+    //             "user.points": 0,
+    //             "user.createdAt": 0,
+    //             "user.updatedAt": 0,
+    //             "user.password": 0,
+    //             "user.__v": 0,
+    //             "user.email": 0,
+    //             firstLogin: 0,
+    //             role: 0,
+    //             "userProfile._id": 0,
+    //             "userProfile.profession": 0,
+    //             "userProfile.bio": 0,
+    //             "userProfile.education": 0,
+    //             "userProfile.skills": 0,
+    //             "userProfile.yearsOfExperience": 0,
+    //             "userProfile.socialAccounts": 0,
+    //         },
+    //     },
+    //     {
+    //         $sort: {
+    //             createdAt: -1,
+    //         },
+    //     },
+    // ]);
+
+    const getQuestionQuery = Question.find({
+        questionTitle: {
+            $regex: new RegExp(searchStr, "i"),
         },
-        {
-            $lookup: {
-                from: "answers",
-                localField: "_id",
-                foreignField: "question",
-                as: "answers",
-            },
-        },
-        {
-            $lookup: {
-                from: "users",
-                localField: "user",
-                foreignField: "_id",
-                as: "user",
-            },
-        },
-        {
-            $addFields: {
-                answersCount: { $size: "$answers" },
-                user: { $arrayElemAt: ["$user", 0] },
-            },
-        },
-        {
-            $project: {
-                answers: 0,
-                "user.OTP": 0,
-                "user.isVerified": 0,
-                "user.address": 0,
-                "user.points": 0,
-                "user.createdAt": 0,
-                "user.updatedAt": 0,
-                "user.password": 0,
-                "user.__v": 0,
-                "user.email": 0,
-                firstLogin: 0,
-                role: 0,
-            },
-        },
-        {
-            $sort: {
-                createdAt: -1,
-            },
-        },
-    ]);
+    })
+        .populate({
+            path: "user",
+            select: "name userImg",
+        })
+        .sort({
+            createdAt: -1,
+        });
 
     const apiFeature = new ApiFeatures(getQuestionQuery, req.query).paginate();
 

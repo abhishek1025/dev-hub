@@ -36,6 +36,7 @@ export const POINTS_CRITERIA = {
     deleteAnswer: -5, // Per vote
     deleteQuestion: -7, // Per ans
     removeVote: -5,
+    addEvent: 5,
 };
 
 const swaggerDefinition = {

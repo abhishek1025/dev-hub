@@ -108,18 +108,12 @@ const SavedQsCollection = () => {
             </div>
 
             {savedQuestions.length === 0 && (
-                <div className="flex flex-col items-center gap-y-6">
+                <div className="flex flex-col items-center gap-y-6 pb-14">
                     <img src={NO_QUESTIONS_IMG} alt="Image" className="w-[35%]" />
 
-                    <div className="text-center space-y-1">
-                        <h2 className="text-lg font-bold">
-                            NO QUESTION FOUND IN YOUR COLLECTIONS
-                        </h2>
-                        <p className="text-gray-600">
-                            Save interesting questions to view them later <br /> and for
-                            future reference!.
-                        </p>
-                    </div>
+                    <h2 className="text-lg font-bold text-center">
+                        NO QUESTION FOUND IN YOUR COLLECTIONS
+                    </h2>
 
                     <div>
                         <Link to="/">

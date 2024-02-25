@@ -136,12 +136,8 @@ const HomePage = () => {
                                     />
                                     <div className="text-center space-y-1 mt-5">
                                         <h2 className="text-lg font-bold">
-                                            NO QUESTIONS HAS BEEN POSTED IN THIS PLATFORM
-                                            AT THE MOMENT
+                                            NO QUESTIONS FOUND
                                         </h2>
-                                        <p className="text-gray-600">
-                                            Be the first user to post a question !!!
-                                        </p>
                                     </div>
                                 </div>
                             ) : questions[0].data.length > 3 ? (
@@ -168,18 +164,18 @@ const HomePage = () => {
                             </div>
                         </section>
 
+                        <section className="w-full my-8">
+                            <Input
+                                type="text"
+                                value={searchText}
+                                onChange={(e) => setSearchText(e.target.value)}
+                                icon={<FaSearch />}
+                                label="Search Questions"
+                            />
+                        </section>
+
                         {questions[0].data.length !== 0 && (
                             <>
-                                <section className="w-full my-8">
-                                    <Input
-                                        type="text"
-                                        value={searchText}
-                                        onChange={(e) => setSearchText(e.target.value)}
-                                        icon={<FaSearch />}
-                                        label="Search Questions"
-                                    />
-                                </section>
-
                                 <section className="space-y-7">
                                     {questions.map((page) => {
                                         return page.data.map((question) => (

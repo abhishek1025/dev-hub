@@ -8,10 +8,12 @@ export const deleteFile = (fileName) => {
     // __dirname gives whole folderpath
     const directoryPath = path.join(__dirname, `../../public/${fileName}`);
 
-    fs.unlinkSync(directoryPath, (err) => {
-        if (err) {
-            let error = new Error(err.message);
-            throw error;
-        }
-    });
+    if (fs.existsSync(directoryPath)) {
+        fs.unlinkSync(directoryPath, (err) => {
+            if (err) {
+                let error = new Error(err.message);
+                throw error;
+            }
+        });
+    }
 };

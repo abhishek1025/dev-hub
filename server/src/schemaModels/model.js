@@ -6,6 +6,7 @@ import questionSchema from "./schemas/questionSchema.js";
 import tagSchema from "./schemas/tagSchema.js";
 import userSchema from "./schemas/userSchema.js";
 import userProfileSchema from "./schemas/userProfileSchema.js";
+import eventSchema from "./schemas/eventSchema.js";
 
 export const User = mongoose.model("User", userSchema);
 export const UserProfile = mongoose.model("UserProfile", userProfileSchema);
@@ -20,3 +21,4 @@ export const SavedQuestion = mongoose.model(
     savedQuestionSchema
 );
 export const Answer = mongoose.model("Answer", answerSchema);
+export const Event = mongoose.model("Event", eventSchema);
