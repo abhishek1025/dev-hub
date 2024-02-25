@@ -1,14 +1,12 @@
-import { SIDEBAR_LINKS } from "@constants";
 import { useRef, useState } from "react";
 import { CiLogin, CiLogout, CiSettings } from "react-icons/ci";
 import { RxCross2 } from "react-icons/rx";
 import { Link, NavLink } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
+import { SIDEBAR_LINKS } from "../../constants";
 
-import { useUserAuthContext } from "@utils/hooks";
 import { GiHamburgerMenu } from "react-icons/gi";
-import { SERVER_URL } from "../../config";
-import { getFormattedUserImageURL } from "../../utils";
+import { getFormattedUserImageURL, useUserAuthContext } from "../../utils";
 
 const LOGO = () => (
     <Link to="/">

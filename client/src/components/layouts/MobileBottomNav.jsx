@@ -1,7 +1,7 @@
 import { v4 as uuid4 } from "uuid";
 import { NavLink } from "react-router-dom";
-import { SIDEBAR_LINKS } from "@constants";
-import { useUserAuthContext } from "@utils";
+import { SIDEBAR_LINKS } from "../../constants";
+import { useUserAuthContext } from "../../utils";
 
 const MobileBottomNav = () => {
     const { currentUser } = useUserAuthContext();

@@ -1,4 +1,3 @@
-import { REACT_QUERY_KEYS } from "@constants";
 import {
     Breadcrumbs,
     Button,
@@ -11,12 +10,6 @@ import {
     Typography,
 } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
-import {
-    getFormattedUserImageURL,
-    getRequest,
-    patchRequest,
-    showNotification,
-} from "@utils";
 import { AvatarGenerator } from "random-avatar-generator";
 import { useEffect, useState } from "react";
 import { MdOutlineCloudUpload } from "react-icons/md";
@@ -24,7 +17,14 @@ import { RxAvatar, RxCross2 } from "react-icons/rx";
 import { Link, useParams } from "react-router-dom";
 import validator from "validator";
 import { Loader } from "../../components";
+import { REACT_QUERY_KEYS } from "../../constants";
 import { queryClient } from "../../main";
+import {
+    getFormattedUserImageURL,
+    getRequest,
+    patchRequest,
+    showNotification,
+} from "../../utils";
 
 const EditProfilePage = () => {
     const defaultUserProfileInfo = {

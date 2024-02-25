@@ -1,10 +1,8 @@
-import { v4 as uuidv4 } from "uuid";
 import { Outlet, useLocation } from "react-router-dom";
-import { SIDEBAR_LINKS } from "@constants";
-
-import { Sidebar, SidebarItem, MobileBottomNav, Header } from "@components";
-import { useUserAuthContext } from "@utils/hooks";
-import { getAuthTokenFromCookie } from "@utils";
+import { v4 as uuidv4 } from "uuid";
+import { Header, MobileBottomNav, Sidebar, SidebarItem } from "../../components";
+import { SIDEBAR_LINKS } from "../../constants";
+import { getAuthTokenFromCookie, useUserAuthContext } from "../../utils";
 
 const AppLayout = () => {
     const mobileView = window.screen.width < 768;

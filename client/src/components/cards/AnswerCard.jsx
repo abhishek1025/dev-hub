@@ -5,11 +5,15 @@ import Markdown from "react-markdown";
 import { Link } from "react-router-dom";
 import rehypeRaw from "rehype-raw";
 
-import { showNotification, hasUserVoted } from "@utils/";
-import { useSubmitVote, useUserAuthContext } from "@utils/hooks";
+import {
+    getFormattedUserImageURL,
+    hasUserVoted,
+    showNotification,
+    useSubmitVote,
+    useUserAuthContext,
+} from "../../utils";
 
-import { Loader } from "@components";
-import { getFormattedUserImageURL } from "@utils";
+import { Loader } from "../../components";
 
 const AnswerCard = ({ answer, refetch }) => {
     const {

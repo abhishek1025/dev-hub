@@ -1,24 +1,23 @@
 /* eslint-disable no-unused-vars */
-import { Input, Typography } from "@material-tailwind/react";
+import { Input } from "@material-tailwind/react";
 import { useEffect, useState } from "react";
 import { BsCheck2Circle } from "react-icons/bs";
 import { RxCrossCircled } from "react-icons/rx";
 
 import { Link, useSearchParams } from "react-router-dom";
 
-import { postRequest, showNotification } from "@utils";
+import { postRequest, showNotification } from "../../utils";
 
-import { ButtonWithHoverEffect, Loader, NormalButton } from "@components";
+import { ButtonWithHoverEffect, Loader } from "../../components";
 
-import React from "react";
 import {
     Button,
     Dialog,
-    DialogHeader,
     DialogBody,
     DialogFooter,
+    DialogHeader,
 } from "@material-tailwind/react";
-import { toast } from "react-toastify";
+import React from "react";
 
 const EmailVerificationPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();

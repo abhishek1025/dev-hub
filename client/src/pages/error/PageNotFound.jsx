@@ -1,4 +1,4 @@
-import { ButtonWithHoverEffect } from "@components";
+import { ButtonWithHoverEffect } from "../../components";
 
 const PageNotFound = () => {
     return (

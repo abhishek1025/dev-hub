@@ -1,10 +1,5 @@
 /* eslint-disable react/prop-types */
-import UserAvatar from "@assets/images/User-avatar.png";
-import ConversationImage from "@assets/images/onboarding-page-img.svg";
-import { ButtonWithHoverEffect, Loader } from "@components";
 import TextField from "@mui/material/TextField";
-import { postRequest, showNotification } from "@utils";
-import { useUserAuthContext } from "@utils/hooks";
 import { AvatarGenerator } from "random-avatar-generator";
 import { useState } from "react";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
@@ -12,6 +7,10 @@ import { RxCross2 } from "react-icons/rx";
 import { useNavigate } from "react-router-dom";
 import { v4 as uuvid4 } from "uuid";
 import validator from "validator";
+import UserAvatar from "../../assets/images/User-avatar.png";
+import ConversationImage from "../../assets/images/onboarding-page-img.svg";
+import { ButtonWithHoverEffect, Loader } from "../../components";
+import { postRequest, showNotification, useUserAuthContext } from "../../utils";
 
 const UserOnboarding = () => {
     const { currentUser } = useUserAuthContext();

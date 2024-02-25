@@ -30,12 +30,10 @@ import {
     ButtonWithHoverEffect,
     DescSkeletonLoader,
     Loader,
-    TextEditor
-} from "@components";
+    TextEditor,
+} from "../../components";
 
-import { deleteRequest, hasUserVoted, postRequest, showNotification } from "@utils";
-
-import { REACT_QUERY_KEYS } from "@constants";
+import { REACT_QUERY_KEYS } from "../../constants";
 
 import {
     patchRequest,
@@ -45,10 +43,14 @@ import {
     usePostAnswer,
     useSubmitVote,
     useUserAuthContext,
-} from "@utils";
+    getFormattedUserImageURL,
+    deleteRequest,
+    hasUserVoted,
+    postRequest,
+    showNotification,
+} from "../../utils";
 
 import { queryClient } from "../../main";
-import { getFormattedUserImageURL } from '@utils';
 
 const QuestionSummary = () => {
     /*** Constant */

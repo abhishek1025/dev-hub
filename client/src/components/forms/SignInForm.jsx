@@ -3,10 +3,14 @@ import PropTypes from "prop-types";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { NormalButton } from "@components";
-import {} from "@utils";
-import { useUserAuthContext } from "@utils/hooks";
-import { apiHandler, showNotification, createCookie } from "@utils/";
+import { NormalButton } from "../../components";
+import {
+    apiHandler,
+    createCookie,
+    showNotification,
+    useUserAuthContext,
+} from "../../utils";
+
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const { setAuthToken } = useUserAuthContext();

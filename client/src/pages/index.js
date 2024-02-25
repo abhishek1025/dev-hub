@@ -5,4 +5,4 @@ export { default as ErrorPage } from "./error/InternalServerErrorPage";
 export { default as PageNotFound } from "./error/PageNotFound";
 export * from "./question";
 export * from "./user";
-
+export { default as Events } from "./events/Events";

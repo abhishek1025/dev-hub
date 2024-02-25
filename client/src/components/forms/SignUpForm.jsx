@@ -2,9 +2,9 @@ import { Input } from "@material-tailwind/react";
 import { PropTypes } from "prop-types";
 import { useState } from "react";
 
-import { NormalButton } from "@components";
+import { NormalButton } from "../../components";
 
-import { apiHandler, showNotification } from "@utils";
+import { apiHandler, showNotification } from "../../utils";
 
 const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const defaultUserInfo = {

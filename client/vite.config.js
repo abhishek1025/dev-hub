@@ -13,14 +13,4 @@ export default defineConfig({
         },
     },
     plugins: [react()],
-    resolve: {
-        alias: {
-            "@pages": "/src/pages",
-            "@components": "/src/components",
-            "@utils": "/src/utils",
-            "@assets": "/src/assets",
-            "@constants": "/src/constants",
-            "@config": "/src/config",
-        },
-    },
 });

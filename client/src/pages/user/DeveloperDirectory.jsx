@@ -1,12 +1,12 @@
-import { Loader, PageTitle, UserProfileCard } from "@components";
 import { Button, Input, Option, Select, Typography } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
-import { getRequest, useDebounce } from "@utils";
 import { useState } from "react";
+import { FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { v4 as uuid } from "uuid";
-import { FaSearch } from "react-icons/fa";
-import DeveloperImage from "@assets/images/Developer.jpeg";
+import DeveloperImage from "../../assets/images/Developer.jpeg";
+import { Loader, PageTitle, UserProfileCard } from "../../components";
+import { getRequest, useDebounce } from "../../utils";
 
 const DeveloperDirectory = () => {
     const [searchText, setSearchText] = useState("");

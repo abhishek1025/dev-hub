@@ -4,7 +4,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
-import { ErrorPage } from "@pages";
+import { ErrorPage } from "./pages";
 
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { UserAuthContextProvider } from "./contexts/userAuthContext.jsx";

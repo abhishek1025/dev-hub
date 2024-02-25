@@ -1,11 +1,10 @@
 /* eslint-disable react/prop-types */
 import { Tooltip } from "@material-tailwind/react";
-import { apiHandler, removeCookie } from "@utils";
-import { useUserAuthContext } from "@utils/hooks";
 import { createContext, useContext, useState } from "react";
 import { CiLogin } from "react-icons/ci";
 import { LuChevronFirst, LuChevronLast } from "react-icons/lu";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { apiHandler, removeCookie, useUserAuthContext } from "../../utils";
 
 const SidebarContext = createContext();
 

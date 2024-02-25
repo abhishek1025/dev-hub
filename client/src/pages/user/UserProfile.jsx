@@ -1,4 +1,3 @@
-import { UserProfileLoader } from "@components";
 import {
     Breadcrumbs,
     Button,
@@ -9,17 +8,16 @@ import {
     Typography,
 } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
-import { getFormattedUserImageURL, getRequest } from "@utils";
 import { format } from "date-fns";
 import { AiFillGithub, AiFillLinkedin, AiOutlineTwitter } from "react-icons/ai";
 import { BsQuestionCircle } from "react-icons/bs";
-import { FaCalendarAlt, FaTags, FaUserFriends } from "react-icons/fa";
+import { FaCalendarAlt, FaTags, FaTrophy, FaUserFriends } from "react-icons/fa";
 import { FaCode, FaGraduationCap, FaLocationDot } from "react-icons/fa6";
 import { MdEvent, MdOutlineArticle, MdOutlineQuestionAnswer } from "react-icons/md";
 import { Link, useParams } from "react-router-dom";
-import { REACT_QUERY_KEYS } from "@constants";
-import { useUserAuthContext } from "@utils";
-import { FaTrophy } from "react-icons/fa";
+import { UserProfileLoader } from "../../components";
+import { REACT_QUERY_KEYS } from "../../constants";
+import { getFormattedUserImageURL, getRequest, useUserAuthContext } from "../../utils";
 
 const UserProfile = () => {
     const { userID } = useParams();

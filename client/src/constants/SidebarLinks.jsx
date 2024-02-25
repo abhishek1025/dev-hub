@@ -3,6 +3,7 @@ import { BsBookmarkCheck, BsQuestionSquare } from "react-icons/bs";
 import { FiUser } from "react-icons/fi";
 import { RiCommunityLine } from "react-icons/ri";
 import { TfiBag } from "react-icons/tfi";
+import { MdOutlineEventAvailable } from "react-icons/md";
 
 const SIDEBAR_LINKS = [
     {
@@ -30,14 +31,21 @@ const SIDEBAR_LINKS = [
         showIfLoggedIn: true,
     },
     {
+        text: "Ask a Question",
+        icon: <BsQuestionSquare size="25px" />,
+        path: "/ask-question",
+        showIfLoggedIn: false,
+    },
+    {
+        text: "Events",
+        icon: <MdOutlineEventAvailable size="25px" />,
+        path: "/events",
+        showIfLoggedIn: false,
+    },
+    {
         text: "Jobs",
         icon: <TfiBag size="25px" />,
         path: "/jobs",
-    },
-    {
-        text: "Ask a Question",
-        icon: <BsQuestionSquare size="25px" />,
-        path: "ask-question",
     },
 ];
 

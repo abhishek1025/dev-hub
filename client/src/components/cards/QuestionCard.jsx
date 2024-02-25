@@ -1,17 +1,21 @@
 /* eslint-disable react/prop-types */
-import { Loader } from "@components";
-import { useUserAuthContext } from "@utils/hooks";
 import moment from "moment";
 import { useRef, useState } from "react";
 import { AiOutlineLike } from "react-icons/ai";
 import { BsFillBookmarkCheckFill } from "react-icons/bs";
+import { Loader } from "../../components";
 
 import { FaRegCommentDots } from "react-icons/fa";
 import { HiOutlineEye } from "react-icons/hi";
 import { Link, useLocation } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 
-import { deleteRequest, getFormattedUserImageURL, showNotification } from "@utils";
+import {
+    deleteRequest,
+    getFormattedUserImageURL,
+    showNotification,
+    useUserAuthContext,
+} from "../../utils";
 
 const QuestionCard = ({ question, refetchSavedQuestions }) => {
     const { _id, questionTitle, upVotes, tags, user, createdAt, answerCount, views } =

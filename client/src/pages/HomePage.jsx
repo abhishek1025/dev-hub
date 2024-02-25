@@ -1,20 +1,19 @@
-import { Link } from "react-router-dom";
-import { v4 as uuidv4 } from "uuid";
-import {
-    ButtonWithHoverEffect,
-    QSkeletonLoader,
-    QuestionCard,
-    PageTitle,
-} from "@components";
-import { useGetQuestions, useDebounce } from "@utils/hooks";
-import InfiniteScroll from "react-infinite-scroll-component";
-import { getRequest } from "@utils";
+import { Input } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
-import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { Input } from "@material-tailwind/react";
-import NoDataImage from "@assets/images/NoDataImage.png";
+import InfiniteScroll from "react-infinite-scroll-component";
+import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
+import { Link } from "react-router-dom";
+import { v4 as uuidv4 } from "uuid";
+import NoDataImage from "../assets/images/NoDataImage.png";
+import {
+    ButtonWithHoverEffect,
+    PageTitle,
+    QSkeletonLoader,
+    QuestionCard,
+} from "../components";
+import { getRequest, useDebounce, useGetQuestions } from "../utils";
 
 const HomePage = () => {
     const [searchText, setSearchText] = useState("");

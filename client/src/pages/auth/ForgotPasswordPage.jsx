@@ -2,9 +2,9 @@ import { Input } from "@material-tailwind/react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { showNotification, postRequest } from "@utils";
+import { showNotification, postRequest } from "../../utils";
 
-import { ButtonWithHoverEffect, NormalButton, Loader, PageTitle } from "@components";
+import { ButtonWithHoverEffect, NormalButton, Loader, PageTitle } from "../../components";
 
 const ForgotPasswordPage = () => {
     const [email, setEmail] = useState("");

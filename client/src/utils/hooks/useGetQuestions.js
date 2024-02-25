@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getRequest } from "../api";
-import { REACT_QUERY_KEYS } from "@constants";
+import { REACT_QUERY_KEYS } from "../../constants";
 
 const useGetQuestions = (searchText) => {
     const LIMIT = 10;
