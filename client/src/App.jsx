@@ -18,7 +18,7 @@ import {
     Events,
 } from "./pages";
 
-import { AppLayout } from "./components";
+import { AppLayout, EventForm } from "./components";
 
 function App() {
     return (
@@ -42,7 +42,12 @@ function App() {
                     <Route path="profile/:userID" element={<UserProfile />} />
                     <Route path="edit-profile/:userID" element={<EditProfilePage />} />
                     <Route path="community" element={<DeveloperDirectory />} />
-                    <Route path="events" element={<Events />} />
+
+                    <Route path="events">
+                        <Route index element={<Events />} />
+                        <Route path="new" element={<EventForm />} />
+                        <Route path="edit/:eventID" element={<EventForm />} />
+                    </Route>
                 </Route>
 
                 <Route path="/*" element={<PageNotFound />} />

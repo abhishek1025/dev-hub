@@ -113,7 +113,11 @@ const DeveloperDirectory = () => {
             {/* Pagination buttons */}
             {((page === 1 && users?.length === 10) || page !== 1) && (
                 <div className="flex items-center justify-between pt-14">
-                    <Typography variant="p" color="blue-gray" className="font-semibold">
+                    <Typography
+                        variant="paragraph"
+                        color="blue-gray"
+                        className="font-semibold"
+                    >
                         Page {page}
                     </Typography>
 

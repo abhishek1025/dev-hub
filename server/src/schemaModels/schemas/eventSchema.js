@@ -5,7 +5,7 @@ const eventSchema = new Schema(
         user: {
             type: Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            required: true,
         },
         eventName: {
             type: String,
@@ -19,27 +19,18 @@ const eventSchema = new Schema(
             type: Date,
             required: true,
         },
-        tags: {
-            type: [String],
+        registrationEndDate: {
+            type: Date,
             required: true,
         },
-        organizer: {
+        eventType: {
             type: String,
             required: true,
         },
-        organizerEmail: { type: String, required: true },
-        organizerPhoneNumber: { type: String, required: true },
         eventFormat: {
             type: String,
             enum: ["Online", "Offline"],
             required: true,
-        },
-        location: {
-            type: String,
-        },
-        price: {
-            type: Number,
-            default: 0,
         },
         eventURL: {
             type: String,
@@ -47,6 +38,25 @@ const eventSchema = new Schema(
         },
         eventImage: {
             type: String,
+            required: true,
+        },
+
+        organizer: {
+            type: String,
+            required: true,
+        },
+        organizerEmail: { type: String, required: true },
+        organizerPhoneNumber: { type: String, required: true },
+
+        location: {
+            type: String,
+        },
+        price: {
+            type: Number,
+            default: 0,
+        },
+        tags: {
+            type: [String],
             required: true,
         },
     },

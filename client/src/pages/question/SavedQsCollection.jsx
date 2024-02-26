@@ -124,7 +124,7 @@ const SavedQsCollection = () => {
             {/* Pagination buttons */}
             {((page === 1 && savedQuestions?.length === 10) || page !== 1) && (
                 <div className="flex items-center justify-between py-8">
-                    <Typography variant="p" color="blue-gray" className="font-semibold">
+                    <Typography variant="paragraph" color="blue-gray" className="font-semibold">
                         Page {page}
                     </Typography>
                     <div className="flex gap-2">

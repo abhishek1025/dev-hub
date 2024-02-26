@@ -1,8 +1,6 @@
 /* eslint-disable react/prop-types */
 import { createContext, useEffect, useState } from "react";
 import { getAuthTokenFromCookie } from "../utils/handleCookies";
-import { getRequest } from "../utils/api";
-import { Alert } from "@material-tailwind/react";
 
 export const UserAuthContext = createContext({
     currentUser: {},

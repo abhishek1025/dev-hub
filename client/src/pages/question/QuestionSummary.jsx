@@ -470,7 +470,7 @@ const QuestionSummary = () => {
                     {((page === 1 && answers?.length === 10) || page !== 1) && (
                         <div className="flex items-center justify-between py-8">
                             <Typography
-                                variant="p"
+                                variant="paragraph"
                                 color="blue-gray"
                                 className="font-semibold"
                             >

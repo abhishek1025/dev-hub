@@ -328,3 +328,74 @@ export const UserProfileLoader = () => {
         </SkeletonTheme>
     );
 };
+
+export const EventCardLoader = () => {
+    return (
+        <SkeletonTheme baseColor="#c6c8cc">
+            <div className="flex flex-col lg:flex-row gap-x-10 border  border-gray-300">
+                <div className="flex flex-col lg:flex-row  gap-x-10 flex-1 pb-3 pt-1 px-2">
+                    {/* Image */}
+                    <div className="flex items-center justify-center md:justify-start mb-4 lg:mb-0">
+                        <div className="h-[200px] w-full lg:w-[200px]">
+                            <Skeleton height="100%" />
+                        </div>
+                    </div>
+
+                    {/* Title */}
+                    <div className="w-full">
+                        <div className="h-[40px]">
+                            <Skeleton height="100%" />
+                        </div>
+
+                        <div className="flex flex-col md:flex-row lg:items-center gap-x-10  md:text-sm">
+                            <div className="h-[30px] w-full mt-4">
+                                <Skeleton height="100%" />
+                            </div>
+
+                            <div className="h-[30px] w-full mt-4">
+                                <Skeleton height="100%" />
+                            </div>
+
+                            <div className="h-[30px] w-full mt-4">
+                                <Skeleton height="100%" />
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col md:flex-row lg:items-center gap-x-10  md:text-sm">
+                            <div className="h-[30px] w-full mt-4">
+                                <Skeleton height="100%" />
+                            </div>
+
+                            <div className="h-[30px] w-full mt-4">
+                                <Skeleton height="100%" />
+                            </div>
+
+                            <div className="h-[30px] w-full mt-4">
+                                <Skeleton height="100%" />
+                            </div>
+                        </div>
+
+                        <div className="w-[100px] h-[32px] mt-8">
+                            <Skeleton height="100%" />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="w-full lg:w-[28%] lg:border-l border-gray-300 pt-3 px-4 space-y-4">
+                    <div className="h-[25px]">
+                        <Skeleton height="100%" />
+                    </div>
+                    <div className="h-[25px]">
+                        <Skeleton height="100%" />
+                    </div>
+                    <div className="h-[25px]">
+                        <Skeleton height="100%" />
+                    </div>
+                    <div className="h-[25px]">
+                        <Skeleton height="100%" />
+                    </div>
+                </div>
+            </div>
+        </SkeletonTheme>
+    );
+};

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
     deleteEvent,
+    getEventByID,
     getEvents,
     getEventsByUserID,
     postEvent,
@@ -19,7 +20,7 @@ eventRouter.route("/user/:userID").get(getEventsByUserID);
 
 eventRouter
     .route("/:eventID")
-    .get()
+    .get(getEventByID)
     .patch(upload.single("eventImg"), updateEvent)
     .delete(deleteEvent);
 
