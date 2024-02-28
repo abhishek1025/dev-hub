@@ -67,6 +67,14 @@ const userSchema = new mongoose.Schema(
         userImg: {
             type: String,
         },
+        following: {
+            type: Number,
+            default: 0,
+        },
+        followers: {
+            type: Number,
+            default: 0,
+        },
     },
     {
         timestamps: true,

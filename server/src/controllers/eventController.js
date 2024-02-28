@@ -85,7 +85,7 @@ export const postEvent = asyncErrorHandler(async (req, res) => {
 
         await event.save({ session });
         await User.findByIdAndUpdate(eventDetails.userID, {
-            $inc: { points: POINTS_CRITERIA.addEvent },
+            $inc: { points: POINTS_CRITERIA.postEvent },
         }).session(session);
     });
 

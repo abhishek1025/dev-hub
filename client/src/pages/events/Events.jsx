@@ -115,11 +115,13 @@ const Events = () => {
                     events.map((event) => <EventCard event={event} key={event._id} />)}
             </div>
 
-            <div className="flex flex-col items-center gap-y-6 pb-14">
-                <img src={NoDataImage} alt="Image" className="w-[35%]" />
+            {events.length === 0 && (
+                <div className="flex flex-col items-center gap-y-6 pb-14">
+                    <img src={NoDataImage} alt="Image" className="w-[35%]" />
 
-                <h2 className="text-lg font-bold text-center">NO EVENTS FOUND</h2>
-            </div>
+                    <h2 className="text-lg font-bold text-center">NO EVENTS FOUND</h2>
+                </div>
+            )}
 
             {/* Pagination buttons */}
             {((page === 1 && events?.length === LIMIT) || page !== 1) && (

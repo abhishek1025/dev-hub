@@ -261,10 +261,14 @@ export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const [user, userProfile] = await Promise.all([
-        User.findById(userID),
-        UserProfile.findOne({ user: userID }, { _id: false }),
-    ]);
+    // const [user, userProfile] = await Promise.all([
+    //     User.findById(userID),
+    //     UserProfile.findOne({ user: userID }, { _id: false }),
+    // ]);
+
+    const user = await User.findById(userID).select(
+        "+name +email +role +userImg"
+    );
 
     if (!user) {
         throwError({
@@ -275,10 +279,7 @@ export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        data: {
-            ...user.toObject(),
-            ...(userProfile && userProfile.toObject()),
-        },
+        data: user,
         message: "User detail is fetched successfully",
     });
 });
