@@ -77,7 +77,7 @@ const QuestionSummary = () => {
     // --------------------------------------------------------------------
 
     /** Built-in and third party hooks */
-    const { questionID } = useParams();
+    const { questionID, userID } = useParams();
     const navigate = useNavigate();
     const topRef = useRef();
 
@@ -307,6 +307,12 @@ const QuestionSummary = () => {
 
     const { hasUserSavedQuestion } = hasUserSavedQuesResData?.data || {};
 
+    const BREAD_CRUMBS = {
+        questions: <Link to="/">Questions</Link>,
+        "saved-questions": <Link to="/saved-questions">Saved Questions</Link>,
+        profile: <Link to={`/profile/${userID}`}>Profile</Link>,
+    };
+
     return (
         <>
             {(isPostAnsLoading || isSubmitVoteLoading || displayLoader) && <Loader />}
@@ -320,11 +326,7 @@ const QuestionSummary = () => {
             >
                 {/* Breadcrumbs */}
                 <Breadcrumbs className="bg-white">
-                    {location.pathname.split("/")[1] === "questions" ? (
-                        <Link to="/">Questions</Link>
-                    ) : (
-                        <Link to="/saved-questions">Saved Questions</Link>
-                    )}
+                    {BREAD_CRUMBS[location.pathname.split("/")[1]]}
                     <span>Question Details</span>
                 </Breadcrumbs>
 

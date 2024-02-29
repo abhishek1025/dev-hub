@@ -244,7 +244,8 @@ const EventForm = () => {
             <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3">
                 <div>
                     <Breadcrumbs className="bg-white mb-4">
-                        <Link to="/events"> Events</Link>
+                        <Link to={`/profile/${currentUser?._id}`}> Profile</Link>
+                        <Link to={`/profile/${currentUser?._id}?tab=Events`}>Events</Link>
                         <span>{eventID ? "Edit" : "New"}</span>
                     </Breadcrumbs>
 

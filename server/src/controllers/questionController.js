@@ -78,7 +78,6 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
     const searchStr = req.query.search || "";
 
-
     // const getQuestionQuery = Question.aggregate([
     //     {
     //         $match: {
@@ -454,5 +453,40 @@ export const recordQuestionViews = asyncErrorHandler(async (req, res) => {
         res,
         data: question,
         message: "Question views are recorded successfully.",
+    });
+});
+
+// GET /questions/user/:userID
+export const getQuestionsByUser = asyncErrorHandler(async (req, res) => {
+    const userID = req.params.userID;
+
+    if (!mongoose.isValidObjectId(userID)) {
+        throwError({
+            message: "User ID is not valid.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    const getQuestionQuery = Question.find({
+        user: userID,
+    })
+        .populate({
+            path: "user",
+            select: "name userImg",
+        })
+        .sort({
+            createdAt: -1,
+        });
+
+    const apiFeature = new ApiFeatures(getQuestionQuery, req.query)
+        .paginate()
+        .sort();
+
+    const questions = await apiFeature.query;
+
+    sendSuccessResponse({
+        res,
+        data: questions,
+        message: "Questions are fetched successfully.",
     });
 });

@@ -4,6 +4,7 @@ import {
     deleteQuestion,
     getAllQuestions,
     getQuestionByID,
+    getQuestionsByUser,
     getTopUpVotedQuestion,
     recordQuestionViews,
     updateTheQuestionStatus,
@@ -22,6 +23,8 @@ questionRouter
 questionRouter.route("/views").patch(recordQuestionViews);
 
 questionRouter.route("/top-questions").get(getTopUpVotedQuestion);
+
+questionRouter.route("/user/:userID").get(getQuestionsByUser);
 
 questionRouter
     .route("/:questionID/change-status")

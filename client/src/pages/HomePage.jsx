@@ -9,6 +9,7 @@ import { v4 as uuidv4 } from "uuid";
 import NoDataImage from "../assets/images/NoDataImage.png";
 import {
     ButtonWithHoverEffect,
+    NoDataComponent,
     PageTitle,
     QSkeletonLoader,
     QuestionCard,
@@ -127,17 +128,8 @@ const HomePage = () => {
                         }
                         endMessage={
                             questions[0].data.length === 0 ? (
-                                <div className="mt-8 flex justify-center flex-col items-center">
-                                    <img
-                                        src={NoDataImage}
-                                        alt="No Data"
-                                        className="w-full md:w-[40%]"
-                                    />
-                                    <div className="text-center space-y-1 mt-5">
-                                        <h2 className="text-lg font-bold">
-                                            NO QUESTIONS FOUND
-                                        </h2>
-                                    </div>
+                                <div>
+                                    <NoDataComponent message="No questions found" />
                                 </div>
                             ) : questions[0].data.length > 3 ? (
                                 <p style={{ textAlign: "center" }}>

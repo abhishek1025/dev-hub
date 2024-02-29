@@ -135,10 +135,16 @@ export const getAnswerByUserID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const answers = await Answer.find({ user: userID }).populate({
-        path: "user",
-        select: "name email userImg",
+    const getAnswersQuery = Answer.find({ user: userID }).populate({
+        path: "question",
+        select: "questionTitle",
     });
+
+    const apiFeature = new ApiFeatures(getAnswersQuery, req.query)
+        .sort()
+        .paginate();
+
+    const answers = await apiFeature.query;
 
     sendSuccessResponse({
         res,

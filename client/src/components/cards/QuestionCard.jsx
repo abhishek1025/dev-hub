@@ -58,28 +58,29 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
         });
     };
 
-    const isThisSavedQuestionsPage = location.pathname === "/saved-questions";
+    const pathName = location.pathname;
 
     return (
         <>
             {displayLoader && <Loader />}
+
             <div
                 className="border bg-gray-100 px-2 md:px-4 py-3 space-y-7 md:space-y-5 rounded relative"
                 id="questionCard"
                 ref={postRef}
             >
                 <div className="flex md:items-center justify-between gap-x-2">
-                    {isThisSavedQuestionsPage ? (
-                        <Link to={`/saved-questions/${_id}`}>
+                    {pathName.startsWith("/profile") ? (
+                        <Link to={`${pathName}/question/${_id}`}>
                             <h2 className="text-lg font-bold">{questionTitle}</h2>
                         </Link>
                     ) : (
-                        <Link to={`/questions/${_id}`}>
+                        <Link to={`${pathName === "/" ? "questions" : pathName}/${_id}`}>
                             <h2 className="text-lg font-bold">{questionTitle}</h2>
                         </Link>
                     )}
 
-                    {isThisSavedQuestionsPage && (
+                    {pathName.startsWith("/saved-questions") && (
                         <div className="pt-1 md:pt-0 cursor-pointer">
                             <BsFillBookmarkCheckFill
                                 className="text-blue-600 text-2xl"

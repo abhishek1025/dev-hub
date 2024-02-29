@@ -8,7 +8,6 @@ import {
     Tab,
     Tabs,
     TabsHeader,
-    Tooltip,
     Typography,
 } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
@@ -25,8 +24,15 @@ import {
 } from "react-icons/fa";
 import { FaAward, FaCode, FaGraduationCap, FaLocationDot } from "react-icons/fa6";
 import { MdEvent, MdOutlineArticle, MdOutlineQuestionAnswer } from "react-icons/md";
-import { Link, useParams } from "react-router-dom";
-import { UserProfileLoader } from "../../components";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { v4 as uuid } from "uuid";
+import {
+    AnswersTab,
+    EventsTab,
+    QuestionsTab,
+    TagsTab,
+    UserProfileLoader,
+} from "../../components";
 import { REACT_QUERY_KEYS } from "../../constants";
 import {
     deleteRequest,
@@ -35,7 +41,6 @@ import {
     postRequest,
     useUserAuthContext,
 } from "../../utils";
-import { v4 as uuid } from "uuid";
 
 const UserProfile = () => {
     const { userID } = useParams();
@@ -44,6 +49,7 @@ const UserProfile = () => {
     const [isFollowing, setIsFollowing] = useState(false);
     const [displayFollowersList, setDisplayFollowersList] = useState(false);
     const [displayFollowingList, setDisplayFollowingList] = useState(false);
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const {
         data: user,
@@ -132,6 +138,13 @@ const UserProfile = () => {
         if (connections?.following?.length === 0) return;
 
         setDisplayFollowingList((prevValue) => !prevValue);
+    };
+
+    const TABS_BODY = {
+        QUESTIONS: <QuestionsTab />,
+        ANSWERS: <AnswersTab />,
+        EVENTS: <EventsTab />,
+        TAGS: <TagsTab />,
     };
 
     if (isLoading) {
@@ -340,166 +353,210 @@ const UserProfile = () => {
 
                 {/* Tabs */}
                 <div className="mt-8">
-                    <Tabs value="Questions" className="w-[100%] hidden md:block">
-                        <TabsHeader>
-                            <Tab className="cursor-pointer" value="Questions">
-                                <div className="flex items-center gap-2">
-                                    <BsQuestionCircle className="w-6 h-6" />
-                                    <span>Questions</span>
-                                </div>
-                            </Tab>
-                            <Tab className="cursor-pointer" value="Answers">
-                                <div className="flex items-center gap-2">
-                                    <MdOutlineQuestionAnswer className="w-6 h-6" />
-                                    <span>Answers</span>
-                                </div>
-                            </Tab>
-                            <Tab className="cursor-pointer" value="Posts">
-                                <div className="flex items-center gap-2">
-                                    <MdOutlineArticle className="w-6 h-6" />
-                                    <span>Posts</span>
-                                </div>
-                            </Tab>
-                            <Tab className="cursor-pointer" value="Events">
-                                <div className="flex items-center gap-2">
-                                    <MdEvent className="w-6 h-6" />
-                                    <span>Events</span>
-                                </div>
-                            </Tab>
-                            <Tab className="cursor-pointer" value="Tags">
-                                <div className="flex items-center gap-2">
-                                    <FaTags className="w-6 h-6" />
-                                    <span>Tags</span>
-                                </div>
-                            </Tab>
+                    {/* Web view */}
+                    <Tabs
+                        value={searchParams.get("tab") || "Questions"}
+                        className="w-[100%] hidden md:block"
+                    >
+                        <TabsHeader className="flex justify-between">
+                            <Link to="">
+                                <Tab className="cursor-pointer" value="Questions">
+                                    <div className="flex gap-x-2 items-center">
+                                        <BsQuestionCircle className="w-6 h-6" />
+                                        <span>Questions</span>
+                                    </div>
+                                </Tab>
+                            </Link>
+
+                            <Link to="?tab=Answers">
+                                <Tab className="cursor-pointer" value="Answers">
+                                    <div className="flex gap-x-2 items-center">
+                                        <MdOutlineQuestionAnswer className="w-6 h-6" />
+                                        <span>Answers</span>
+                                    </div>
+                                </Tab>
+                            </Link>
+
+                            <Link to="?tab=Posts">
+                                <Tab className="cursor-pointer" value="Posts">
+                                    <div className="flex gap-x-2 items-center">
+                                        <MdOutlineArticle className="w-6 h-6" />
+                                        <span>Posts</span>
+                                    </div>
+                                </Tab>
+                            </Link>
+
+                            <Link to="?tab=Events">
+                                <Tab className="cursor-pointer" value="Events">
+                                    <div className="flex gap-x-2 items-center">
+                                        <MdEvent className="w-6 h-6" />
+                                        <span>Events</span>
+                                    </div>
+                                </Tab>
+                            </Link>
+
+                            <Link to="?tab=Tags">
+                                <Tab className="cursor-pointer" value="Tags">
+                                    <div className="flex gap-x-2 items-center">
+                                        <FaTags className="w-6 h-6" />
+                                        <span>Tags</span>
+                                    </div>
+                                </Tab>
+                            </Link>
                         </TabsHeader>
                     </Tabs>
 
+                    {/* For mobile view */}
                     <Tabs value="Questions" className="w-[100%] block md:hidden">
-                        <TabsHeader>
-                            <Tooltip content="Question">
+                        <TabsHeader className="flex justify-between">
+                            <Link to="">
                                 <Tab className="cursor-pointer" value="Questions">
-                                    <BsQuestionCircle className="w-6 h-6" />
+                                    <div>
+                                        <BsQuestionCircle className="w-6 h-6" />
+                                    </div>
                                 </Tab>
-                            </Tooltip>
-                            <Tab className="cursor-pointer" value="Answers">
-                                <Tooltip content="Answers">
-                                    <MdOutlineQuestionAnswer className="w-6 h-6" />
-                                </Tooltip>
-                            </Tab>
-                            <Tab className="cursor-pointer" value="Posts">
-                                <Tooltip content="Posts">
-                                    <MdOutlineArticle className="w-6 h-6" />
-                                </Tooltip>
-                            </Tab>
-                            <Tab className="cursor-pointer" value="Events">
-                                <Tooltip content="Events">
-                                    <MdEvent className="w-6 h-6" />
-                                </Tooltip>
-                            </Tab>
-                            <Tab className="cursor-pointer" value="Tags">
-                                <Tooltip content="Tags">
-                                    <FaTags className="w-6 h-6" />
-                                </Tooltip>
-                            </Tab>
+                            </Link>
+
+                            <Link to="?tab=Answers">
+                                <Tab className="cursor-pointer" value="Answers">
+                                    <div>
+                                        <MdOutlineQuestionAnswer className="w-6 h-6" />
+                                    </div>
+                                </Tab>
+                            </Link>
+
+                            <Link to="?tab=Posts">
+                                <Tab className="cursor-pointer" value="Posts">
+                                    <div>
+                                        <MdOutlineArticle className="w-6 h-6" />
+                                    </div>
+                                </Tab>
+                            </Link>
+
+                            <Link to="?tab=Events">
+                                <Tab className="cursor-pointer" value="Events">
+                                    <div>
+                                        <MdEvent className="w-6 h-6" />
+                                    </div>
+                                </Tab>
+                            </Link>
+
+                            <Link to="?tab=Tags">
+                                <Tab className="cursor-pointer" value="Tags">
+                                    <div>
+                                        <FaTags className="w-6 h-6" />
+                                    </div>
+                                </Tab>
+                            </Link>
                         </TabsHeader>
                     </Tabs>
                 </div>
+
+                {/* Tabs body */}
+                <div className="mt-5">
+                    {TABS_BODY[searchParams.get("tab")?.toUpperCase() || "QUESTIONS"]}
+                </div>
+
+                {/* Followers List */}
+                <Dialog
+                    size="sm"
+                    open={displayFollowersList}
+                    handler={handleDisplayFollowersList}
+                >
+                    <DialogHeader>Followers</DialogHeader>
+
+                    <DialogBody className="text-black h-[400px] overflow-scroll">
+                        <div className="space-y-5">
+                            {connections?.followers &&
+                                connections.followers.map(({ follower }) => (
+                                    <div
+                                        className="flex items-center justify-between"
+                                        key={uuid()}
+                                    >
+                                        <div className="flex items-center gap-x-5">
+                                            <div>
+                                                <img
+                                                    src={getFormattedUserImageURL(
+                                                        follower.userImg
+                                                    )}
+                                                    alt="user"
+                                                    className="w-12 h-12 rounded-full"
+                                                />
+                                            </div>
+
+                                            <p className="text-xl font-bold">
+                                                {follower.name}
+                                            </p>
+                                        </div>
+
+                                        <Button size="sm" color="red">
+                                            Remove
+                                        </Button>
+                                    </div>
+                                ))}
+                        </div>
+                    </DialogBody>
+
+                    <DialogFooter>
+                        <Button
+                            variant="text"
+                            color="red"
+                            onClick={handleDisplayFollowersList}
+                            className="mr-1"
+                        >
+                            <span>Close</span>
+                        </Button>
+                    </DialogFooter>
+                </Dialog>
+
+                {/* Following List */}
+                <Dialog open={displayFollowingList} handler={handleDisplayFollowingList}>
+                    <DialogHeader>Following</DialogHeader>
+
+                    <DialogBody className="text-black h-[400px] overflow-scroll">
+                        <div className="space-y-5">
+                            {connections?.following &&
+                                connections.following.map(({ mentor }) => (
+                                    <div
+                                        className="flex items-center justify-between"
+                                        key={uuid()}
+                                    >
+                                        <div className="flex items-center gap-x-5">
+                                            <div>
+                                                <img
+                                                    src={getFormattedUserImageURL(
+                                                        mentor.userImg
+                                                    )}
+                                                    alt="user"
+                                                    className="w-12 h-12 rounded-full"
+                                                />
+                                            </div>
+
+                                            <p className="text-xl font-bold">
+                                                {mentor.name}
+                                            </p>
+                                        </div>
+
+                                        <Button size="sm" color="red">
+                                            unfollow
+                                        </Button>
+                                    </div>
+                                ))}
+                        </div>
+                    </DialogBody>
+
+                    <DialogFooter>
+                        <Button
+                            variant="text"
+                            color="red"
+                            onClick={handleDisplayFollowingList}
+                            className="mr-1"
+                        >
+                            <span>Close</span>
+                        </Button>
+                    </DialogFooter>
+                </Dialog>
             </div>
-
-            {/* Followers List */}
-            <Dialog open={displayFollowersList}>
-                <DialogHeader>Followers</DialogHeader>
-
-                <DialogBody className="text-black h-[400px] overflow-scroll">
-                    <div className="space-y-5">
-                        {connections?.followers &&
-                            connections.followers.map(({ follower }) => (
-                                <div
-                                    className="flex items-center justify-between"
-                                    key={uuid()}
-                                >
-                                    <div className="flex items-center gap-x-5">
-                                        <div>
-                                            <img
-                                                src={getFormattedUserImageURL(
-                                                    follower.userImg
-                                                )}
-                                                alt="user"
-                                                className="w-12 h-12 rounded-full"
-                                            />
-                                        </div>
-
-                                        <p className="text-xl font-bold">
-                                            {follower.name}
-                                        </p>
-                                    </div>
-
-                                    <Button size="sm" color="red">
-                                        Remove
-                                    </Button>
-                                </div>
-                            ))}
-                    </div>
-                </DialogBody>
-
-                <DialogFooter>
-                    <Button
-                        variant="text"
-                        color="red"
-                        onClick={handleDisplayFollowersList}
-                        className="mr-1"
-                    >
-                        <span>Close</span>
-                    </Button>
-                </DialogFooter>
-            </Dialog>
-
-            {/* Following List */}
-            <Dialog open={displayFollowingList}>
-                <DialogHeader>Following</DialogHeader>
-
-                <DialogBody className="text-black h-[400px] overflow-scroll">
-                    <div className="space-y-5">
-                        {connections?.following &&
-                            connections.following.map(({ mentor }) => (
-                                <div
-                                    className="flex items-center justify-between"
-                                    key={uuid()}
-                                >
-                                    <div className="flex items-center gap-x-5">
-                                        <div>
-                                            <img
-                                                src={getFormattedUserImageURL(
-                                                    mentor.userImg
-                                                )}
-                                                alt="user"
-                                                className="w-12 h-12 rounded-full"
-                                            />
-                                        </div>
-
-                                        <p className="text-xl font-bold">{mentor.name}</p>
-                                    </div>
-
-                                    <Button size="sm" color="red">
-                                        unfollow
-                                    </Button>
-                                </div>
-                            ))}
-                    </div>
-                </DialogBody>
-
-                <DialogFooter>
-                    <Button
-                        variant="text"
-                        color="red"
-                        onClick={handleDisplayFollowingList}
-                        className="mr-1"
-                    >
-                        <span>Close</span>
-                    </Button>
-                </DialogFooter>
-            </Dialog>
         </>
     );
 };

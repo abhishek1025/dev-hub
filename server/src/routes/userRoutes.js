@@ -1,27 +1,28 @@
 import express from "express";
 import {
-    addUser,
-    deleteUser,
-    generateVerificationLink,
-    getAllUsers,
-    getUserByID,
-    updateUser,
-    verifyUser,
-    getUserInfoUsingJwtToken,
-} from "../controllers/userController.js";
-import { authenticateToken } from "../middlewares/auth.js";
-import upload from "../middlewares/fileUpload.js";
-import {
-    getUserProfiles,
-    storeProfileDetails,
-    updateUserProfileDetails,
-} from "../controllers/userProfileController.js";
-import {
     checkIfUserIsFollowingMentor,
     followMentor,
     getFollowersAndFollowing,
     unFollowMentor,
 } from "../controllers/followersController.js";
+import { getUsersTagsCount } from "../controllers/tagsController.js";
+import {
+    addUser,
+    deleteUser,
+    generateVerificationLink,
+    getAllUsers,
+    getUserByID,
+    getUserInfoUsingJwtToken,
+    updateUser,
+    verifyUser,
+} from "../controllers/userController.js";
+import {
+    getUserProfiles,
+    storeProfileDetails,
+    updateUserProfileDetails,
+} from "../controllers/userProfileController.js";
+import { authenticateToken } from "../middlewares/auth.js";
+import upload from "../middlewares/fileUpload.js";
 
 const userRouter = express.Router();
 
@@ -39,6 +40,8 @@ userRouter.route("/user-profiles").get(getUserProfiles);
 userRouter.route("/:userID/follow/:mentorID").post(followMentor);
 
 userRouter.route("/:userID/unfollow/:mentorID").delete(unFollowMentor);
+
+userRouter.route("/:userID/tags/").get(getUsersTagsCount);
 
 userRouter
     .route("/user-profile/:userID")

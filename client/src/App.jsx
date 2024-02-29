@@ -40,6 +40,10 @@ function App() {
                     />
                     <Route path="ask-question" element={<AskQuestion />} />
                     <Route path="profile/:userID" element={<UserProfile />} />
+                    <Route
+                        path="profile/:userID/question/:questionID"
+                        element={<QuestionSummary />}
+                    />
                     <Route path="edit-profile/:userID" element={<EditProfilePage />} />
                     <Route path="community" element={<DeveloperDirectory />} />
 

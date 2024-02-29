@@ -5,12 +5,20 @@ import { BsTags } from "react-icons/bs";
 import { CiGlobe, CiLocationOn, CiMail } from "react-icons/ci";
 import { GoOrganization } from "react-icons/go";
 import { IoCalendarClearOutline, IoCallOutline, IoTrophyOutline } from "react-icons/io5";
+import { MdDelete, MdEdit } from "react-icons/md";
 import { TfiAnnouncement } from "react-icons/tfi";
-import { getFormattedUserImageURL } from "../../utils";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { v4 as uuid } from "uuid";
+import { getFormattedUserImageURL, useUserAuthContext } from "../../utils";
 
 const EventCard = ({ event }) => {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { userID } = useParams();
+    const { currentUser } = useUserAuthContext();
+    const navigate = useNavigate();
+
     const {
+        _id,
         eventName,
         startDate,
         endDate,
@@ -27,8 +35,28 @@ const EventCard = ({ event }) => {
         tags,
     } = event;
 
+    const diffInDays = differenceInDays(new Date(registrationEndDate), new Date());
+
     return (
-        <div className="flex flex-col lg:flex-row gap-x-10 border  border-gray-300">
+        <div className="flex flex-col lg:flex-row gap-x-10 border  border-gray-300 relative">
+            {searchParams.get("tab") === "Events" && userID === currentUser?._id && (
+                <div className=" lg:absolute lg:right-2 lg:top-2 flex justify-end gap-x-3  mt-2 mr-2">
+                    <button className="cursor-pointer">
+                        <MdDelete size={25} className="text-red-600 hover:text-red-800" />
+                    </button>
+
+                    <button
+                        className="cursor-pointer"
+                        onClick={() => navigate(`/events/edit/${_id}`)}
+                    >
+                        <MdEdit
+                            size={25}
+                            className="text-green-600 hover:text-green-800"
+                        />
+                    </button>
+                </div>
+            )}
+
             <div className="flex flex-col lg:flex-row  gap-x-10 flex-1 py-3 px-2">
                 {/* Image */}
                 <div className="flex items-center justify-center md:justify-start mb-4 lg:mb-0">
@@ -44,16 +72,19 @@ const EventCard = ({ event }) => {
 
                     <div className="flex flex-col md:flex-row lg:items-center gap-x-10  md:text-sm">
                         <div className="flex flex-col gap-y-5 mt-4">
-                            <Chip
-                                value={`${
-                                    differenceInDays(
-                                        new Date(registrationEndDate),
-                                        new Date()
-                                    ) + 1
-                                } day(s) left`}
-                                color="blue"
-                                className="rounded-full w-28"
-                            />
+                            {diffInDays < 0 ? (
+                                <Chip
+                                    value="Registration Closed"
+                                    color="red"
+                                    className="rounded-full w-40"
+                                />
+                            ) : (
+                                <Chip
+                                    value={`${diffInDays} day(s) left`}
+                                    color="blue"
+                                    className="rounded-full w-28"
+                                />
+                            )}
 
                             {/* Phone Number */}
                             <div className="flex gap-x-2 items-center">
