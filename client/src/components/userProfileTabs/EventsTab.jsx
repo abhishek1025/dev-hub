@@ -1,11 +1,10 @@
-import React, { useState } from "react";
-import { getRequest } from "../../utils";
-import { NoDataComponent, ThreeDotsLoaderForTabs } from "../ui";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { EventCard } from "../cards";
 import { v4 as uuid } from "uuid";
-import { Button, Typography } from "@material-tailwind/react";
+import { getRequest } from "../../utils";
+import { EventCard } from "../cards";
+import { NoDataComponent, PaginationButton, ThreeDotsLoaderForTabs } from "../ui";
 
 const EventsTab = () => {
     const { userID } = useParams();
@@ -41,44 +40,12 @@ const EventsTab = () => {
             </div>
 
             {/* Pagination buttons */}
-            {((page === 1 && events?.length === LIMIT) || page !== 1) && (
-                <div className="flex items-center justify-between py-8">
-                    <Typography
-                        variant="paragraph"
-                        color="blue-gray"
-                        className="font-semibold"
-                    >
-                        Page {page}
-                    </Typography>
-
-                    <div className="flex gap-2">
-                        <Button
-                            variant="outlined"
-                            type="button"
-                            size="sm"
-                            onClick={() =>
-                                page !== 1 && setPage((prevPage) => prevPage - 1)
-                            }
-                            disabled={page === 1}
-                        >
-                            Previous
-                        </Button>
-
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            size="sm"
-                            onClick={() =>
-                                events?.length === LIMIT &&
-                                setPage((prevPage) => prevPage + 1)
-                            }
-                            disabled={events?.length !== LIMIT}
-                        >
-                            Next
-                        </Button>
-                    </div>
-                </div>
-            )}
+            <PaginationButton
+                length={events?.length}
+                limit={LIMIT}
+                page={page}
+                setPage={setPage}
+            />
         </div>
     );
 };

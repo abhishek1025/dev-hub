@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import rehypeRaw from "rehype-raw";
 import { v4 as uuid } from "uuid";
 import { getRequest } from "../../utils";
-import { NoDataComponent, ThreeDotsLoaderForTabs } from "../ui";
+import { NoDataComponent, PaginationButton, ThreeDotsLoaderForTabs } from "../ui";
 import { useState } from "react";
 
 const AnswersTab = () => {
@@ -128,44 +128,12 @@ const AnswersTab = () => {
             </div>
 
             {/* Pagination buttons */}
-            {((page === 1 && answers?.length === LIMIT) || page !== 1) && (
-                <div className="flex items-center justify-between py-8">
-                    <Typography
-                        variant="paragraph"
-                        color="blue-gray"
-                        className="font-semibold"
-                    >
-                        Page {page}
-                    </Typography>
-
-                    <div className="flex gap-2">
-                        <Button
-                            variant="outlined"
-                            type="button"
-                            size="sm"
-                            onClick={() =>
-                                page !== 1 && setPage((prevPage) => prevPage - 1)
-                            }
-                            disabled={page === 1}
-                        >
-                            Previous
-                        </Button>
-
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            size="sm"
-                            onClick={() =>
-                                answers?.length === LIMIT &&
-                                setPage((prevPage) => prevPage + 1)
-                            }
-                            disabled={answers?.length !== LIMIT}
-                        >
-                            Next
-                        </Button>
-                    </div>
-                </div>
-            )}
+            <PaginationButton
+                length={answers?.length}
+                limit={LIMIT}
+                page={page}
+                setPage={setPage}
+            />
         </div>
     );
 };

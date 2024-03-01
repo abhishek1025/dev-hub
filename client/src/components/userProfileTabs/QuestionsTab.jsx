@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { ThreeDots } from "react-loader-spinner";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getRequest } from "../../utils";
 import { QuestionCard } from "../cards";
-import { NoDataComponent } from "../ui";
-import { ThreeDots } from "react-loader-spinner";
-import { useState } from "react";
-import { Button, Typography } from "@material-tailwind/react";
+import { NoDataComponent, PaginationButton } from "../ui";
 
 const QuestionsTab = () => {
     const { userID } = useParams();
@@ -73,10 +72,7 @@ const QuestionsTab = () => {
             )}
 
             {questions?.length === 0 && (
-                <NoDataComponent
-                    message="No questions found"
-                    imgWidth="md:w-[25%]"
-                />
+                <NoDataComponent message="No questions found" imgWidth="md:w-[25%]" />
             )}
 
             <div className="space-y-5">
@@ -86,44 +82,12 @@ const QuestionsTab = () => {
             </div>
 
             {/* Pagination buttons */}
-            {((page === 1 && questions?.length === LIMIT) || page !== 1) && (
-                <div className="flex items-center justify-between py-8">
-                    <Typography
-                        variant="paragraph"
-                        color="blue-gray"
-                        className="font-semibold"
-                    >
-                        Page {page}
-                    </Typography>
-
-                    <div className="flex gap-2">
-                        <Button
-                            variant="outlined"
-                            type="button"
-                            size="sm"
-                            onClick={() =>
-                                page !== 1 && setPage((prevPage) => prevPage - 1)
-                            }
-                            disabled={page === 1}
-                        >
-                            Previous
-                        </Button>
-
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            size="sm"
-                            onClick={() =>
-                                questions?.length === LIMIT &&
-                                setPage((prevPage) => prevPage + 1)
-                            }
-                            disabled={questions?.length !== LIMIT}
-                        >
-                            Next
-                        </Button>
-                    </div>
-                </div>
-            )}
+            <PaginationButton
+                length={questions?.length}
+                limit={LIMIT}
+                page={page}
+                setPage={setPage}
+            />
         </div>
     );
 };

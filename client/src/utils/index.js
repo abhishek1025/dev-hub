@@ -13,7 +13,6 @@ export const hasUserVoted = (votes = [], userID) => {
 };
 
 export const getFormattedUserImageURL = (url) => {
-    
     if (!url) {
         return;
     }
@@ -24,3 +23,9 @@ export const getFormattedUserImageURL = (url) => {
 
     return `${SERVER_URL}/${url}`;
 };
+
+export const formatViews = (views) => {
+    return views.length > 1000 ? views.length / 1000 : views.length;
+};
+
+

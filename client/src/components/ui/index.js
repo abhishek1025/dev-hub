@@ -4,3 +4,4 @@ export { default as PageTitle } from "./PageTitle";
 export * from "./SkeletonLoaders";
 export { default as NoDataComponent } from "./NoDataComponent";
 export { default as ThreeDotsLoaderForTabs } from "./ThreeDotsLoaderForTabs";
+export { default as PaginationButton } from "./PaginationButton";

@@ -1,17 +1,17 @@
+import { Input } from "@material-tailwind/react";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import NoDataImage from "../../assets/images/NoDataImage.png";
 import {
     ButtonWithHoverEffect,
     EventCard,
     EventCardLoader,
-    Loader,
     PageTitle,
+    PaginationButton,
 } from "../../components";
-import { useState } from "react";
 import { getRequest, useDebounce } from "../../utils";
-import { Button, Input, Typography } from "@material-tailwind/react";
-import { FaSearch } from "react-icons/fa";
-import { useQuery } from "@tanstack/react-query";
-import NoDataImage from "../../assets/images/NoDataImage.png";
 
 const Events = () => {
     const [searchText, setSearchText] = useState("");
@@ -124,45 +124,12 @@ const Events = () => {
             )}
 
             {/* Pagination buttons */}
-            {((page === 1 && events?.length === LIMIT) || page !== 1) && (
-                <div className="flex items-center justify-between py-8">
-                    <Typography
-                        variant="paragraph"
-                        color="blue-gray"
-                        className="font-semibold"
-                    >
-                        Page {page}
-                    </Typography>
-                    <div className="flex gap-2">
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outlined"
-                                type="button"
-                                size="sm"
-                                onClick={() =>
-                                    page !== 1 && setPage((prevPage) => prevPage - 1)
-                                }
-                                disabled={page === 1}
-                            >
-                                Previous
-                            </Button>
-
-                            <Button
-                                type="button"
-                                variant="outlined"
-                                size="sm"
-                                onClick={() =>
-                                    events?.length === LIMIT &&
-                                    setPage((prevPage) => prevPage + 1)
-                                }
-                                disabled={events?.length !== LIMIT}
-                            >
-                                Next
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <PaginationButton
+                length={events?.length}
+                limit={LIMIT}
+                page={page}
+                setPage={setPage}
+            />
         </div>
     );
 };

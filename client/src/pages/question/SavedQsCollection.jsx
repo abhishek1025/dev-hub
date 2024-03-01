@@ -5,7 +5,13 @@ import { FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import NO_QUESTIONS_IMG from "../../assets/images/No_Questions.png";
-import { ButtonWithHoverEffect, PageTitle, QSkeletonLoader, QuestionCard } from "../../components";
+import {
+    ButtonWithHoverEffect,
+    PageTitle,
+    PaginationButton,
+    QSkeletonLoader,
+    QuestionCard,
+} from "../../components";
 import { REACT_QUERY_KEYS } from "../../constants";
 import { getRequest, useDebounce, useUserAuthContext } from "../../utils";
 
@@ -15,6 +21,7 @@ const SavedQsCollection = () => {
     const debouncedSearchTextValue = useDebounce(searchText, 1000);
 
     const { currentUser } = useUserAuthContext();
+    const LIMIT = 10;
 
     const {
         data: resData,
@@ -122,41 +129,12 @@ const SavedQsCollection = () => {
             )}
 
             {/* Pagination buttons */}
-            {((page === 1 && savedQuestions?.length === 10) || page !== 1) && (
-                <div className="flex items-center justify-between py-8">
-                    <Typography variant="paragraph" color="blue-gray" className="font-semibold">
-                        Page {page}
-                    </Typography>
-                    <div className="flex gap-2">
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outlined"
-                                type="button"
-                                size="sm"
-                                onClick={() =>
-                                    page !== 1 && setPage((prevPage) => prevPage - 1)
-                                }
-                                disabled={page === 1}
-                            >
-                                Previous
-                            </Button>
-
-                            <Button
-                                type="button"
-                                variant="outlined"
-                                size="sm"
-                                onClick={() =>
-                                    savedQuestions?.length === 10 &&
-                                    setPage((prevPage) => prevPage + 1)
-                                }
-                                disabled={savedQuestions?.length !== 10}
-                            >
-                                Next
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <PaginationButton
+                length={savedQuestions?.length}
+                limit={LIMIT}
+                page={page}
+                setPage={setPage}
+            />
         </div>
     );
 };

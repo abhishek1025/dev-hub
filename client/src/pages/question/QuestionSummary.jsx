@@ -1,23 +1,11 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react";
 
-import {
-    Breadcrumbs,
-    Button,
-    Option,
-    Select,
-    Typography,
-} from "@material-tailwind/react";
+import { Breadcrumbs, Option, Select } from "@material-tailwind/react";
 
 import moment from "moment";
 import Markdown from "react-markdown";
-import {
-    Link,
-    useLocation,
-    useNavigate,
-    useParams,
-    useSearchParams,
-} from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import rehypeRaw from "rehype-raw";
 
 import { AiFillLike, AiOutlineClockCircle, AiOutlineLike } from "react-icons/ai";
@@ -30,27 +18,25 @@ import {
     ButtonWithHoverEffect,
     DescSkeletonLoader,
     Loader,
+    PaginationButton,
     TextEditor,
 } from "../../components";
 
 import { REACT_QUERY_KEYS } from "../../constants";
 
 import {
-    patchRequest,
+    getFormattedUserImageURL,
+    hasUserVoted,
+    showNotification,
     useGetAnsByQuesID,
     useGetQuestionByID,
     useHasUserSavedQuestion,
-    usePostAnswer,
-    useSubmitVote,
     useUserAuthContext,
-    getFormattedUserImageURL,
-    deleteRequest,
-    hasUserVoted,
-    postRequest,
-    showNotification,
 } from "../../utils";
 
 import { queryClient } from "../../main";
+import { postAnswer, recordViews, saveQuestion, voteQuestion } from "../../services";
+import { formatViews } from "../../utils/index";
 
 const QuestionSummary = () => {
     /*** Constant */
@@ -78,9 +64,7 @@ const QuestionSummary = () => {
 
     /** Built-in and third party hooks */
     const { questionID, userID } = useParams();
-    const navigate = useNavigate();
     const topRef = useRef();
-
     const [searchParams, setSearchParams] = useSearchParams();
     const sortBy =
         QUERY_PARAMS_VALUE[searchParams.get("sortBy")] || QUERY_PARAMS_VALUE.highestVotes;
@@ -111,25 +95,12 @@ const QuestionSummary = () => {
         refetch: refetchQuestion,
     } = useGetQuestionByID(questionID);
 
-    // Geting answers of the question
+    // Getting answers of the question
     const {
         data: ansResData,
         isLoading: isAnsLoading,
         refetch: refetchAns,
     } = useGetAnsByQuesID(questionID, page, sortBy, LIMIT);
-
-    // Posting new answer
-    const { mutate: submitAnswer, isPending: isPostAnsLoading } = usePostAnswer(
-        setAnswer,
-        refetchAns,
-        refetchQuestion
-    );
-
-    // Voting the question
-    const { mutate: submitVote, isPending: isSubmitVoteLoading } = useSubmitVote(
-        `/questions/${questionID}/vote`,
-        refetchQuestion
-    );
 
     const { data: hasUserSavedQuesResData, refetch: refetchHasUserSavedQ } =
         useHasUserSavedQuestion(questionID, currentUser?._id);
@@ -137,24 +108,13 @@ const QuestionSummary = () => {
     // --------------------------------------------------------------------
 
     // UseEffect to record the views
-
     useEffect(() => {
-        const recordViews = async () => {
-            await patchRequest({
-                endpoint: "/questions/views",
-                data: {
-                    questionID,
-                    userID: currentUser?._id,
-                },
-            });
-        };
-
-        recordViews();
-    }, [currentUser?._id, questionID]);
+        recordViews({ currentUser: currentUser, questionID });
+    }, [currentUser, questionID]);
 
     /** Necessary functions  */
     // Func to post an answer
-    const postAnswer = async () => {
+    const handlePostAnswer = async () => {
         if (!currentUser) {
             showNotification({
                 icon: "error",
@@ -173,15 +133,35 @@ const QuestionSummary = () => {
             return;
         }
 
-        submitAnswer({
-            userID: currentUser?._id,
-            ansExplanation: answer,
-            questionID,
+        setDisplayLoader(true);
+
+        const userID = currentUser?._id;
+
+        const res = await postAnswer({ answer, userID, questionID });
+
+        setDisplayLoader(false);
+
+        if (res.ok) {
+            showNotification({
+                icon: "success",
+                title: "Success!",
+                message: res.message,
+            });
+            refetchAns();
+            refetchQuestion();
+            setAnswer("");
+            return;
+        }
+
+        showNotification({
+            icon: "error",
+            title: "Error!",
+            message: res.message,
         });
     };
 
     // Func to vote the question
-    const voteQuestion = (newVotingStatus, userID) => async () => {
+    const handleVoteQuestion = (newVotingStatus, questionAuthorUserID) => async () => {
         if (!currentUser) {
             showNotification({
                 icon: "error",
@@ -191,7 +171,7 @@ const QuestionSummary = () => {
             return;
         }
 
-        if (currentUser._id === userID) {
+        if (currentUser._id === questionAuthorUserID) {
             showNotification({
                 icon: "error",
                 title: "Error!",
@@ -201,9 +181,30 @@ const QuestionSummary = () => {
             return;
         }
 
-        submitVote({
+        setDisplayLoader(true);
+
+        const res = await voteQuestion({
             userID: currentUser._id,
             votingStatus: newVotingStatus,
+            questionID,
+        });
+
+        setDisplayLoader(false);
+
+        if (res.ok) {
+            showNotification({
+                icon: "success",
+                title: "Success!",
+                message: res.message,
+            });
+            refetchQuestion();
+            return;
+        }
+
+        showNotification({
+            icon: "error",
+            title: "Error!",
+            message: res.message,
         });
     };
 
@@ -220,7 +221,7 @@ const QuestionSummary = () => {
     };
 
     // Func to save question in user's collection
-    const saveQuestion = async (action) => {
+    const handleSaveQuestion = async (action) => {
         if (!currentUser) {
             showNotification({
                 icon: "error",
@@ -234,18 +235,7 @@ const QuestionSummary = () => {
 
         const userID = currentUser?._id;
 
-        let res;
-
-        if (action === "save") {
-            res = await postRequest({
-                endpoint: "/saved-questions",
-                data: { userID, questionID },
-            });
-        } else {
-            res = await deleteRequest({
-                endpoint: `/saved-questions/${questionID}/user/${userID}`,
-            });
-        }
+        const res = await saveQuestion({ action, questionID, userID });
 
         setDisplayLoader(false);
 
@@ -301,8 +291,6 @@ const QuestionSummary = () => {
         views,
     } = question;
 
-    const formattedViews = views.length > 1000 ? views.length / 1000 : views.length;
-
     const votingStatus = hasUserVoted(votes, currentUser?._id);
 
     const { hasUserSavedQuestion } = hasUserSavedQuesResData?.data || {};
@@ -315,7 +303,7 @@ const QuestionSummary = () => {
 
     return (
         <>
-            {(isPostAnsLoading || isSubmitVoteLoading || displayLoader) && <Loader />}
+            {displayLoader && <Loader />}
 
             <div
                 className="bg-white p-5 rounded space-y-7"
@@ -351,12 +339,12 @@ const QuestionSummary = () => {
                             {votingStatus === "upvote" ? (
                                 <AiFillLike
                                     className="text-blue-700 text-2xl cursor-pointer"
-                                    onClick={voteQuestion("upvote", user._id)}
+                                    onClick={handleVoteQuestion("upvote", user._id)}
                                 />
                             ) : (
                                 <AiOutlineLike
                                     className="text-blue-400 text-2xl cursor-pointer"
-                                    onClick={voteQuestion("upvote", user._id)}
+                                    onClick={handleVoteQuestion("upvote", user._id)}
                                 />
                             )}
                             <p className="text-xs px-2 py-1 rounded bg-blue-100">
@@ -369,12 +357,12 @@ const QuestionSummary = () => {
                             {votingStatus === "downvote" ? (
                                 <AiFillLike
                                     className="text-blue-700 text-2xl cursor-pointer rotate-180"
-                                    onClick={voteQuestion("downvote", user._id)}
+                                    onClick={handleVoteQuestion("downvote", user._id)}
                                 />
                             ) : (
                                 <AiOutlineLike
                                     className="text-blue-400 text-2xl cursor-pointer rotate-180"
-                                    onClick={voteQuestion("downvote", user._id)}
+                                    onClick={handleVoteQuestion("downvote", user._id)}
                                 />
                             )}
                             <p className="text-xs px-2 py-1 rounded bg-blue-100">
@@ -387,12 +375,12 @@ const QuestionSummary = () => {
                             {hasUserSavedQuestion ? (
                                 <BsFillBookmarkCheckFill
                                     className="text-blue-700 text-2xl cursor-pointer"
-                                    onClick={() => saveQuestion("remove")}
+                                    onClick={() => handleSaveQuestion("remove")}
                                 />
                             ) : (
                                 <BsBookmarkCheck
                                     className="text-blue-400 text-2xl cursor-pointer"
-                                    onClick={() => saveQuestion("save")}
+                                    onClick={() => handleSaveQuestion("save")}
                                 />
                             )}
                         </div>
@@ -419,7 +407,7 @@ const QuestionSummary = () => {
 
                         <div className="flex items-center gap-x-1 text-sm">
                             <HiOutlineEye />
-                            <span className="text-xs">{formattedViews} views</span>
+                            <span className="text-xs">{formatViews(views)} views</span>
                         </div>
                     </div>
 
@@ -456,7 +444,7 @@ const QuestionSummary = () => {
                             </Select>
                         </div>
                     </div>
-                    <div className="">
+                    <div>
                         {/* Answer Section */}
                         {answers &&
                             answers.map((answer) => (
@@ -469,44 +457,12 @@ const QuestionSummary = () => {
                     </div>
 
                     {/* Pagination buttons */}
-                    {((page === 1 && answers?.length === 10) || page !== 1) && (
-                        <div className="flex items-center justify-between py-8">
-                            <Typography
-                                variant="paragraph"
-                                color="blue-gray"
-                                className="font-semibold"
-                            >
-                                Page {page}
-                            </Typography>
-
-                            <div className="flex gap-2">
-                                <Button
-                                    variant="outlined"
-                                    type="button"
-                                    size="sm"
-                                    onClick={() =>
-                                        page !== 1 && setPage((prevPage) => prevPage - 1)
-                                    }
-                                    disabled={page === 1}
-                                >
-                                    Previous
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outlined"
-                                    size="sm"
-                                    onClick={() =>
-                                        answers?.length === 10 &&
-                                        setPage((prevPage) => prevPage + 1)
-                                    }
-                                    disabled={answers?.length !== 10}
-                                >
-                                    Next
-                                </Button>
-                            </div>
-                        </div>
-                    )}
+                    <PaginationButton
+                        length={answers?.length}
+                        limit={LIMIT}
+                        page={page}
+                        setPage={setPage}
+                    />
 
                     {/* Write Answer Section */}
                     <div className="space-y-7">
@@ -520,7 +476,7 @@ const QuestionSummary = () => {
                             <ButtonWithHoverEffect
                                 type="button"
                                 className="w-[200px] rounded-3xl"
-                                onClick={postAnswer}
+                                onClick={handlePostAnswer}
                             >
                                 Post an answer
                             </ButtonWithHoverEffect>
