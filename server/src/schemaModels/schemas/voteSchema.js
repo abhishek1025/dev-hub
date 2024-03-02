@@ -11,7 +11,7 @@ const voteSchema = new Schema({
     },
     doc: {
         type: String,
-        enum: ["Answer", "Question"],
+        enum: ["Answer", "Question", "Post"],
         required: [true, "Document is required"],
     },
     docID: {

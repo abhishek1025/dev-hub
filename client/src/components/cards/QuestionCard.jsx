@@ -65,7 +65,7 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
             {displayLoader && <Loader />}
 
             <div
-                className="border bg-gray-100 px-2 md:px-4 py-3 space-y-7 md:space-y-5 rounded relative"
+                className="border bg-gray-50 px-2 md:px-4 py-3 space-y-7 md:space-y-5 rounded relative"
                 id="questionCard"
                 ref={postRef}
             >
@@ -93,7 +93,7 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
                 <section className="flex flex-wrap gap-x-4 gap-y-3">
                     {tags.map((tag) => (
                         <section
-                            className="border border-gray-400 bg-white text-xs rounded py-2 px-6 inline-flex"
+                            className="border border-gray-400 bg-white text-xs rounded py-1 px-2 inline-flex"
                             key={uuidv4()}
                         >
                             <p>{tag}</p>

@@ -140,7 +140,7 @@ const NotVerifiedComponent = () => {
                     </ButtonWithHoverEffect>
                 </div>
 
-                <Dialog open={isModalOpen} className="border border-red-600">
+                <Dialog open={isModalOpen}>
                     <DialogHeader>
                         <h1 className="text-xl font-bold">Resend Verification Link</h1>
                     </DialogHeader>

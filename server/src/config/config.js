@@ -27,6 +27,8 @@ export const POINTS_CRITERIA = {
     postQuestion: 20,
     postAnswer: 20,
     postEvent: 15,
+    addPost: 15,
+    deletePost: -20,
     upvote: 10, // to author
     downvote: -5, // to author
     vote: 1, // to voter
