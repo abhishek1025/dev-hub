@@ -5,7 +5,7 @@ import { RxCross2 } from "react-icons/rx";
 import { Link, useParams } from "react-router-dom";
 import validator from "validator";
 import {
-    getFormattedUserImageURL,
+    formatImageUrl,
     getRequest,
     patchRequest,
     postRequest,
@@ -73,7 +73,7 @@ const EventForm = () => {
                         ),
                     });
 
-                    setEventImgUrl(getFormattedUserImageURL(res.data.eventImage));
+                    setEventImgUrl(formatImageUrl(res.data.eventImage));
                 }
             };
 
@@ -243,11 +243,20 @@ const EventForm = () => {
             {displayLoader && <Loader />}
             <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3">
                 <div>
-                    <Breadcrumbs className="bg-white mb-4">
-                        <Link to={`/profile/${currentUser?._id}`}> Profile</Link>
-                        <Link to={`/profile/${currentUser?._id}?tab=Events`}>Events</Link>
-                        <span>{eventID ? "Edit" : "New"}</span>
-                    </Breadcrumbs>
+                    {eventID ? (
+                        <Breadcrumbs className="bg-white mb-4">
+                            <Link to={`/profile/${currentUser?._id}`}> Profile</Link>
+                            <Link to={`/profile/${currentUser?._id}?tab=Events`}>
+                                Events
+                            </Link>
+                            <span>Edit</span>
+                        </Breadcrumbs>
+                    ) : (
+                        <Breadcrumbs className="bg-white mb-4">
+                            <Link to="/events">Events</Link>
+                            <span>New</span>
+                        </Breadcrumbs>
+                    )}
 
                     {eventID ? (
                         <PageTitle title="Edit Event" />

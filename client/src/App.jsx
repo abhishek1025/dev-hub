@@ -4,25 +4,32 @@ import "./App.scss";
 import {
     AskQuestion,
     AuthenticationPage,
+    DeveloperDirectory,
+    EditProfilePage,
     EmailVerificationPage,
+    Events,
     ForgotPasswordPage,
     HomePage,
     Jobs,
     PageNotFound,
+    PostDetails,
+    PostForm,
+    Posts,
     QuestionSummary,
     SavedQsCollection,
     UserOnboarding,
     UserProfile,
-    EditProfilePage,
-    DeveloperDirectory,
-    Events,
 } from "./pages";
 
 import { AppLayout, EventForm } from "./components";
 
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 function App() {
     return (
         <>
+            <ToastContainer position="bottom-right" />
             <Routes>
                 <Route path="authentication" element={<AuthenticationPage />} />
                 <Route path="verification" element={<EmailVerificationPage />} />
@@ -51,6 +58,12 @@ function App() {
                         <Route index element={<Events />} />
                         <Route path="new" element={<EventForm />} />
                         <Route path="edit/:eventID" element={<EventForm />} />
+                    </Route>
+
+                    <Route path="/posts">
+                        <Route index element={<Posts />} />
+                        <Route path="new" element={<PostForm />} />
+                        <Route path=":postID" element={<PostDetails />} />
                     </Route>
                 </Route>
 

@@ -12,7 +12,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import {
     deleteRequest,
-    getFormattedUserImageURL,
+    formatImageUrl,
     showNotification,
     useUserAuthContext,
 } from "../../utils";
@@ -127,7 +127,7 @@ const QuestionCard = ({ question, refetchSavedQuestions }) => {
                             <div className="flex items-center  gap-x-2">
                                 <div className="w-[20px] h-[20px] border border-blue-300 rounded-full">
                                     <img
-                                        src={getFormattedUserImageURL(user?.userImg)}
+                                        src={formatImageUrl(user?.userImg)}
                                         alt="user"
                                         className="w-full h-full rounded-full"
                                     />

@@ -9,7 +9,7 @@ import { MdDelete, MdEdit } from "react-icons/md";
 import { TfiAnnouncement } from "react-icons/tfi";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { v4 as uuid } from "uuid";
-import { getFormattedUserImageURL, useUserAuthContext } from "../../utils";
+import { formatImageUrl, useUserAuthContext } from "../../utils";
 
 const EventCard = ({ event }) => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -61,7 +61,7 @@ const EventCard = ({ event }) => {
                 {/* Image */}
                 <div className="flex items-center justify-center md:justify-start mb-4 lg:mb-0">
                     <img
-                        src={getFormattedUserImageURL(eventImage)}
+                        src={formatImageUrl(eventImage)}
                         className="h-[150px] w-full lg:w-[150px] object-cover"
                     />
                 </div>

@@ -19,12 +19,7 @@ import validator from "validator";
 import { Loader } from "../../components";
 import { REACT_QUERY_KEYS } from "../../constants";
 import { queryClient } from "../../main";
-import {
-    getFormattedUserImageURL,
-    getRequest,
-    patchRequest,
-    showNotification,
-} from "../../utils";
+import { formatImageUrl, getRequest, patchRequest, showNotification } from "../../utils";
 
 const EditProfilePage = () => {
     const defaultUserProfileInfo = {
@@ -289,7 +284,7 @@ const EditProfilePage = () => {
                             src={
                                 userImgForClientSide
                                     ? userImgForClientSide
-                                    : getFormattedUserImageURL(userImg)
+                                    : formatImageUrl(userImg)
                             }
                             alt="User Profile"
                             className="h-36 w-36 object-cover rounded-full"

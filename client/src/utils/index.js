@@ -12,7 +12,7 @@ export const hasUserVoted = (votes = [], userID) => {
     return userVote ? userVote.votingStatus : "";
 };
 
-export const getFormattedUserImageURL = (url) => {
+export const formatImageUrl = (url) => {
     if (!url) {
         return;
     }

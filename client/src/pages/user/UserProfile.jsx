@@ -36,7 +36,7 @@ import {
 import { REACT_QUERY_KEYS } from "../../constants";
 import {
     deleteRequest,
-    getFormattedUserImageURL,
+    formatImageUrl,
     getRequest,
     postRequest,
     useUserAuthContext,
@@ -180,7 +180,7 @@ const UserProfile = () => {
                         <div className="h-24 w-24 overflow-hidden">
                             <img
                                 className="w-full h-full rounded-full object-cover"
-                                src={getFormattedUserImageURL(user?.userImg)}
+                                src={formatImageUrl(user?.userImg)}
                                 alt="Avatar"
                             />
                         </div>
@@ -476,9 +476,7 @@ const UserProfile = () => {
                                         <div className="flex items-center gap-x-5">
                                             <div>
                                                 <img
-                                                    src={getFormattedUserImageURL(
-                                                        follower.userImg
-                                                    )}
+                                                    src={formatImageUrl(follower.userImg)}
                                                     alt="user"
                                                     className="w-12 h-12 rounded-full"
                                                 />
@@ -524,9 +522,7 @@ const UserProfile = () => {
                                         <div className="flex items-center gap-x-5">
                                             <div>
                                                 <img
-                                                    src={getFormattedUserImageURL(
-                                                        mentor.userImg
-                                                    )}
+                                                    src={formatImageUrl(mentor.userImg)}
                                                     alt="user"
                                                     className="w-12 h-12 rounded-full"
                                                 />

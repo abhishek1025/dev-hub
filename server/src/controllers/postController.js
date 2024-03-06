@@ -16,6 +16,8 @@ export const addPost = asyncErrorHandler(async (req, res) => {
     const postDetails = req.body.postDetails;
     const coverImg = req?.file?.filename;
 
+    console.log(postDetails, coverImg);
+
     if (!postDetails || !coverImg) {
         throwError({
             message: "Post details and cover image are required",
@@ -149,7 +151,10 @@ export const getPostByID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const post = await Post.findById(postID);
+    const post = await Post.findById(postID).populate({
+        path: "mentor",
+        select: "name userImg",
+    });
 
     if (!post) {
         throwError({
@@ -278,13 +283,16 @@ export const getFollowingMentorsPost = asyncErrorHandler(async (req, res) => {
         (follower) => follower.mentor
     );
 
-    console.log(followingMentorsID);
-
     const getPostQuery = Post.find({
         mentor: { $in: followingMentorsID },
-    }).sort({
-        createdAt: -1,
-    });
+    })
+        .sort({
+            createdAt: -1,
+        })
+        .populate({
+            path: "mentor",
+            select: "name userImg",
+        });
 
     // For pagination
     const apiFeature = new ApiFeatures(getPostQuery, req.query).paginate();
@@ -389,7 +397,7 @@ export const votePost = asyncErrorHandler(async (req, res) => {
 });
 
 // GET /posts/:postID/check-vote/:userID
-export const checkVotingStatus = async (req, res) => {
+export const checkVotingStatus = asyncErrorHandler(async (req, res) => {
     const { userID, postID } = req.params;
 
     if (
@@ -416,4 +424,4 @@ export const checkVotingStatus = async (req, res) => {
         },
         message: "Voting status checked",
     });
-};
+});

@@ -4,6 +4,7 @@ import { FiUser } from "react-icons/fi";
 import { RiCommunityLine } from "react-icons/ri";
 import { TfiBag } from "react-icons/tfi";
 import { MdOutlineEventAvailable } from "react-icons/md";
+import { MdOutlineArticle } from "react-icons/md";
 
 const SIDEBAR_LINKS = [
     {
@@ -28,6 +29,12 @@ const SIDEBAR_LINKS = [
         text: "Collections",
         icon: <BsBookmarkCheck size="25px" />,
         path: "/saved-questions",
+        showIfLoggedIn: true,
+    },
+    {
+        text: "Posts",
+        icon: <MdOutlineArticle size="25px" />,
+        path: "/posts",
         showIfLoggedIn: true,
     },
     {

@@ -194,13 +194,8 @@ const HomePage = () => {
                                 className="hover:text-blue-700 hover:underline"
                             >
                                 <Link to={`/questions/${_id}`}>
-                                    <p className="text-sm">
-                                        {questionTitle.split(" ").length < 15
-                                            ? questionTitle
-                                            : `${questionTitle
-                                                  .split(" ")
-                                                  .slice(0, 12)
-                                                  .join(" ")} .......`}
+                                    <p className="text-sm line-clamp-2">
+                                        {questionTitle}
                                     </p>
                                 </Link>
                             </div>

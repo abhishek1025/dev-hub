@@ -162,3 +162,7 @@ more info: https://tailwindcss.com/docs/using-with-preprocessors/#nesting
         @apply my-4 whitespace-pre-line bg-gray-100 p-4 box-border border border-gray-300 rounded;
     }
 }
+
+.post-card img {
+    display: none;
+}

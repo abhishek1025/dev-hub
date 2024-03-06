@@ -399,3 +399,111 @@ export const EventCardLoader = () => {
         </SkeletonTheme>
     );
 };
+
+export const PostCardLoader = () => {
+    return (
+        <SkeletonTheme baseColor="#c6c8cc">
+            <div className="border rounded-md py-4 px-5 space-y-5">
+                <div className="flex items-center gap-x-3">
+                    {/* Image */}
+                    <div alt="" className="w-16 h-16 rounded-full">
+                        <Skeleton height="100%" circle />
+                    </div>
+
+                    {/* Name and Post Date */}
+                    <div>
+                        <div alt="" className="w-[100px] lg:w-72 h-10">
+                            <Skeleton height="100%" />
+                        </div>
+                    </div>
+                </div>
+                <div className="flex flex-col md:flex-row gap-x-4 justify-between">
+                    <div className="space-y-3 md:w-[60%] lg:w-[70%]">
+                        {/* title */}
+
+                        <div className="h-[28px]">
+                            <Skeleton height="100%" />
+                        </div>
+
+                        {/* Explanation */}
+                        <div className="h-[120px]">
+                            <Skeleton height="100%" />
+                        </div>
+                    </div>
+
+                    {/* Cover Image */}
+                    <div className="mt-4 md:mt-0 h-[170px] w-full md:w-[250px]">
+                        <Skeleton height="100%" />
+                    </div>
+                </div>
+
+                {/* Footer */}
+                <div className="flex justify-between items-center">
+                    <div className="h-[25px] w-[100px]">
+                        <Skeleton height="100%" />
+                    </div>
+                    <div className="h-[25px] w-[50px]">
+                        <Skeleton height="100%" />
+                    </div>
+                </div>
+            </div>
+        </SkeletonTheme>
+    );
+};
+
+export const TrendingArticlesLoader = () => {
+    return (
+        <SkeletonTheme baseColor="#c6c8cc">
+            <div>
+                <p className="h-[40px]">
+                    <Skeleton height="100%" />
+                </p>
+            </div>
+        </SkeletonTheme>
+    );
+};
+
+export const PostDetailsLoader = () => {
+    return (
+        <SkeletonTheme baseColor="#c6c8cc">
+            <div className="w-full lg:w-[75%] m-auto mt-8">
+                <Skeleton height="32px" />
+
+                <div className="flex items-center gap-x-3 mt-5">
+                    {/* Image */}
+                    <div className="w-16 h-16 rounded-full">
+                        <Skeleton height="100%" circle />
+                    </div>
+
+                    {/* Name and Post Date */}
+                    <div className="w-[200px]">
+                        <Skeleton height="30px" />
+                        <Skeleton height="20px" />
+                    </div>
+                </div>
+
+                <div className="border-b border-t flex justify-between items-center py-3 mt-5 pb-4">
+                    <div className="flex gap-x-5 items-center">
+                        <div className="h-[30px] w-[60px]">
+                            <Skeleton height="100%" />
+                        </div>
+
+                        <div className="h-[30px] w-[60px]">
+                            <Skeleton height="100%" />
+                        </div>
+                    </div>
+
+                    <div className="flex items-center justify-center">
+                        <div className="h-[30px] w-[60px]">
+                            <Skeleton height="100%" />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="h-[350px] mt-8">
+                    <Skeleton height="100%" />
+                </div>
+            </div>
+        </SkeletonTheme>
+    );
+};

@@ -2,7 +2,7 @@
 import { Card, CardBody } from "@material-tailwind/react";
 import { format } from "date-fns";
 import { FaAward, FaCalendarAlt, FaCode, FaUserShield } from "react-icons/fa";
-import { getFormattedUserImageURL } from "../../utils";
+import { formatImageUrl } from "../../utils";
 
 const UserProfileCard = ({ user }) => {
     const { name, createdAt, role, userProfile } = user;
@@ -16,7 +16,7 @@ const UserProfileCard = ({ user }) => {
                     <div>
                         <img
                             className="h-24 w-24 rounded-full object-cover"
-                            src={getFormattedUserImageURL(userImg)}
+                            src={formatImageUrl(userImg)}
                         />
                     </div>
 

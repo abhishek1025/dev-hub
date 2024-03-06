@@ -6,7 +6,7 @@ import { v4 as uuid4 } from "uuid";
 import { SIDEBAR_LINKS } from "../../constants";
 
 import { GiHamburgerMenu } from "react-icons/gi";
-import { getFormattedUserImageURL, useUserAuthContext } from "../../utils";
+import { formatImageUrl, useUserAuthContext } from "../../utils";
 
 const LOGO = () => (
     <Link to="/">
@@ -64,7 +64,7 @@ const Header = () => {
                         }}
                     >
                         <img
-                            src={getFormattedUserImageURL(currentUser?.userImg)}
+                            src={formatImageUrl(currentUser?.userImg)}
                             alt="User"
                             className="w-full h-full cursor-pointer rounded-full"
                         />
@@ -75,9 +75,7 @@ const Header = () => {
                                 {/* Image and Name */}
                                 <div className="flex items-center gap-x-3 px-6">
                                     <img
-                                        src={getFormattedUserImageURL(
-                                            currentUser?.userImg
-                                        )}
+                                        src={formatImageUrl(currentUser?.userImg)}
                                         className="w-[50px] h-[50px] rounded-full"
                                     />
                                     <p className="font-semibold text-lg">
@@ -164,9 +162,7 @@ const MobileViewHeader = () => {
                             <>
                                 <div className="flex items-center justify-between">
                                     <img
-                                        src={getFormattedUserImageURL(
-                                            currentUser.userImg
-                                        )}
+                                        src={formatImageUrl(currentUser.userImg)}
                                         alt="User"
                                         className="w-[50px] h-[50px] rounded-full outline outline-blue-500"
                                     />

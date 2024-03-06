@@ -25,7 +25,7 @@ import {
 import { REACT_QUERY_KEYS } from "../../constants";
 
 import {
-    getFormattedUserImageURL,
+    formatImageUrl,
     hasUserVoted,
     showNotification,
     useGetAnsByQuesID,
@@ -324,7 +324,7 @@ const QuestionSummary = () => {
                         <div className="flex items-center  gap-x-2">
                             <div className="w-[20px] h-[20px] border border-blue-300 rounded-full">
                                 <img
-                                    src={getFormattedUserImageURL(user?.userImg)}
+                                    src={formatImageUrl(user?.userImg)}
                                     alt="user"
                                     className="w-full h-full rounded-full"
                                 />

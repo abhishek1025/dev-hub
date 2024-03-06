@@ -9,6 +9,7 @@ const REACT_QUERY_KEYS = {
     GET_SAVED_QUESTIONS_KEY: "savedQuestions",
     GET_USER_INFO_KEY: "userInfo",
     USER_PROFILE_KEY: "userProfile",
+    GET_POSTS: "posts",
 };
 
 export default REACT_QUERY_KEYS;
