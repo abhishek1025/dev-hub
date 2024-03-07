@@ -25,7 +25,7 @@ export const formatImageUrl = (url) => {
 };
 
 export const formatViews = (views) => {
-    return views.length > 1000 ? views.length / 1000 : views.length;
+    const viewsCount = views.length;
+
+    return viewsCount > 1000 ? viewsCount / 1000 : viewsCount;
 };
-
-

@@ -433,14 +433,16 @@ export const recordQuestionViews = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    if (userID === question.user.toString()) {
+        throwError({
+            statusCode: HttpStatus.BAD_REQUEST,
+            message: "User cannot view own question",
+        });
+    }
+
     if (question.views.includes(userID)) {
-        // throwError({
-        //     statusCode: HttpStatus.CONFLICT,
-        //     message: "View has been already registered",
-        // });
-        sendSuccessResponse({
-            res,
-            data: question,
+        throwError({
+            statusCode: HttpStatus.CONFLICT,
             message: "Question views are already recorded.",
         });
         return;

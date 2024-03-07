@@ -10,6 +10,7 @@ const REACT_QUERY_KEYS = {
     GET_USER_INFO_KEY: "userInfo",
     USER_PROFILE_KEY: "userProfile",
     GET_POSTS: "posts",
+    GET_CURRENT_USER_KEY: "Current User",
 };
 
 export default REACT_QUERY_KEYS;

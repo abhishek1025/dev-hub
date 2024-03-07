@@ -35,7 +35,7 @@ import {
 } from "../../utils";
 
 import { queryClient } from "../../main";
-import { postAnswer, recordViews, saveQuestion, voteQuestion } from "../../services";
+import { questionServices } from "../../services";
 import { formatViews } from "../../utils/index";
 
 const QuestionSummary = () => {
@@ -59,6 +59,7 @@ const QuestionSummary = () => {
     const [answer, setAnswer] = useState("");
     const [page, setPage] = useState(1);
     const [displayLoader, setDisplayLoader] = useState(false);
+    const viewRecordedRef = useRef(false);
 
     // --------------------------------------------------------------------
 
@@ -109,7 +110,17 @@ const QuestionSummary = () => {
 
     // UseEffect to record the views
     useEffect(() => {
-        recordViews({ currentUser: currentUser, questionID });
+        // Function to record views
+        const recordView = () => {
+            if (currentUser?._id && questionID && !viewRecordedRef.current) {
+                questionServices.recordViews({ userID: currentUser._id, questionID });
+                // Mark as recorded to prevent duplicate records
+                viewRecordedRef.current = true;
+            }
+        };
+
+        // Call recordView
+        recordView();
     }, [currentUser, questionID]);
 
     /** Necessary functions  */
@@ -137,7 +148,7 @@ const QuestionSummary = () => {
 
         const userID = currentUser?._id;
 
-        const res = await postAnswer({ answer, userID, questionID });
+        const res = await questionServices.postAnswer({ answer, userID, questionID });
 
         setDisplayLoader(false);
 
@@ -183,7 +194,7 @@ const QuestionSummary = () => {
 
         setDisplayLoader(true);
 
-        const res = await voteQuestion({
+        const res = await questionServices.voteQuestion({
             userID: currentUser._id,
             votingStatus: newVotingStatus,
             questionID,
@@ -235,7 +246,7 @@ const QuestionSummary = () => {
 
         const userID = currentUser?._id;
 
-        const res = await saveQuestion({ action, questionID, userID });
+        const res = await questionServices.saveQuestion({ action, questionID, userID });
 
         setDisplayLoader(false);
 

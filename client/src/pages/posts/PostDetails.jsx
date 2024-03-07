@@ -1,25 +1,22 @@
 import { Breadcrumbs } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AiFillLike, AiOutlineLike } from "react-icons/ai";
 import { BsBookmarkCheckFill, BsBookmarkPlus } from "react-icons/bs";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { Loader, PostDetailsLoader } from "../../components";
+import { PostDetailsLoader } from "../../components";
+import { postServices } from "../../services";
 import { votePost } from "../../services/voteServices";
-import {
-    formatImageUrl,
-    getRequest,
-    useCheckVotingStatus,
-    useUserAuthContext,
-} from "../../utils";
+import { formatImageUrl, useCheckVotingStatus, useUserAuthContext } from "../../utils";
 
 const PostDetails = () => {
     const { postID } = useParams();
     const [savedPost, setSavedPost] = useState(false);
     const [votingStatus, setVotingStatus] = useState("");
     const { currentUser } = useUserAuthContext();
+    const viewRecordedRef = useRef(false);
 
     const {
         data: post,
@@ -28,13 +25,7 @@ const PostDetails = () => {
         isSuccess,
     } = useQuery({
         queryKey: ["Post"],
-        queryFn: async () => {
-            const res = await getRequest({
-                endpoint: `/posts/${postID}`,
-            });
-
-            return res?.data || {};
-        },
+        queryFn: postServices.getPostByID(postID),
     });
 
     const { data: existingVotingStatus } = useCheckVotingStatus({
@@ -46,6 +37,20 @@ const PostDetails = () => {
             setVotingStatus(existingVotingStatus?.votingStatus);
         }
     }, [existingVotingStatus]);
+
+    useEffect(() => {
+        // Function to record views
+        const recordView = () => {
+            if (currentUser?._id && postID && !viewRecordedRef.current) {
+                postServices.recordPostViews({ userID: currentUser._id, postID });
+                // Mark as recorded to prevent duplicate records
+                viewRecordedRef.current = true;
+            }
+        };
+
+        // Call recordView
+        recordView();
+    }, [currentUser, postID]);
 
     const handleBookmarkPost = () => {
         toast.success(`You ${savedPost ? "removed" : "saved"} the post !!!`);

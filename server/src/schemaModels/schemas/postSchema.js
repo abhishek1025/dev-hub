@@ -23,6 +23,10 @@ const postSchema = new Schema(
             type: [String],
             default: [],
         },
+        viewsCount: {
+            type: Number,
+            default: 0,
+        },
         upVotes: {
             type: Number,
             default: 0,
@@ -34,5 +38,13 @@ const postSchema = new Schema(
     },
     { timestamps: true }
 );
+
+postSchema.pre("save", async function (next) {
+    if (!this.isModified("views")) {
+        return next();
+    }
+    this.viewsCount = this.views?.length || 0;
+    next();
+});
 
 export default postSchema;

@@ -41,7 +41,7 @@ const SavedQsCollection = () => {
                 endpoint: `/saved-questions/user/${userID}?page=${_page}&search=${searchText}`,
             });
         },
-        placeholderData: keepPreviousData,
+        enabled: !!currentUser,
     });
 
     useEffect(() => {

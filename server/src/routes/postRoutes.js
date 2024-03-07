@@ -4,9 +4,12 @@ import {
     checkVotingStatus,
     deletePost,
     getAllPosts,
+    getFeaturedMentors,
     getFollowingMentorsPost,
     getPostByID,
     getPostsByMentorID,
+    getTrendingPosts,
+    recordPostViews,
     updatePostDetails,
     votePost,
 } from "../controllers/postController.js";
@@ -19,6 +22,12 @@ postRouter.route("/").get(getAllPosts).post(upload.single("coverImg"), addPost);
 postRouter.route("/mentor/:mentorID").get(getPostsByMentorID);
 
 postRouter.route("/user/:userID/following-mentor").get(getFollowingMentorsPost);
+
+postRouter.route("/views").post(recordPostViews);
+
+postRouter.route("/trending-posts").get(getTrendingPosts);
+
+postRouter.route("/featured-mentors").get(getFeaturedMentors);
 
 postRouter.route("/:postID/vote").post(votePost);
 

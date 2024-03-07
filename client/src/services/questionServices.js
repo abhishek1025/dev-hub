@@ -20,12 +20,12 @@ export const saveQuestion = async ({ action, questionID, userID }) => {
     return res;
 };
 
-export const recordViews = async ({ questionID, currentUser }) => {
+export const recordViews = async ({ questionID, userID }) => {
     await patchRequest({
         endpoint: "/questions/views",
         data: {
             questionID,
-            userID: currentUser?._id,
+            userID,
         },
     });
 };

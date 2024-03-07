@@ -7,6 +7,8 @@ import { Link } from "react-router-dom";
 const PostCard = ({ post }) => {
     const { _id, title, coverImg, content, mentor, createdAt, upVotes, views } = post;
 
+    console.log(post);
+
     const [savedPost, setSavedPost] = useState(false);
 
     const handleBookmarkPost = () => {
@@ -17,15 +19,19 @@ const PostCard = ({ post }) => {
         <div className="border rounded-md py-4 px-5 space-y-5">
             <div className="flex items-center gap-x-3">
                 {/* Image */}
-                <img
-                    src={`${formatImageUrl(mentor?.userImg)}`}
-                    alt=""
-                    className="w-16 h-16 rounded-full"
-                />
+                <Link to={`/profile/${mentor?._id}`}>
+                    <img
+                        src={`${formatImageUrl(mentor?.userImg)}`}
+                        alt=""
+                        className="w-16 h-16 rounded-full"
+                    />
+                </Link>
 
                 {/* Name and Post Date */}
                 <div>
-                    <p className="text-lg font-semibold">{mentor?.name}</p>
+                    <p className="text-lg font-semibold">
+                        <Link to={`/profile/${mentor?._id}`}>{mentor?.name}</Link>
+                    </p>
                     <p className="text-sm text-gray-600">
                         {format(new Date(createdAt), "MMM dd, yyyy")}
                     </p>

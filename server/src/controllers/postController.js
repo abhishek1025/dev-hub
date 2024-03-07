@@ -108,6 +108,8 @@ export const getAllPosts = asyncErrorHandler(async (req, res) => {
 export const getPostsByMentorID = asyncErrorHandler(async (req, res) => {
     const mentorID = req.params.mentorID;
 
+    console.log(req.query);
+
     if (!mongoose.isValidObjectId(mentorID)) {
         throwError({
             message: "User does not exist",
@@ -124,12 +126,15 @@ export const getPostsByMentorID = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const getPostQuery = Post.find({ mentor: mentorID }).sort({
-        createdAt: -1,
+    const getPostQuery = Post.find({ mentor: mentorID }).populate({
+        path: "mentor",
+        select: "name userImg",
     });
 
     // For pagination
-    const apiFeature = new ApiFeatures(getPostQuery, req.query).paginate();
+    const apiFeature = new ApiFeatures(getPostQuery, req.query)
+        .paginate()
+        .sort();
 
     const posts = await apiFeature.query;
 
@@ -423,5 +428,152 @@ export const checkVotingStatus = asyncErrorHandler(async (req, res) => {
             votingStatus: vote?.votingStatus,
         },
         message: "Voting status checked",
+    });
+});
+
+// POST /posts/views
+export const recordPostViews = asyncErrorHandler(async (req, res) => {
+    const { userID, postID } = req.body;
+
+    if (
+        !mongoose.isValidObjectId(userID) ||
+        !mongoose.isValidObjectId(postID)
+    ) {
+        throwError({
+            message: "User ID or Post ID is missing or not valid.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    let [user, post] = await Promise.all([
+        User.findById(userID),
+        Post.findById(postID),
+    ]);
+
+    if (userID === post.mentor.toString()) {
+        throwError({
+            statusCode: HttpStatus.BAD_REQUEST,
+            message: "You cannot view your own post",
+        });
+    }
+
+    if (!user || !post) {
+        throwError({
+            statusCode: HttpStatus.NOT_FOUND,
+            message: "Post or User not found",
+        });
+    }
+
+    if (post.views.includes(userID)) {
+        throwError({
+            statusCode: HttpStatus.CONFLICT,
+            message: "Views is already recorded for this post.",
+        });
+    }
+
+    if (post.views) {
+        post.views.push(userID);
+    } else {
+        post.views = [userID];
+    }
+
+    await post.save();
+
+    sendSuccessResponse({
+        res,
+        message: "Question views are recorded successfully.",
+    });
+});
+
+// GET /posts/trending-posts
+export const getTrendingPosts = asyncErrorHandler(async (req, res) => {
+    const trendingDuration = req.query?.duration || "weekly";
+
+    const currentDate = new Date();
+    let prevDate = new Date();
+
+    if (trendingDuration === "weekly") {
+        prevDate.setDate(prevDate.getDate() - 7);
+    }
+
+    if (trendingDuration === "monthly") {
+        // Set the time to 12 AM
+        prevDate.setHours(0, 0, 0, 0);
+        prevDate.setDate(1);
+    }
+
+    if (trendingDuration === "yearly") {
+        // Set the date to the first day of the current month
+        prevDate.setDate(1);
+        // Set the time to 12 AM
+        prevDate.setHours(0, 0, 0, 0);
+    }
+
+    const trendingPosts = await Post.find({
+        createdAt: {
+            $lte: currentDate,
+            $gte: prevDate,
+        },
+    })
+        .select("title views viewsCount")
+        .sort({ viewsCount: -1 })
+        .populate({
+            path: "mentor",
+            select: "name userImg",
+        });
+
+    sendSuccessResponse({
+        res,
+        data: trendingPosts,
+        message: "Trending posts are fetched successfully",
+    });
+});
+
+// GET /posts/featured-mentor
+export const getFeaturedMentors = asyncErrorHandler(async (req, res) => {
+    const prevDate = new Date();
+    prevDate.setHours(0, 0, 0, 0);
+    prevDate.setDate(1);
+
+    const featuredMentors = await Post.aggregate([
+        {
+            $match: {
+                createdAt: {
+                    $lt: new Date(),
+                    $gt: prevDate,
+                },
+            },
+        },
+        {
+            $group: {
+                _id: "$mentor",
+                postsCount: { $sum: 1 },
+            },
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "_id",
+                foreignField: "_id",
+                as: "mentor",
+            },
+        },
+        { $unwind: "$mentor" },
+        { $sort: { postsCount: -1 } },
+        { $limit: 5 },
+        {
+            $project: {
+                "mentor.userImg": 1,
+                "mentor.name": 1,
+                "mentor._id": 1,
+                postsCount: 1,
+            },
+        },
+    ]);
+
+    sendSuccessResponse({
+        res,
+        data: featuredMentors,
+        message: "Featured mentors are fetched successfully",
     });
 });

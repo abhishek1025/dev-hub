@@ -41,6 +41,8 @@ import {
     postRequest,
     useUserAuthContext,
 } from "../../utils";
+import PostsTab from "../../components/userProfileTabs/PostsTab";
+import { toast } from "react-toastify";
 
 const UserProfile = () => {
     const { userID } = useParams();
@@ -94,6 +96,8 @@ const UserProfile = () => {
     const followMentor = async () => {
         setIsFollowing(true);
 
+        toast.success("You started following this mentor");
+
         const res = await postRequest({
             endpoint: `/users/${currentUser._id}/follow/${userID}`,
         });
@@ -105,8 +109,10 @@ const UserProfile = () => {
         refetchConnection();
     };
 
-    const unfollowMentor = async ({ mentorID, userID }) => {
+    const unfollowMentor = async ({ mentorID, userID, mentorName }) => {
         setIsFollowing(false);
+
+        toast.success(`You have un-followed ${mentorName ? mentorName : "this mentor"}`);
 
         const res = await deleteRequest({
             endpoint: `/users/${userID}/unfollow/${mentorID}`,
@@ -145,6 +151,7 @@ const UserProfile = () => {
         ANSWERS: <AnswersTab />,
         EVENTS: <EventsTab />,
         TAGS: <TagsTab />,
+        POSTS: <PostsTab />,
     };
 
     if (isLoading) {
@@ -486,10 +493,6 @@ const UserProfile = () => {
                                                 {follower.name}
                                             </p>
                                         </div>
-
-                                        <Button size="sm" color="red">
-                                            Remove
-                                        </Button>
                                     </div>
                                 ))}
                         </div>
@@ -533,7 +536,18 @@ const UserProfile = () => {
                                             </p>
                                         </div>
 
-                                        <Button size="sm" color="red">
+                                        <Button
+                                            size="sm"
+                                            color="red"
+                                            onClick={() => {
+                                                unfollowMentor({
+                                                    mentorID: mentor?._id,
+                                                    userID,
+                                                    mentorName: mentor?.name,
+                                                });
+                                                handleDisplayFollowingList();
+                                            }}
+                                        >
                                             unfollow
                                         </Button>
                                     </div>
