@@ -78,18 +78,10 @@ const userSchema = new mongoose.Schema(
     },
     {
         timestamps: true,
-        toJSON: { virtuals: true },
-        toObject: { virtuals: true },
+        // toJSON: { virtuals: true },
+        // toObject: { virtuals: true },
     }
 );
-
-userSchema.virtual("category").get(function () {
-    return categorizeUser(this.points);
-});
-
-userSchema.virtual("isMentor").get(function () {
-    return this.category === "Gold";
-});
 
 userSchema.pre("save", async function (next) {
     if (!this.isModified("password")) {

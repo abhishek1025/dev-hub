@@ -11,6 +11,7 @@ const useHasUserSavedQuestion = (questionID, userID) => {
                 endpoint: `/saved-questions/${questionID}/is-bookmarked/${_userID}`,
             });
         },
+        enabled: !!userID,
     });
 };
 

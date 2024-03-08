@@ -64,6 +64,7 @@ const QuestionSummary = () => {
     // --------------------------------------------------------------------
 
     /** Built-in and third party hooks */
+    const location = useLocation();
     const { questionID, userID } = useParams();
     const topRef = useRef();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -94,6 +95,7 @@ const QuestionSummary = () => {
         data: quesResData,
         isLoading: isQuestionLoading,
         refetch: refetchQuestion,
+        isRefetching,
     } = useGetQuestionByID(questionID);
 
     // Getting answers of the question
@@ -112,7 +114,12 @@ const QuestionSummary = () => {
     useEffect(() => {
         // Function to record views
         const recordView = () => {
-            if (currentUser?._id && questionID && !viewRecordedRef.current) {
+            if (
+                !location.pathname.startsWith("/profile") &&
+                currentUser?._id &&
+                questionID &&
+                !viewRecordedRef.current
+            ) {
                 questionServices.recordViews({ userID: currentUser._id, questionID });
                 // Mark as recorded to prevent duplicate records
                 viewRecordedRef.current = true;
@@ -273,8 +280,6 @@ const QuestionSummary = () => {
             message: res.message,
         });
     };
-
-    const location = useLocation();
 
     // --------------------------------------------------------------------
 

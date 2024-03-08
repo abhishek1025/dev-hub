@@ -7,7 +7,7 @@ import {
     throwError,
 } from "../helpers/index.js";
 import { Event, User } from "../schemaModels/model.js";
-import { emailServices } from "../services/index.js";
+import { emailServices, updateUserRole } from "../services/index.js";
 import { deleteFile } from "../utils/deleteFile.js";
 
 // POST /events
@@ -258,10 +258,12 @@ export const deleteEvent = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    let event;
+
     const session = await mongoose.startSession();
 
     await session.withTransaction(async () => {
-        const event = await Event.findByIdAndDelete(eventID).session(session);
+        event = await Event.findByIdAndDelete(eventID).session(session);
 
         if (!event) {
             throwError({
@@ -275,7 +277,7 @@ export const deleteEvent = asyncErrorHandler(async (req, res) => {
         }
 
         await User.findByIdAndUpdate(event.user, {
-            $inc: { points: -POINTS_CRITERIA.addEvent },
+            $inc: { points: -POINTS_CRITERIA.postEvent },
         }).session(session);
     });
 
@@ -285,6 +287,8 @@ export const deleteEvent = asyncErrorHandler(async (req, res) => {
         res,
         message: "Event deleted successfully",
     });
+
+    updateUserRole(event?.user?.toString());
 });
 
 // GET events/:eventID

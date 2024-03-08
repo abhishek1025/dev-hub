@@ -210,3 +210,92 @@ export const sendUpdatedEventDetailsToUsers = async ({ eventDetails }) => {
 
     sendMail(mailMessageForUser);
 };
+
+export const sendMailToUserOnBeingPromotedToMentor = async ({
+    email,
+    userName,
+}) => {
+    const mailMessageForPromotionToMentor = {
+        from: FROM_EMAIL,
+        to: email, // Assuming this is the promoted user's email address
+        subject: `Congratulations! You've Been Promoted to Mentor`,
+
+        html: `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Welcome to Your New Mentor Role</title>
+                <style>
+                    body { font-family: Arial, sans-serif; }
+                    .container { max-width: 600px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; }
+                    .header { color: #333; }
+                    .content { margin-top: 20px; }
+                    .footer { margin-top: 40px; font-size: 12px; text-align: center; color: #aaa; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header">
+                        <h2>Congratulations on Your Promotion!</h2>
+                    </div>
+                    <div class="content">
+                        <p>Dear ${userName},</p>
+                        <p>We are thrilled to announce that you have been promoted to the role of <strong>Mentor</strong> on our platform! Your contributions and dedication have not gone unnoticed, and we believe you will bring great value in this new capacity.</p>
+                        <p>With your new role, you are now granted the ability to:</p>
+                        <ul>
+                            <li>Post articles to share your knowledge and insights.</li>
+                            <li>Organize and post events to engage with the community.</li>
+                        </ul>
+                        <p>We are excited to see how you will use these new features to contribute further to our community. Should you have any questions or need assistance, please don't hesitate to reach out.</p>
+                        <p>Thank you for being an integral part of our community. We look forward to your continued contributions and to supporting you in your new role as a Mentor.</p>
+                        <p>Warmest congratulations,</p>
+                        <p>The DevHub Team</p>
+                    </div>
+                    <div class="footer">
+                        <p>If you have any questions or need further information, please feel free to contact us at <a href="mailto:${FROM_EMAIL}">${FROM_EMAIL}</a>.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+    `,
+    };
+
+    sendMail(mailMessageForPromotionToMentor);
+};
+
+export const sendMailToUserOnDemotion = async ({ email, userName }) => {
+    const mailMessageForDemotion = {
+        from: FROM_EMAIL,
+        to: email,
+        subject: `Important Update on Your Role`,
+
+        html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Role Update Notification</title>
+            <style>
+                body { font-family: Arial, sans-serif; }
+                .container { width: 100%; max-width: 600px; margin: auto; padding: 20px; }
+                .content { margin-top: 20px; }
+                .footer { margin-top: 20px; font-size: 12px; text-align: center; color: #888; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h4>Hello ${userName},</h4>
+                <p>We want to inform you about a change in your role within our community. Due to recent activities on the platform, you have been demoted from the Mentor position to a User. This decision reflects our community guidelines and engagement expectations.</p>
+                <p>This change isn't permanent. We value your participation and encourage you to engage actively with the community. Your contributions are important, and there are opportunities to regain your Mentor status through positive contributions and active engagement.</p>
+                <p>We're here to support you in this journey and look forward to seeing your continued involvement in our community.</p>
+                <p>Warm regards, <br>The DevHub Team</p>
+                <div class="footer">
+                    Questions or need support? <a href="mailto:${FROM_EMAIL}">Contact us</a>.
+                </div>
+            </div>
+        </body>
+        </html>
+        `,
+    };
+
+    sendMail(mailMessageForDemotion);
+};

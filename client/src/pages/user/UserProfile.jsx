@@ -154,6 +154,7 @@ const UserProfile = () => {
         POSTS: <PostsTab />,
     };
 
+    
     if (isLoading) {
         return <UserProfileLoader />;
     }

@@ -4,6 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getRequest } from "../../utils";
 import { NoDataComponent, PaginationButton, ThreeDotsLoaderForTabs } from "../ui";
 import { PostCard } from "..";
+import { v4 as uuid } from "uuid";
 
 const PostsTab = () => {
     const { userID } = useParams();
@@ -66,7 +67,7 @@ const PostsTab = () => {
 
             <div className="space-y-5">
                 {posts?.map((post) => {
-                    return <PostCard post={post} key={post} />;
+                    return <PostCard post={post} key={uuid()} />;
                 })}
             </div>
 

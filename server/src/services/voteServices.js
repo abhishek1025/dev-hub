@@ -80,7 +80,7 @@ export const updateVotingStatus = async ({
     await session.endSession();
 };
 
-export const removeVote = async ({ vote, doc, user }) => {
+export const removeVote = async ({ vote, doc, voterID, authorID }) => {
     if (vote.votingStatus === "upvote") {
         doc.upVotes--;
     } else {
@@ -96,8 +96,13 @@ export const removeVote = async ({ vote, doc, user }) => {
             await doc.save({ session }),
 
             // decreasing the point of voter on removing vote
-            await User.findByIdAndUpdate(user._id, {
+            await User.findByIdAndUpdate(voterID, {
                 $inc: { points: POINTS_CRITERIA.removeVote },
+            }).session(session),
+
+            // decreasing the point of author on removing vote
+            await User.findByIdAndUpdate(authorID, {
+                $inc: { points: -POINTS_CRITERIA.upvote },
             }).session(session),
         ]);
     });

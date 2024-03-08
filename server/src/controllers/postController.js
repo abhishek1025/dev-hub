@@ -9,14 +9,12 @@ import {
 import { Follower, Post, User, Vote } from "../schemaModels/model.js";
 import ApiFeatures from "../utils/apiFeatures.js";
 import { deleteFile } from "../utils/deleteFile.js";
-import { voteServices } from "../services/index.js";
+import { updateUserRole, voteServices } from "../services/index.js";
 
 // POST /posts
 export const addPost = asyncErrorHandler(async (req, res) => {
     const postDetails = req.body.postDetails;
     const coverImg = req?.file?.filename;
-
-    console.log(postDetails, coverImg);
 
     if (!postDetails || !coverImg) {
         throwError({
@@ -359,12 +357,20 @@ export const votePost = asyncErrorHandler(async (req, res) => {
     });
 
     if (vote && vote.votingStatus === votingStatus) {
-        await voteServices.removeVote({ vote, doc: post, user });
+        await voteServices.removeVote({
+            vote,
+            doc: post,
+            voterID: user._id,
+            authorID: post.mentor.toString(),
+        });
 
         sendSuccessResponse({
             res,
             message: "Vote is Removed successfully",
         });
+
+        updateUserRole(userID, post.mentor.toString());
+
         return;
     }
 
@@ -380,6 +386,9 @@ export const votePost = asyncErrorHandler(async (req, res) => {
             res,
             message: "Vote is Updated successfully",
         });
+
+        updateUserRole(userID, post.mentor.toString());
+
         return;
     }
 
@@ -398,7 +407,7 @@ export const votePost = asyncErrorHandler(async (req, res) => {
         message: "Vote is added successfully",
     });
 
-    return;
+    updateUserRole(userID, post.mentor.toString());
 });
 
 // GET /posts/:postID/check-vote/:userID

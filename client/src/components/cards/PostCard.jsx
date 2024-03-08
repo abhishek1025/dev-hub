@@ -7,8 +7,6 @@ import { Link } from "react-router-dom";
 const PostCard = ({ post }) => {
     const { _id, title, coverImg, content, mentor, createdAt, upVotes, views } = post;
 
-    console.log(post);
-
     const [savedPost, setSavedPost] = useState(false);
 
     const handleBookmarkPost = () => {

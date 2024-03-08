@@ -594,16 +594,16 @@ const EditProfilePage = () => {
                 <div className="mt-10 space-x-8">
                     <Button
                         size="md"
-                        color="red"
                         className="rounded"
                         form="userProfileForm"
                         type="submit"
+                        color="green"
                     >
                         Update
                     </Button>
 
                     <Link to={`/profile/${userID}`}>
-                        <Button size="md" color="green" className="rounded">
+                        <Button size="md" color="red" className="rounded">
                             Cancel
                         </Button>
                     </Link>

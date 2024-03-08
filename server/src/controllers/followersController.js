@@ -7,6 +7,7 @@ import {
 } from "../helpers/index.js";
 import { Follower, User } from "../schemaModels/model.js";
 import { POINTS_CRITERIA } from "../config/config.js";
+import { updateUserRole } from "../services/index.js";
 
 // POST /users/follow
 export const followMentor = asyncErrorHandler(async (req, res) => {
@@ -89,6 +90,8 @@ export const followMentor = asyncErrorHandler(async (req, res) => {
         res,
         message: "You have successfully followed the mentor",
     });
+
+    updateUserRole(mentorID, followerID);
 });
 
 // DELETE /users/follow
@@ -150,6 +153,8 @@ export const unFollowMentor = asyncErrorHandler(async (req, res) => {
         res,
         message: "You have successfully unfollowed the mentor",
     });
+
+    updateUserRole(mentorID, followerID);
 });
 
 // GET /users/:userID/following/:mentorID

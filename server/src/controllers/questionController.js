@@ -8,6 +8,7 @@ import {
 } from "../helpers/index.js";
 import { Answer, Question, Tag, User } from "../schemaModels/model.js";
 import { ApiFeatures, countVotes } from "../utils/index.js";
+import { updateUserRole } from "../services/index.js";
 
 export const addQuestion = asyncErrorHandler(async (req, res) => {
     const { questionTitle, explanation, tags, user } = req.body;
@@ -25,13 +26,6 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
-
-    let question = new Question({
-        questionTitle,
-        explanation,
-        tags,
-        user,
-    });
 
     // Starting session for transaction
     const session = await mongoose.startSession();
@@ -52,7 +46,14 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
             });
         }
 
-        question = await question.save({ session });
+        const question = new Question({
+            questionTitle,
+            explanation,
+            tags,
+            user,
+        });
+
+        await question.save({ session });
 
         // Finds the tag by its name and inc the count by one if there is already and creates new if there is not any.
         await Promise.all(
@@ -70,9 +71,10 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        data: question,
         message: "Your question has been posted successfully.",
     });
+
+    updateUserRole(user);
 });
 
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
@@ -310,14 +312,14 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
     let results = [];
     let userIsRemovingVote = false;
 
+    const question = await Question.findById(questionID).populate({
+        path: "user",
+        select: "name",
+    });
+
     const session = await mongoose.startSession();
 
     await session.withTransaction(async () => {
-        const question = await Question.findById(questionID).populate({
-            path: "user",
-            select: "name",
-        });
-
         if (!question) {
             throwError({
                 message: "Question does not exists.",
@@ -393,6 +395,8 @@ export const voteQuestion = asyncErrorHandler(async (req, res) => {
             userIsRemovingVote ? "removed" : "recorded"
         } successfully.`,
     });
+
+    updateUserRole(userID, question.user._id);
 });
 
 export const getTopUpVotedQuestion = asyncErrorHandler(async (req, res) => {

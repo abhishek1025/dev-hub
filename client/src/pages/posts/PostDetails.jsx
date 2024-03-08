@@ -58,16 +58,17 @@ const PostDetails = () => {
     };
 
     const handleVotingPost = (_votingStatus) => async () => {
+        if (post?.mentor?._id === currentUser?._id) {
+            toast.error("You cannot upvote or downvote own post");
+            return;
+        }
+
         if (votingStatus === _votingStatus) {
             toast.success("You removed the like !!!");
             setVotingStatus("");
         } else {
             toast.success(`You ${_votingStatus} the post !!!`);
             setVotingStatus(_votingStatus);
-        }
-
-        if (post?.mentor?._id === currentUser?._id) {
-            toast.error("You cannot upvote or downvote own post");
         }
 
         if (currentUser) {

@@ -228,6 +228,12 @@ const EventForm = () => {
                 title: "Success",
                 message: res.message,
             });
+
+            if(!eventID){
+                setEventDetails(defaultEventDetails);
+                setEventImgUrl("")
+            }
+
             return;
         }
 

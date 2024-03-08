@@ -8,6 +8,7 @@ import {
 } from "../helpers/index.js";
 import { Answer, Question, User } from "../schemaModels/model.js";
 import { ApiFeatures, countVotes } from "../utils/index.js";
+import { updateUserRole } from "../services/userRoleUpdateServices.js";
 
 // POST /answers
 export const addAnswer = asyncErrorHandler(async (req, res) => {
@@ -72,6 +73,8 @@ export const addAnswer = asyncErrorHandler(async (req, res) => {
         data: answer,
         message: "Answer is posted successfully",
     });
+
+    updateUserRole(userID);
 });
 
 export const getAllAnswers = asyncErrorHandler(async (req, res) => {
@@ -172,36 +175,36 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
     let results = [];
     let userIsRemovingVote = false;
 
+    // Populate the field to check is user exists or not
+    const answer = await Answer.findById(answerID).populate({
+        path: "user",
+        select: "name",
+    });
+
+    if (!answer) {
+        throwError({
+            message: "answer does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    if (!answer.user) {
+        throwError({
+            message: "Cannot vote as answer's author does not exists.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    if (answer.user._id.toString() === userID) {
+        throwError({
+            message: "Answer's author cannot vote to his/her question",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
     const session = await mongoose.startSession();
 
     await session.withTransaction(async () => {
-        // Populate the field to check is user exists or not
-        const answer = await Answer.findById(answerID).populate({
-            path: "user",
-            select: "name",
-        });
-
-        if (!answer) {
-            throwError({
-                message: "answer does not exists.",
-                statusCode: HttpStatus.NOT_FOUND,
-            });
-        }
-
-        if (!answer.user) {
-            throwError({
-                message: "Cannot vote as answer's author does not exists.",
-                statusCode: HttpStatus.BAD_REQUEST,
-            });
-        }
-
-        if (answer.user._id.toString() === userID) {
-            throwError({
-                message: "Answer's author cannot vote to his/her question",
-                statusCode: HttpStatus.BAD_REQUEST,
-            });
-        }
-
         const userVoteIndex = answer.votes.findIndex(
             (vote) => vote.user.toString() === userID
         );
@@ -256,6 +259,8 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
             userIsRemovingVote ? "removed" : "recorded"
         } successfully.`,
     });
+
+    updateUserRole(userID, answer.user.toString());
 });
 
 export const getAnswersByQuestionID = asyncErrorHandler(async (req, res) => {

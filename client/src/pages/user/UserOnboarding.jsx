@@ -11,6 +11,7 @@ import UserAvatar from "../../assets/images/User-avatar.png";
 import ConversationImage from "../../assets/images/onboarding-page-img.svg";
 import { ButtonWithHoverEffect, Loader } from "../../components";
 import { postRequest, showNotification, useUserAuthContext } from "../../utils";
+import { Input, Option, Select } from "@material-tailwind/react";
 
 const UserOnboarding = () => {
     const { currentUser } = useUserAuthContext();
@@ -316,12 +317,13 @@ const Step2 = ({
 
             {status === "Working Professional" && (
                 <>
-                    <h1 className="text-3xl">Years of experience</h1>
-                    <div className="my-8">
-                        <input
+                    <div className="my-8 w-[300px] ">
+                        <Input
                             type="number"
-                            className="border border-black w-[300px] px-3 py-2"
+                            className="px-3 py-2"
+                            variant=""
                             value={yearsOfWorkingExperience}
+                            label="Years of experience"
                             onChange={(e) =>
                                 updateUserOnboardingInfo(
                                     "yearsOfWorkingExperience",
@@ -331,12 +333,12 @@ const Step2 = ({
                         />
                     </div>
 
-                    <h1 className="text-3xl">Profession</h1>
-                    <div className="my-8">
-                        <input
+                    <div className="my-8 w-[300px]">
+                        <Input
                             type="text"
-                            className="border border-black w-[300px] px-3 py-2"
+                            className=" px-3 py-2"
                             value={profession}
+                            label="Profession"
                             onChange={(e) =>
                                 updateUserOnboardingInfo("profession", e.target.value)
                             }
@@ -354,27 +356,28 @@ const Step3 = ({ education, updateUserOnboardingInfo }) => {
             <h1 className="text-3xl">Select higher level of education</h1>
 
             <div className="flex gap-x-5 my-8">
-                <select
-                    className="border border-black py-2 px-3"
+                <Select
+                    className=" py-2 px-3"
                     value={education}
-                    onChange={(e) => {
-                        updateUserOnboardingInfo("education", e.target.value);
+                    onChange={(value) => {
+                        updateUserOnboardingInfo("education", value);
                     }}
+                    label="Education"
                 >
-                    <option value="">Select higher level of education</option>
+                    <Option value="">Select higher level of education</Option>
 
-                    <option value="Secondary Education Examination (SEE)">
+                    <Option value="Secondary Education Examination (SEE)">
                         Secondary Education Examination (SEE)
-                    </option>
+                    </Option>
 
-                    <option value="Higher Secondary Education (Grade 11-12)">
+                    <Option value="Higher Secondary Education (Grade 11-12)">
                         Higher Secondary Education (Grade 11-12)
-                    </option>
+                    </Option>
 
-                    <option value="Bachelors Degree">Bachelors Degree</option>
+                    <Option value="Bachelors Degree">Bachelors Degree</Option>
 
-                    <option value="Masters Degree">Masters Degree</option>
-                </select>
+                    <Option value="Masters Degree">Masters Degree</Option>
+                </Select>
             </div>
         </div>
     );

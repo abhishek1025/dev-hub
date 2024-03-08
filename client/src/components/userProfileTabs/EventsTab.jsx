@@ -11,7 +11,11 @@ const EventsTab = () => {
     const [page, setPage] = useState(1);
     const LIMIT = 4;
 
-    const { data: events, isLoading } = useQuery({
+    const {
+        data: events,
+        isLoading,
+        refetch,
+    } = useQuery({
         queryKey: [page, "events", userID],
         queryFn: async ({ queryKey }) => {
             const res = await getRequest({
@@ -35,7 +39,7 @@ const EventsTab = () => {
             {/* Answers Printing */}
             <div className="space-y-8">
                 {events?.map((event) => (
-                    <EventCard event={event} key={uuid()} />
+                    <EventCard event={event} key={uuid()} refetch={refetch} />
                 ))}
             </div>
 
