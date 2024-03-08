@@ -21,12 +21,15 @@ import {
     UserProfile,
 } from "./pages";
 
-import { AppLayout, EventForm } from "./components";
+import { AppLayout, AuthorizeRoute, EventForm, ProtectedRoutes } from "./components";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useUserAuthContext } from "./utils";
 
 function App() {
+    const { currentUser } = useUserAuthContext();
+
     return (
         <>
             <ToastContainer position="bottom-right" />
@@ -37,33 +40,76 @@ function App() {
                 <Route path="onboarding" element={<UserOnboarding />} />
 
                 <Route path="/" element={<AppLayout />}>
-                    <Route path="questions/:questionID" element={<QuestionSummary />} />
+                    {/* Public routes */}
                     <Route index element={<HomePage />} />
+                    <Route path="questions/:questionID" element={<QuestionSummary />} />
                     <Route path="jobs" element={<Jobs />} />
-                    <Route path="saved-questions" element={<SavedQsCollection />} />
-                    <Route
-                        path="saved-questions/:questionID"
-                        element={<QuestionSummary />}
-                    />
-                    <Route path="ask-question" element={<AskQuestion />} />
-                    <Route path="profile/:userID" element={<UserProfile />} />
-                    <Route
-                        path="profile/:userID/question/:questionID"
-                        element={<QuestionSummary />}
-                    />
-                    <Route path="edit-profile/:userID" element={<EditProfilePage />} />
+
                     <Route path="community" element={<DeveloperDirectory />} />
 
-                    <Route path="events">
-                        <Route index element={<Events />} />
-                        <Route path="new" element={<EventForm />} />
-                        <Route path="edit/:eventID" element={<EventForm />} />
-                    </Route>
+                    {/* Private Routes */}
+                    <Route element={<ProtectedRoutes />}>
+                        <Route path="profile/:userID" element={<UserProfile />} />
+                        <Route
+                            path="profile/:userID/question/:questionID"
+                            element={<QuestionSummary />}
+                        />
+                        <Route
+                            path="edit-profile/:userID"
+                            element={<EditProfilePage />}
+                        />
 
-                    <Route path="/posts">
-                        <Route index element={<Posts />} />
-                        <Route path="new" element={<PostForm />} />
-                        <Route path=":postID" element={<PostDetails />} />
+                        <Route path="events">
+                            <Route index element={<Events />} />
+                            <Route
+                                path="new"
+                                element={
+                                    <AuthorizeRoute pathToNavigateIfNotAuthorized="/events">
+                                        <EventForm />
+                                    </AuthorizeRoute>
+                                }
+                            />
+                            <Route
+                                path="edit/:eventID"
+                                element={
+                                    <AuthorizeRoute
+                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tabs=Events`}
+                                    >
+                                        <EventForm />
+                                    </AuthorizeRoute>
+                                }
+                            />
+                        </Route>
+
+                        <Route path="ask-question" element={<AskQuestion />} />
+
+                        <Route path="saved-questions" element={<SavedQsCollection />} />
+                        <Route
+                            path="saved-questions/:questionID"
+                            element={<QuestionSummary />}
+                        />
+
+                        <Route path="/posts">
+                            <Route index element={<Posts />} />
+                            <Route
+                                path="new"
+                                element={
+                                    <AuthorizeRoute pathToNavigateIfNotAuthorized="/posts">
+                                        <PostForm />
+                                    </AuthorizeRoute>
+                                }
+                            />
+                            <Route
+                                path=":postID"
+                                element={
+                                    <AuthorizeRoute
+                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tabs=Posts`}
+                                    >
+                                        <PostDetails />
+                                    </AuthorizeRoute>
+                                }
+                            />
+                        </Route>
                     </Route>
                 </Route>
 

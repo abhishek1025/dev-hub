@@ -1,4 +1,6 @@
+import { toast } from "react-toastify";
 import { SERVER_URL } from "../config";
+import { getAuthTokenFromCookie } from "./handleCookies";
 
 export * from "./alerts";
 export * as apiHandler from "./api";
@@ -29,3 +31,16 @@ export const formatViews = (views) => {
 
     return viewsCount > 1000 ? viewsCount / 1000 : viewsCount;
 };
+
+export const showUnauthorizedAccessToast =
+    ({ navigate, path, currentUser, allowedRoles = ["mentor", "admin"] }) =>
+    () => {
+        if (allowedRoles.includes(currentUser?.role)) {
+            navigate(path);
+            return;
+        }
+
+        toast.warning("You do not have permission to access this feature.", {
+            theme: "dark",
+        });
+    };

@@ -11,19 +11,16 @@ const SIDEBAR_LINKS = [
         text: "Home",
         icon: <BiHomeAlt2 size="25px" />,
         path: "/",
-        showIfLoggedIn: false,
     },
     {
         text: "Profile",
         icon: <FiUser size="25px" />,
         path: "/profile",
-        showIfLoggedIn: true,
     },
     {
         text: "Community",
         icon: <RiCommunityLine size="25px" />,
         path: "/community",
-        showIfLoggedIn: false,
     },
     {
         text: "Collections",
@@ -41,13 +38,11 @@ const SIDEBAR_LINKS = [
         text: "Ask a Question",
         icon: <BsQuestionSquare size="25px" />,
         path: "/ask-question",
-        showIfLoggedIn: false,
     },
     {
         text: "Events",
         icon: <MdOutlineEventAvailable size="25px" />,
         path: "/events",
-        showIfLoggedIn: false,
     },
     {
         text: "Jobs",

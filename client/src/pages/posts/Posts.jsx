@@ -2,7 +2,7 @@ import { Typography } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { FiPlus } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
     ButtonWithHoverEffect,
     NoDataComponent,
@@ -12,14 +12,21 @@ import {
     PostCardLoader,
     TrendingArticlesLoader,
 } from "../../components";
-import { formatImageUrl, formatViews, getRequest, useUserAuthContext } from "../../utils";
 import { postServices } from "../../services";
+import {
+    formatImageUrl,
+    formatViews,
+    showUnauthorizedAccessToast,
+    useUserAuthContext,
+} from "../../utils";
 
 const Posts = () => {
     const { currentUser } = useUserAuthContext();
     const [page, setPage] = useState(1);
     const [trendingPostDuration, setTrendingPostDuration] = useState("weekly");
     const LIMIT = 5;
+
+    const navigate = useNavigate();
 
     const { data: posts, isLoading: isPostsFetching } = useQuery({
         queryKey: [page, currentUser?._id, "GET POSTS OF FOLLOWING MENTORS"],
@@ -104,14 +111,19 @@ const Posts = () => {
                 <section className="flex items-center justify-between">
                     <PageTitle title="Posts" />
 
-                    <Link to="new">
+                    <div>
                         <ButtonWithHoverEffect
                             className="px-7 rounded-3xl gap-x-2"
                             type="button"
+                            onClick={showUnauthorizedAccessToast({
+                                navigate,
+                                currentUser,
+                                path: "new",
+                            })}
                         >
                             <FiPlus /> NEW
                         </ButtonWithHoverEffect>
-                    </Link>
+                    </div>
                 </section>
 
                 {posts?.length === 0 && (

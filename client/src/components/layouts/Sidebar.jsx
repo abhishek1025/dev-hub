@@ -3,32 +3,20 @@ import { Tooltip } from "@material-tailwind/react";
 import { createContext, useContext, useState } from "react";
 import { CiLogin } from "react-icons/ci";
 import { LuChevronFirst, LuChevronLast } from "react-icons/lu";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { apiHandler, removeCookie, useUserAuthContext } from "../../utils";
+import { Link, NavLink } from "react-router-dom";
+import { useUserAuthContext } from "../../utils";
 
 const SidebarContext = createContext();
 
-export const Sidebar = ({ children }) => {
-    const navigate = useNavigate();
-
+export const Sidebar = ({ children, logout }) => {
     const [expanded, setExpanded] = useState(false);
 
-    const { authToken, setAuthToken, setCurrentUser, currentUser } = useUserAuthContext();
+    const { authToken, currentUser } = useUserAuthContext();
 
     const handleSidebarExansion = () => {
         if (window.screen.width >= 1100) {
             setExpanded((curr) => !curr);
         }
-    };
-
-    const logout = async () => {
-        await apiHandler.getRequest({ endpoint: "/auth/logout" });
-
-        setAuthToken(null);
-        setCurrentUser(null);
-        removeCookie();
-
-        navigate("/authentication");
     };
 
     return (
@@ -117,9 +105,7 @@ export const SidebarItem = ({ sidebarItem }) => {
     const { expanded, currentUser } = useContext(SidebarContext);
 
     return (
-        <NavLink
-            to={path === "/profile" && currentUser ? `/profile/${currentUser._id}` : path}
-        >
+        <NavLink to={path !== "/profile" ? path : `/profile/${currentUser?._id}`}>
             {({ isActive }) => (
                 <li
                     className={`

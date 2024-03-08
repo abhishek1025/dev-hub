@@ -4,9 +4,13 @@ import { RxCross2 } from "react-icons/rx";
 import { Link, NavLink } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
 import { SIDEBAR_LINKS } from "../../constants";
-
 import { GiHamburgerMenu } from "react-icons/gi";
 import { formatImageUrl, useUserAuthContext } from "../../utils";
+import { FaRegUserCircle } from "react-icons/fa";
+import { FaRegCircleUser } from "react-icons/fa6";
+import { LuUserCircle2 } from "react-icons/lu";
+import DefaultProfileImg from "../../assets/images/default-img.avif";
+import { Tooltip } from "@material-tailwind/react";
 
 const LOGO = () => (
     <Link to="/">
@@ -17,14 +21,14 @@ const LOGO = () => (
     </Link>
 );
 
-const Header = () => {
+const Header = ({ logout }) => {
     const [displayDropdown, setDisplayDropdown] = useState(false);
     const { currentUser } = useUserAuthContext();
 
     const mobileView = window.screen.width < 768;
 
     if (mobileView) {
-        return <MobileViewHeader />;
+        return <MobileViewHeader logout={logout} />;
     }
     return (
         <header className="px-8 py-3 flex items-center justify-between border-b h-[80px]">
@@ -54,7 +58,7 @@ const Header = () => {
 
             {/* Profile Section */}
             <section>
-                {currentUser && (
+                {currentUser ? (
                     <div
                         className={`w-[55px] h-[55px] rounded-full relative ${
                             displayDropdown && "outline outline-blue-500"
@@ -104,7 +108,16 @@ const Header = () => {
                             </div>
                         )}
                     </div>
+                ) : (
+                    <div className="w-[55px] h-[55px] rounded-full  ">
+                        <img
+                            src={DefaultProfileImg}
+                            alt="User"
+                            className="w-full h-full cursor-pointer rounded-full"
+                        />
+                    </div>
                 )}
+                {/* <LuUserCircle2 size={55} /> */}
             </section>
         </header>
     );
@@ -112,10 +125,11 @@ const Header = () => {
 
 export default Header;
 
-const MobileViewHeader = () => {
+const MobileViewHeader = ({ logout }) => {
     const mobMenuRef = useRef(null);
     const mobHeaderRef = useRef(null);
-    const { currentUser } = useUserAuthContext();
+
+    const { authToken, currentUser } = useUserAuthContext();
 
     const displayMenu = () => {
         if (mobMenuRef.current) {
@@ -158,7 +172,7 @@ const MobileViewHeader = () => {
                 <div className="flex flex-col h-full bg-white w-[80%] overflow-scroll py-4 px-4">
                     <div>
                         {/*  Image and Name  */}
-                        {currentUser && (
+                        {currentUser ? (
                             <>
                                 <div className="flex items-center justify-between">
                                     <img
@@ -175,15 +189,23 @@ const MobileViewHeader = () => {
                                     {currentUser.name}
                                 </p>
                             </>
+                        ) : (
+                            <div className="w-[55px] h-[55px] rounded-full  ">
+                                <img
+                                    src={DefaultProfileImg}
+                                    alt="User"
+                                    className="w-full h-full cursor-pointer rounded-full"
+                                />
+                            </div>
                         )}
                     </div>
 
-                    <ul className="flex-1 py-5">
+                    <ul className="flex-1 py-5 pb-20">
                         {SIDEBAR_LINKS.map(({ text, icon, path }) => (
                             <NavLink
                                 to={
-                                    path === "/profile" && currentUser
-                                        ? `/profile/${currentUser._id}`
+                                    path === "/profile"
+                                        ? `/profile/${currentUser?._id}`
                                         : path
                                 }
                                 key={uuid4()}
@@ -209,14 +231,24 @@ const MobileViewHeader = () => {
                                 )}
                             </NavLink>
                         ))}
-                    </ul>
 
-                    <Link to="/authentication">
-                        <div className="border-t flex items-center gap-x-4 transition-all h-[50px] hover:text-blue-700">
-                            <CiLogin size="25px" />
-                            Sign In
-                        </div>
-                    </Link>
+                        {authToken ? (
+                            <div
+                                className="border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer gap-x-4"
+                                onClick={logout}
+                            >
+                                <CiLogin size="25px" className="rotate-180" />
+                                Sign Out
+                            </div>
+                        ) : (
+                            <Link to="/authentication">
+                                <div className="border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer gap-x-4">
+                                    <CiLogin size="25px" />
+                                    Sign In
+                                </div>
+                            </Link>
+                        )}
+                    </ul>
                 </div>
             </div>
         </>

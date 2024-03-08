@@ -64,12 +64,15 @@ export const postEvent = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const user = await User.findById(eventDetails.userID);
+    const user = await User.findOne({
+        _id: eventDetails.userID,
+        role: "mentor",
+    });
 
     if (!user) {
         throwError({
             statusCode: HttpStatus.NOT_FOUND,
-            message: "User not found",
+            message: "User not found or not a mentor",
         });
     }
 

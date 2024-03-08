@@ -2,7 +2,7 @@ import { Input } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import NoDataImage from "../../assets/images/NoDataImage.png";
 import {
     ButtonWithHoverEffect,
@@ -11,13 +11,20 @@ import {
     PageTitle,
     PaginationButton,
 } from "../../components";
-import { getRequest, useDebounce } from "../../utils";
+import {
+    getRequest,
+    showUnauthorizedAccessToast,
+    useDebounce,
+    useUserAuthContext,
+} from "../../utils";
 
 const Events = () => {
     const [searchText, setSearchText] = useState("");
     const debouncedSearchTextValue = useDebounce(searchText, 1000);
     const [page, setPage] = useState(1);
     const LIMIT = 5;
+    const { currentUser } = useUserAuthContext();
+    const navigate = useNavigate();
 
     const { data: events, isLoading } = useQuery({
         queryKey: [debouncedSearchTextValue, page, "events"],
@@ -97,14 +104,17 @@ const Events = () => {
 
                     {/* Button */}
                     <div className="w-full md:w-auto">
-                        <Link to="/events/new">
-                            <ButtonWithHoverEffect
-                                className="px-7 rounded-3xl text-sm w-full md:w-40"
-                                type="button"
-                            >
-                                Post an event
-                            </ButtonWithHoverEffect>
-                        </Link>
+                        <ButtonWithHoverEffect
+                            className="px-7 rounded-3xl text-sm w-full md:w-40"
+                            type="button"
+                            onClick={showUnauthorizedAccessToast({
+                                navigate,
+                                currentUser,
+                                path: "new",
+                            })}
+                        >
+                            Post an event
+                        </ButtonWithHoverEffect>
                     </div>
                 </div>
             </div>

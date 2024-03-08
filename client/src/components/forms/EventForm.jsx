@@ -2,7 +2,7 @@ import { Breadcrumbs, Button, Input, Option, Select } from "@material-tailwind/r
 import { useEffect, useState } from "react";
 import { MdOutlineCloudUpload } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import validator from "validator";
 import {
     formatImageUrl,
@@ -10,10 +10,12 @@ import {
     patchRequest,
     postRequest,
     showNotification,
+    showUnauthorizedAccessToast,
     useUserAuthContext,
 } from "../../utils";
 import { Loader, PageTitle } from "../ui";
 import { format } from "date-fns";
+import { toast } from "react-toastify";
 
 const EventForm = () => {
     const EVENT_TYPES = [
@@ -51,6 +53,7 @@ const EventForm = () => {
     const [tag, setTag] = useState("");
     const [displayLoader, setDisplayLoader] = useState(false);
     const { currentUser } = useUserAuthContext();
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (eventID) {
@@ -229,9 +232,9 @@ const EventForm = () => {
                 message: res.message,
             });
 
-            if(!eventID){
+            if (!eventID) {
                 setEventDetails(defaultEventDetails);
-                setEventImgUrl("")
+                setEventImgUrl("");
             }
 
             return;
