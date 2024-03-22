@@ -1,12 +1,11 @@
-import { Input } from "@material-tailwind/react";
+import { Button, Input } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import InfiniteScroll from "react-infinite-scroll-component";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import NoDataImage from "../assets/images/NoDataImage.png";
 import {
     ButtonWithHoverEffect,
     NoDataComponent,
@@ -18,6 +17,10 @@ import { getRequest, useDebounce, useGetQuestions } from "../utils";
 
 const HomePage = () => {
     const [searchText, setSearchText] = useState("");
+    const [searchParams, setSearchParams] = useSearchParams("");
+    const navigate = useNavigate();
+
+    const searchParamValue = searchParams.get("filter");
 
     const debouncedSearchTextValue = useDebounce(searchText, 1000);
 
@@ -27,7 +30,7 @@ const HomePage = () => {
         fetchNextPage,
         isSuccess,
         hasNextPage,
-    } = useGetQuestions(debouncedSearchTextValue);
+    } = useGetQuestions(debouncedSearchTextValue, searchParamValue);
 
     const { isLoading: areTopQuestionsFetching, data: topQuestionResData } = useQuery({
         queryKey: ["topQuestions"],
@@ -42,36 +45,84 @@ const HomePage = () => {
         queryFn: () => getRequest({ endpoint: "/tags" }),
     });
 
+    const handleSearchParams = (params) => () => {
+        if (searchParamValue && searchParamValue === params) {
+            navigate("/");
+        } else {
+            navigate(`/?filter=${params}`);
+        }
+    };
+
     if (areQuestionsFetching || areTopQuestionsFetching || areTagsFetching) {
         return (
             <div className="flex gap-x-7 border">
-                <div className="flex-1 px-2 md:px-5 py-5 md:p-5 bg-white space-y-7">
-                    <section className="flex items-center justify-center md:justify-between">
-                        {/* <h1 className="text-3xl font-bold">All Questions</h1> */}
+                <div className="flex-1 px-2 md:px-5 py-5 md:pt-3 bg-white space-y-7">
+                    <div>
+                        <section className="flex items-center justify-center md:justify-between">
+                            {/* <h1 className="text-3xl font-bold">All Questions</h1> */}
 
-                        <PageTitle title="All Questions" />
+                            <PageTitle title="All Questions" />
 
-                        <Link to="/ask-question">
-                            <ButtonWithHoverEffect
-                                className="hidden md:block px-7 rounded-3xl"
-                                type="button"
+                            <div className="flex items-center gap-x-3 mr-3">
+                                <section className="w-full my-8">
+                                    <Input
+                                        type="text"
+                                        value={searchText}
+                                        onChange={(e) => setSearchText(e.target.value)}
+                                        icon={<FaSearch />}
+                                        label="Search Questions"
+                                    />
+                                </section>
+
+                                <Link to="/ask-question">
+                                    <ButtonWithHoverEffect
+                                        className="hidden md:block px-7 rounded-3xl text-sm w-40"
+                                        type="button"
+                                    >
+                                        Ask a Question
+                                    </ButtonWithHoverEffect>
+                                </Link>
+                            </div>
+                        </section>
+
+                        <div className="mb-6 space-x-5">
+                            <Button
+                                color="black"
+                                variant={`${
+                                    searchParamValue === "newest" ? "filled" : "outlined"
+                                }`}
+                                size="sm"
+                                onClick={handleSearchParams("newest")}
                             >
-                                Ask a question
-                            </ButtonWithHoverEffect>
-                        </Link>
-                    </section>
+                                Newest
+                            </Button>
+                            <Button
+                                color="black"
+                                variant={`${
+                                    searchParamValue === "recommended"
+                                        ? "filled"
+                                        : "outlined"
+                                }`}
+                                size="sm"
+                                onClick={handleSearchParams("recommended")}
+                            >
+                                Recommended
+                            </Button>
 
-                    {/* SearchBox */}
-                    <section className="w-full my-8">
-                        <Input
-                            type="text"
-                            value={searchText}
-                            onChange={(e) => setSearchText(e.target.value)}
-                            icon={<FaSearch />}
-                            label="Search Questions"
-                        />
-                    </section>
-
+                            <Button
+                                color="black"
+                                variant={`${
+                                    searchParamValue === "unanswered"
+                                        ? "filled"
+                                        : "outlined"
+                                }`}
+                                size="sm"
+                                onClick={handleSearchParams("unanswered")}
+                            >
+                                Unanswered
+                            </Button>
+                        </div>
+                    </div>
                     <QSkeletonLoader />
                     <QSkeletonLoader />
                     <QSkeletonLoader />
@@ -131,8 +182,8 @@ const HomePage = () => {
                                 <div>
                                     <NoDataComponent message="No questions found" />
                                 </div>
-                            ) : questions[0].data.length > 3 ? (
-                                <p style={{ textAlign: "center" }}>
+                            ) : resData.pages.length * 10 > 10 ? (
+                                <p className="text-center mt-8">
                                     <b>Yay! You have seen it all</b>
                                 </p>
                             ) : (
@@ -144,6 +195,16 @@ const HomePage = () => {
                             <h1 className="text-3xl font-bold">All Questions</h1>
 
                             <div className="flex items-center gap-x-3 mr-3">
+                                <section className="w-full my-8">
+                                    <Input
+                                        type="text"
+                                        value={searchText}
+                                        onChange={(e) => setSearchText(e.target.value)}
+                                        icon={<FaSearch />}
+                                        label="Search Questions"
+                                    />
+                                </section>
+
                                 <Link to="/ask-question">
                                     <ButtonWithHoverEffect
                                         className="hidden md:block px-7 rounded-3xl text-sm w-40"
@@ -155,15 +216,43 @@ const HomePage = () => {
                             </div>
                         </section>
 
-                        <section className="w-full my-8">
-                            <Input
-                                type="text"
-                                value={searchText}
-                                onChange={(e) => setSearchText(e.target.value)}
-                                icon={<FaSearch />}
-                                label="Search Questions"
-                            />
-                        </section>
+                        <div className="mb-6 space-x-5">
+                            <Button
+                                color="black"
+                                variant={`${
+                                    searchParamValue === "newest" ? "filled" : "outlined"
+                                }`}
+                                size="sm"
+                                onClick={handleSearchParams("newest")}
+                            >
+                                Newest
+                            </Button>
+                            <Button
+                                color="black"
+                                variant={`${
+                                    searchParamValue === "recommended"
+                                        ? "filled"
+                                        : "outlined"
+                                }`}
+                                size="sm"
+                                onClick={handleSearchParams("recommended")}
+                            >
+                                Recommended
+                            </Button>
+
+                            <Button
+                                color="black"
+                                variant={`${
+                                    searchParamValue === "unanswered"
+                                        ? "filled"
+                                        : "outlined"
+                                }`}
+                                size="sm"
+                                onClick={handleSearchParams("unanswered")}
+                            >
+                                Unanswered
+                            </Button>
+                        </div>
 
                         {questions[0].data.length !== 0 && (
                             <>

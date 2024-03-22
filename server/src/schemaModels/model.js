@@ -10,6 +10,7 @@ import tagSchema from "./schemas/tagSchema.js";
 import userProfileSchema from "./schemas/userProfileSchema.js";
 import userSchema from "./schemas/userSchema.js";
 import voteSchema from "./schemas/voteSchema.js";
+import jobSchema from "./schemas/jobSchema.js";
 
 export const User = mongoose.model("User", userSchema);
 export const UserProfile = mongoose.model("UserProfile", userProfileSchema);
@@ -28,3 +29,4 @@ export const Event = mongoose.model("Event", eventSchema);
 export const Follower = mongoose.model("Follower", followerSchema);
 export const Post = mongoose.model("Post", postSchema);
 export const Vote = mongoose.model("Vote", voteSchema);
+export const Job = mongoose.model("Job", jobSchema);

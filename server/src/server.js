@@ -8,6 +8,7 @@ import handleError from "./middlewares/globalErrorHandler.js";
 import cookieParser from "cookie-parser";
 import fs from "fs";
 import swaggerUi from "swagger-ui-express";
+import { fetchJobFromExternalAPisAndStore } from "./controllers/jobController.js";
 
 export const app = express();
 
@@ -38,4 +39,5 @@ connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Listening on port ${PORT}`);
     });
+    // fetchJobFromExternalAPisAndStore();
 });

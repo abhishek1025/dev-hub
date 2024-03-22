@@ -37,7 +37,10 @@ function App() {
                 <Route path="authentication" element={<AuthenticationPage />} />
                 <Route path="verification" element={<EmailVerificationPage />} />
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="onboarding" element={<UserOnboarding />} />
+
+                <Route element={<ProtectedRoutes />}>
+                    <Route path="onboarding" element={<UserOnboarding />} />
+                </Route>
 
                 <Route path="/" element={<AppLayout />}>
                     {/* Public routes */}
@@ -49,6 +52,8 @@ function App() {
 
                     {/* Private Routes */}
                     <Route element={<ProtectedRoutes />}>
+                        <Route path="onboarding" element={<UserOnboarding />} />
+
                         <Route path="profile/:userID" element={<UserProfile />} />
                         <Route
                             path="profile/:userID/question/:questionID"
@@ -73,7 +78,7 @@ function App() {
                                 path="edit/:eventID"
                                 element={
                                     <AuthorizeRoute
-                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tabs=Events`}
+                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tab=Events`}
                                     >
                                         <EventForm />
                                     </AuthorizeRoute>
@@ -103,7 +108,7 @@ function App() {
                                 path=":postID"
                                 element={
                                     <AuthorizeRoute
-                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tabs=Posts`}
+                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tab=Posts`}
                                     >
                                         <PostDetails />
                                     </AuthorizeRoute>

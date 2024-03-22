@@ -154,14 +154,17 @@ const UserProfile = () => {
         POSTS: <PostsTab />,
     };
 
-    
     if (isLoading) {
         return <UserProfileLoader />;
     }
 
     return (
         <>
-            <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3 relative">
+            <div
+                className={`bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3 relative ${
+                    user.role !== "mentor" && !isUserLoggedIn ? "h-full" : "h-auto"
+                }`}
+            >
                 {isUserLoggedIn && (
                     <div className="absolute right-2 top-2">
                         <Link to={`/edit-profile/${userID}`}>
@@ -359,111 +362,119 @@ const UserProfile = () => {
                     </div>
                 </div>
 
-                {/* Tabs */}
-                <div className="mt-8">
-                    {/* Web view */}
-                    <Tabs
-                        value={searchParams.get("tab") || "Questions"}
-                        className="w-[100%] hidden md:block"
-                    >
-                        <TabsHeader className="flex justify-between">
-                            <Link to="">
-                                <Tab className="cursor-pointer" value="Questions">
-                                    <div className="flex gap-x-2 items-center">
-                                        <BsQuestionCircle className="w-6 h-6" />
-                                        <span>Questions</span>
-                                    </div>
-                                </Tab>
-                            </Link>
+                {(user.role === "mentor" || isUserLoggedIn) && (
+                    <>
+                        {/* Tabs */}
+                        <div className="mt-8">
+                            {/* Web view */}
+                            <Tabs
+                                value={searchParams.get("tab") || "Questions"}
+                                className="w-[100%] hidden md:block"
+                            >
+                                <TabsHeader className="flex justify-between">
+                                    <Link to="">
+                                        <Tab className="cursor-pointer" value="Questions">
+                                            <div className="flex gap-x-2 items-center">
+                                                <BsQuestionCircle className="w-6 h-6" />
+                                                <span>Questions</span>
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Answers">
-                                <Tab className="cursor-pointer" value="Answers">
-                                    <div className="flex gap-x-2 items-center">
-                                        <MdOutlineQuestionAnswer className="w-6 h-6" />
-                                        <span>Answers</span>
-                                    </div>
-                                </Tab>
-                            </Link>
+                                    <Link to="?tab=Answers">
+                                        <Tab className="cursor-pointer" value="Answers">
+                                            <div className="flex gap-x-2 items-center">
+                                                <MdOutlineQuestionAnswer className="w-6 h-6" />
+                                                <span>Answers</span>
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Posts">
-                                <Tab className="cursor-pointer" value="Posts">
-                                    <div className="flex gap-x-2 items-center">
-                                        <MdOutlineArticle className="w-6 h-6" />
-                                        <span>Posts</span>
-                                    </div>
-                                </Tab>
-                            </Link>
+                                    <Link to="?tab=Posts">
+                                        <Tab className="cursor-pointer" value="Posts">
+                                            <div className="flex gap-x-2 items-center">
+                                                <MdOutlineArticle className="w-6 h-6" />
+                                                <span>Posts</span>
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Events">
-                                <Tab className="cursor-pointer" value="Events">
-                                    <div className="flex gap-x-2 items-center">
-                                        <MdEvent className="w-6 h-6" />
-                                        <span>Events</span>
-                                    </div>
-                                </Tab>
-                            </Link>
+                                    <Link to="?tab=Events">
+                                        <Tab className="cursor-pointer" value="Events">
+                                            <div className="flex gap-x-2 items-center">
+                                                <MdEvent className="w-6 h-6" />
+                                                <span>Events</span>
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Tags">
-                                <Tab className="cursor-pointer" value="Tags">
-                                    <div className="flex gap-x-2 items-center">
-                                        <FaTags className="w-6 h-6" />
-                                        <span>Tags</span>
-                                    </div>
-                                </Tab>
-                            </Link>
-                        </TabsHeader>
-                    </Tabs>
+                                    <Link to="?tab=Tags">
+                                        <Tab className="cursor-pointer" value="Tags">
+                                            <div className="flex gap-x-2 items-center">
+                                                <FaTags className="w-6 h-6" />
+                                                <span>Tags</span>
+                                            </div>
+                                        </Tab>
+                                    </Link>
+                                </TabsHeader>
+                            </Tabs>
 
-                    {/* For mobile view */}
-                    <Tabs value="Questions" className="w-[100%] block md:hidden">
-                        <TabsHeader className="flex justify-between">
-                            <Link to="">
-                                <Tab className="cursor-pointer" value="Questions">
-                                    <div>
-                                        <BsQuestionCircle className="w-6 h-6" />
-                                    </div>
-                                </Tab>
-                            </Link>
+                            {/* For mobile view */}
+                            <Tabs value="Questions" className="w-[100%] block md:hidden">
+                                <TabsHeader className="flex justify-between">
+                                    <Link to="">
+                                        <Tab className="cursor-pointer" value="Questions">
+                                            <div>
+                                                <BsQuestionCircle className="w-6 h-6" />
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Answers">
-                                <Tab className="cursor-pointer" value="Answers">
-                                    <div>
-                                        <MdOutlineQuestionAnswer className="w-6 h-6" />
-                                    </div>
-                                </Tab>
-                            </Link>
+                                    <Link to="?tab=Answers">
+                                        <Tab className="cursor-pointer" value="Answers">
+                                            <div>
+                                                <MdOutlineQuestionAnswer className="w-6 h-6" />
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Posts">
-                                <Tab className="cursor-pointer" value="Posts">
-                                    <div>
-                                        <MdOutlineArticle className="w-6 h-6" />
-                                    </div>
-                                </Tab>
-                            </Link>
+                                    <Link to="?tab=Posts">
+                                        <Tab className="cursor-pointer" value="Posts">
+                                            <div>
+                                                <MdOutlineArticle className="w-6 h-6" />
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Events">
-                                <Tab className="cursor-pointer" value="Events">
-                                    <div>
-                                        <MdEvent className="w-6 h-6" />
-                                    </div>
-                                </Tab>
-                            </Link>
+                                    <Link to="?tab=Events">
+                                        <Tab className="cursor-pointer" value="Events">
+                                            <div>
+                                                <MdEvent className="w-6 h-6" />
+                                            </div>
+                                        </Tab>
+                                    </Link>
 
-                            <Link to="?tab=Tags">
-                                <Tab className="cursor-pointer" value="Tags">
-                                    <div>
-                                        <FaTags className="w-6 h-6" />
-                                    </div>
-                                </Tab>
-                            </Link>
-                        </TabsHeader>
-                    </Tabs>
-                </div>
+                                    <Link to="?tab=Tags">
+                                        <Tab className="cursor-pointer" value="Tags">
+                                            <div>
+                                                <FaTags className="w-6 h-6" />
+                                            </div>
+                                        </Tab>
+                                    </Link>
+                                </TabsHeader>
+                            </Tabs>
+                        </div>
 
-                {/* Tabs body */}
-                <div className="mt-5">
-                    {TABS_BODY[searchParams.get("tab")?.toUpperCase() || "QUESTIONS"]}
-                </div>
+                        {/* Tabs body */}
+                        <div className="mt-5">
+                            {
+                                TABS_BODY[
+                                    searchParams.get("tab")?.toUpperCase() || "QUESTIONS"
+                                ]
+                            }
+                        </div>
+                    </>
+                )}
 
                 {/* Followers List */}
                 <Dialog

@@ -6,6 +6,8 @@ import { v4 as uuvid4 } from "uuid";
 
 import { Loader, NormalButton, PageTitle, TextEditor } from "../../components";
 import { showNotification, usePostQuestion, useUserAuthContext } from "../../utils";
+import { Autocomplete, TextField } from "@mui/material";
+import { allTechTackList } from "../../constants";
 
 const AskQuestion = () => {
     const { currentUser } = useUserAuthContext();
@@ -13,7 +15,8 @@ const AskQuestion = () => {
     const [questionTitle, setQuestionTitle] = useState("");
     const [explanation, setExplanation] = useState("");
     const [tags, setTags] = useState([]);
-    const [tag, setTag] = useState("");
+    const [dropDownValue, setDropDownValue] = useState("");
+    const [inputValue, setInputValue] = useState("");
 
     const [error, setError] = useState(false);
 
@@ -33,8 +36,9 @@ const AskQuestion = () => {
 
     const addTags = (e) => {
         e.preventDefault();
-        setTags((prevTag) => [...prevTag, tag]);
-        setTag("");
+        setTags((prevTag) => [...prevTag, inputValue && inputValue]);
+        setDropDownValue("");
+        setInputValue("");
     };
 
     const postQuestion = async () => {
@@ -131,12 +135,30 @@ const AskQuestion = () => {
 
                     <form onSubmit={addTags}>
                         <section className="space-y-3">
-                            <Input
+                            {/* <Input
                                 label="Tags"
                                 type="text"
                                 onChange={(e) => setTag(e.target.value)}
                                 value={tag}
                                 required
+                            /> */}
+
+                            <Autocomplete
+                                value={dropDownValue}
+                                onChange={(event, newValue) => {
+                                    setDropDownValue(newValue);
+                                }}
+                                inputValue={inputValue}
+                                onInputChange={(event, newInputValue) => {
+                                    setInputValue(newInputValue);
+                                }}
+                                disablePortal
+                                id="combo-box-demo"
+                                options={allTechTackList}
+                                renderInput={(params) => (
+                                    <TextField {...params} label="Tags" />
+                                )}
+                                size="small"
                             />
 
                             <p className="text-gray-700 text-sm">

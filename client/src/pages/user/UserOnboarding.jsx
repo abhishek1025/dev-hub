@@ -12,6 +12,8 @@ import ConversationImage from "../../assets/images/onboarding-page-img.svg";
 import { ButtonWithHoverEffect, Loader } from "../../components";
 import { postRequest, showNotification, useUserAuthContext } from "../../utils";
 import { Input, Option, Select } from "@material-tailwind/react";
+import { Autocomplete } from "@mui/material";
+import { allTechTackList } from "../../constants";
 
 const UserOnboarding = () => {
     const { currentUser } = useUserAuthContext();
@@ -518,16 +520,20 @@ const Step6 = ({
     updateUserOnboardingInfo,
 }) => {
     const { skills } = userOnboardingInfo;
-    const [skill, setSkill] = useState("");
+
+    const [dropDownValue, setDropDownValue] = useState("");
+    const [inputValue, setInputValue] = useState("");
+
     const [displayLoader, setDisplayLoader] = useState(false);
     const navigate = useNavigate();
 
     const addSkill = (e) => {
         e.preventDefault();
 
-        updateUserOnboardingInfo("skills", [...skills, skill]);
+        updateUserOnboardingInfo("skills", [...skills, inputValue && inputValue]);
 
-        setSkill("");
+        setDropDownValue("");
+        setInputValue("");
     };
 
     const deleteSkill = (skillName) => () => {
@@ -586,11 +592,26 @@ const Step6 = ({
 
                 <div className="my-8">
                     <form onSubmit={addSkill} className=" w-full ">
-                        <input
+                        {/* <input
                             className="border border-black w-full p-2 text-md"
                             placeholder="Press enter to add multiple skills...."
-                            onChange={(e) => setSkill(e.target.value)}
-                            value={skill}
+                          
+                        /> */}
+                        <Autocomplete
+                            value={dropDownValue}
+                            onChange={(event, newValue) => {
+                                setDropDownValue(newValue);
+                            }}
+                            inputValue={inputValue}
+                            onInputChange={(event, newInputValue) => {
+                                setInputValue(newInputValue);
+                            }}
+                            disablePortal
+                            id="combo-box-demo"
+                            options={allTechTackList}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Skill" />
+                            )}
                         />
                     </form>
                 </div>

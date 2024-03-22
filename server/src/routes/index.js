@@ -7,6 +7,7 @@ import answerRouter from "./answerRoutes.js";
 import savedQuestionRouter from "./savedQuestionRoutes.js";
 import eventRouter from "./eventRoutes.js";
 import postRouter from "./postRoutes.js";
+import jobRouter from "./jobRoutes.js";
 
 const apiRouter = express.Router();
 
@@ -42,6 +43,10 @@ const apiRoutes = [
     {
         router: postRouter,
         path: "/posts",
+    },
+    {
+        router: jobRouter,
+        path: "/jobs",
     },
 ];
 

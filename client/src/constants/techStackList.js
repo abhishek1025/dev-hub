@@ -43,7 +43,6 @@ const frontendFrameworks = [
     "Ember.js",
     "Next.js",
     "Nuxt.js",
-    "Gatsby",
     "Blazor",
     "Tailwind CSS",
     "Bootstrap",
@@ -133,8 +132,6 @@ const dataScienceTools = [
     "RapidMiner",
     "Tableau",
     "Power BI",
-    "SQL",
-    "MongoDB",
     "Airflow",
     "Luigi",
     "Apache Spark",
@@ -220,7 +217,7 @@ const machineLearningARVRGameDev = [
     "Godot",
 ];
 
-const staticSiteGenerators = ["Jekyll", "Hugo", "Eleventy", "Gatsby", "Next.js"];
+const staticSiteGenerators = ["Jekyll", "Hugo", "Eleventy", "Gatsby"];
 
 export const allTechTackList = [
     ...programmingLanguages,
