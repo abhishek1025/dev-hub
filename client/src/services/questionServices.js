@@ -40,7 +40,7 @@ export const postAnswer = async ({ answer, questionID, userID }) => {
 };
 
 export const voteQuestion = async ({ userID, votingStatus, questionID }) => {
-    const res = await patchRequest({
+    const res = await postRequest({
         endpoint: `/questions/${questionID}/vote`,
         data: { userID, votingStatus },
     });

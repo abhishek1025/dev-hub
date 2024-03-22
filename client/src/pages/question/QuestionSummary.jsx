@@ -26,8 +26,8 @@ import { REACT_QUERY_KEYS } from "../../constants";
 
 import {
     formatImageUrl,
-    hasUserVoted,
     showNotification,
+    useCheckVotingStatus,
     useGetAnsByQuesID,
     useGetQuestionByID,
     useHasUserSavedQuestion,
@@ -37,6 +37,7 @@ import {
 import { queryClient } from "../../main";
 import { questionServices } from "../../services";
 import { formatViews } from "../../utils/index";
+import { toast } from "react-toastify";
 
 const QuestionSummary = () => {
     /*** Constant */
@@ -60,6 +61,7 @@ const QuestionSummary = () => {
     const [page, setPage] = useState(1);
     const [displayLoader, setDisplayLoader] = useState(false);
     const viewRecordedRef = useRef(false);
+    const [votingStatus, setVotingStatus] = useState("");
 
     // --------------------------------------------------------------------
 
@@ -95,7 +97,6 @@ const QuestionSummary = () => {
         data: quesResData,
         isLoading: isQuestionLoading,
         refetch: refetchQuestion,
-        isRefetching,
     } = useGetQuestionByID(questionID);
 
     // Getting answers of the question
@@ -107,6 +108,11 @@ const QuestionSummary = () => {
 
     const { data: hasUserSavedQuesResData, refetch: refetchHasUserSavedQ } =
         useHasUserSavedQuestion(questionID, currentUser?._id);
+
+    const { data: existingVotingStatus } = useCheckVotingStatus({
+        endpoint: `/questions/${questionID}/check-vote/${currentUser?._id}`,
+        enabled: !!currentUser,
+    });
 
     // --------------------------------------------------------------------
 
@@ -128,7 +134,14 @@ const QuestionSummary = () => {
 
         // Call recordView
         recordView();
-    }, [currentUser, questionID]);
+    }, [currentUser, location.pathname, questionID]);
+
+    // UseEffect to check the voting status of user
+    useEffect(() => {
+        if (existingVotingStatus) {
+            setVotingStatus(existingVotingStatus?.votingStatus);
+        }
+    }, [existingVotingStatus]);
 
     /** Necessary functions  */
     // Func to post an answer
@@ -199,31 +212,21 @@ const QuestionSummary = () => {
             return;
         }
 
-        setDisplayLoader(true);
+        if (votingStatus === newVotingStatus) {
+            toast.success("You removed the like !!!");
+            setVotingStatus("");
+        } else {
+            toast.success(`You ${newVotingStatus} the post !!!`);
+            setVotingStatus(newVotingStatus);
+        }
 
-        const res = await questionServices.voteQuestion({
+        await questionServices.voteQuestion({
             userID: currentUser._id,
             votingStatus: newVotingStatus,
             questionID,
         });
 
-        setDisplayLoader(false);
-
-        if (res.ok) {
-            showNotification({
-                icon: "success",
-                title: "Success!",
-                message: res.message,
-            });
-            refetchQuestion();
-            return;
-        }
-
-        showNotification({
-            icon: "error",
-            title: "Error!",
-            message: res.message,
-        });
+        refetchQuestion();
     };
 
     // Func to filter answers
@@ -299,15 +302,12 @@ const QuestionSummary = () => {
         questionTitle,
         explanation,
         user,
-        votes,
         upVotes,
         downVotes,
         createdAt,
         answerCount,
         views,
     } = question;
-
-    const votingStatus = hasUserVoted(votes, currentUser?._id);
 
     const { hasUserSavedQuestion } = hasUserSavedQuesResData?.data || {};
 

@@ -2,7 +2,14 @@ import React, { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { getRequest, useDebounce } from "../utils";
 import { Input, Option, Select } from "@material-tailwind/react";
-import { JobCard, Loader, PageTitle, PaginationButton } from "../components";
+import {
+    JobCard,
+    JobCardLoader,
+    Loader,
+    PageTitle,
+    PaginationButton,
+    PostCardLoader,
+} from "../components";
 import { useQuery } from "@tanstack/react-query";
 import { v4 as uuid } from "uuid";
 
@@ -39,7 +46,54 @@ const Jobs = () => {
     });
 
     if (isLoading || isCategoriesAndJobTypesLoading) {
-        return <Loader />;
+        return (
+            <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3">
+                <div className="flex flex-col lg:flex-row items-center justify-between gap-y-4 md:gap-y-0">
+                    <div>
+                        <PageTitle title="Jobs" />
+                    </div>
+
+                    <div className="flex justify-center gap-y-4 gap-x-5 mt-3 lg:mt-0 flex-col lg:flex-row w-full lg:w-auto">
+                        <div className="w-full">
+                            {/* Jobs Type Drop Down */}
+                            <Select label="Job Type" key={uuid()}>
+                                <Option>
+                                    {filterByJobType ? filterByJobType : "All"}
+                                </Option>
+                            </Select>
+                        </div>
+
+                        <div className="w-full">
+                            {/* Jobs Type Drop Down */}
+                            <Select label="Category" key={uuid()}>
+                                <Option>{jobCategory ? jobCategory : "All"}</Option>
+                            </Select>
+                        </div>
+
+                        <div className="w-full lg:w-[300px]">
+                            <Input
+                                type="text"
+                                value={searchText}
+                                onChange={(e) => {
+                                    setSearchText(e.target.value);
+                                    setPage(1);
+                                }}
+                                icon={<FaSearch />}
+                                label="Search Events"
+                                className="w-full"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="my-5 grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-8">
+                    <JobCardLoader />
+                    <JobCardLoader />
+                    <JobCardLoader />
+                    <JobCardLoader />
+                </div>
+            </div>
+        );
     }
 
     return (

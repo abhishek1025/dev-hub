@@ -5,10 +5,17 @@ import {
     Tabs,
     TabsBody,
     TabPanel,
+    Typography,
 } from "@material-tailwind/react";
+import { AiFillDollarCircle } from "react-icons/ai";
 import { BsQuestionCircle } from "react-icons/bs";
-import { FaTags } from "react-icons/fa";
-import { MdEvent, MdOutlineArticle, MdOutlineQuestionAnswer } from "react-icons/md";
+import { FaClock, FaTags } from "react-icons/fa";
+import {
+    MdArrowOutward,
+    MdEvent,
+    MdOutlineArticle,
+    MdOutlineQuestionAnswer,
+} from "react-icons/md";
 import Skeleton, { SkeletonTheme } from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -502,6 +509,45 @@ export const PostDetailsLoader = () => {
 
                 <div className="h-[350px] mt-8">
                     <Skeleton height="100%" />
+                </div>
+            </div>
+        </SkeletonTheme>
+    );
+};
+
+export const JobCardLoader = () => {
+    return (
+        <SkeletonTheme baseColor="#c6c8cc">
+            <div className="border py-4 px-3">
+                <div className="flex gap-x-5">
+                    <div className="flex-1">
+                        <div className="h-[40px]">
+                            <Skeleton height="100%" />
+                        </div>
+                        <div className="h-[20px] mt-2 w-[100px]">
+                            <Skeleton height="100%" />
+                        </div>
+
+                        <div className="h-[100px] my-5">
+                            <Skeleton height="100%" />
+                        </div>
+
+                        <div className="flex md:items-center flex-col md:flex-row gap-4 justify-between mt-4 md:mt-0 ">
+                            <div className="flex items-center gap-x-5 h-[40px] ">
+                                <div className="w-full md:w-[35%] h-full">
+                                    <Skeleton height="100%" />
+                                </div>
+
+                                <div className="w-full md:w-[35%] h-full">
+                                    <Skeleton height="100%" />
+                                </div>
+                            </div>
+
+                            <div className="md:w-[23%] h-[40px]">
+                                <Skeleton height="100%" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </SkeletonTheme>

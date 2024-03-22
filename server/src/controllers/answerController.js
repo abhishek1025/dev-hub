@@ -6,9 +6,10 @@ import {
     sendSuccessResponse,
     throwError,
 } from "../helpers/index.js";
-import { Answer, Question, User } from "../schemaModels/model.js";
+import { Answer, Question, User, Vote } from "../schemaModels/model.js";
 import { ApiFeatures, countVotes } from "../utils/index.js";
 import { updateUserRole } from "../services/userRoleUpdateServices.js";
+import { voteServices } from "../services/index.js";
 
 // POST /answers
 export const addAnswer = asyncErrorHandler(async (req, res) => {
@@ -77,6 +78,7 @@ export const addAnswer = asyncErrorHandler(async (req, res) => {
     updateUserRole(userID);
 });
 
+// GET /answers
 export const getAllAnswers = asyncErrorHandler(async (req, res) => {
     const answers = await Answer.find().populate({
         path: "user",
@@ -90,6 +92,7 @@ export const getAllAnswers = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// DELETE /answers/:answerID
 export const deleteAnswer = asyncErrorHandler(async (req, res) => {
     const answerID = req.params.answerID;
 
@@ -156,6 +159,7 @@ export const getAnswerByUserID = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// POST /answers/:answerID/vote
 export const voteAnswer = asyncErrorHandler(async (req, res) => {
     const answerID = req.params.answerID;
     const { userID, votingStatus } = await req.body;
@@ -172,14 +176,10 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    let results = [];
-    let userIsRemovingVote = false;
-
-    // Populate the field to check is user exists or not
-    const answer = await Answer.findById(answerID).populate({
-        path: "user",
-        select: "name",
-    });
+    const [answer, user] = await Promise.all([
+        await Answer.findById(answerID),
+        await User.findById(userID),
+    ]);
 
     if (!answer) {
         throwError({
@@ -188,79 +188,116 @@ export const voteAnswer = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    if (!answer || !user) {
+        throwError({
+            message: "Answer or User does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
     if (!answer.user) {
         throwError({
-            message: "Cannot vote as answer's author does not exists.",
+            message: "Cannot vote as Answer's author does not exists.",
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
 
-    if (answer.user._id.toString() === userID) {
+    if (answer.user.toString() === userID) {
         throwError({
             message: "Answer's author cannot vote to his/her question",
             statusCode: HttpStatus.BAD_REQUEST,
         });
     }
 
-    const session = await mongoose.startSession();
-
-    await session.withTransaction(async () => {
-        const userVoteIndex = answer.votes.findIndex(
-            (vote) => vote.user.toString() === userID
-        );
-
-        if (userVoteIndex === -1) {
-            answer.votes.push({ votingStatus, user: userID });
-        } else {
-            userIsRemovingVote =
-                answer.votes[userVoteIndex].votingStatus === votingStatus;
-            /**
-             * If user has upvote --> downvote and vice versa
-             * if user has upvote or downvote and new voting status is same as previous then it will remove the voting status
-             */
-            answer.votes[userVoteIndex].votingStatus = userIsRemovingVote
-                ? ""
-                : votingStatus;
-        }
-
-        // Counting upVotes and downVotes
-        const votesCount = countVotes(answer.votes);
-        answer.upVotes = votesCount.upVotes;
-        answer.downVotes = votesCount.downVotes;
-
-        results = await Promise.all([
-            answer.save({ session }),
-            // Increasing or decreasing the point of author
-            User.findByIdAndUpdate(answer.user, {
-                $inc: {
-                    points: userIsRemovingVote
-                        ? -POINTS_CRITERIA[votingStatus]
-                        : POINTS_CRITERIA[votingStatus],
-                },
-            }).session(session),
-
-            // Increasing or decreasing the point of voter
-            User.findByIdAndUpdate(userID, {
-                $inc: {
-                    points: userIsRemovingVote
-                        ? POINTS_CRITERIA.removeVote
-                        : POINTS_CRITERIA.vote,
-                },
-            }).session(session),
-        ]);
+    const vote = await Vote.findOne({
+        user: userID,
+        docID: answerID,
+        doc: "Answer",
     });
 
-    await session.endSession();
+    if (vote && vote.votingStatus === votingStatus) {
+        await voteServices.removeVote({
+            vote,
+            doc: answer,
+            voterID: user._id,
+            authorID: answer.user.toString(),
+        });
+
+        sendSuccessResponse({
+            res,
+            message: "Vote is Removed successfully",
+        });
+
+        updateUserRole(userID, answer.user.toString());
+
+        return;
+    }
+
+    if (vote) {
+        await voteServices.updateVotingStatus({
+            vote,
+            votingStatus,
+            doc: answer,
+            voterID: user._id,
+            authorID: answer.user.toString(),
+        });
+
+        sendSuccessResponse({
+            res,
+            message: "Vote is Updated successfully",
+        });
+
+        updateUserRole(userID, answer.user.toString());
+
+        return;
+    }
+
+    await voteServices.createVote({
+        doc: answer,
+        docName: "Answer",
+        docID: answerID,
+        user,
+        answer,
+        votingStatus,
+        authorID: answer.user.toString(),
+    });
 
     sendSuccessResponse({
         res,
-        data: results[0],
-        message: `Your vote has been ${
-            userIsRemovingVote ? "removed" : "recorded"
-        } successfully.`,
+        message: "Vote is added successfully",
     });
 
     updateUserRole(userID, answer.user.toString());
+});
+
+// GET /answers/:answerID/check-vote/:userID
+export const checkVotingStatus = asyncErrorHandler(async (req, res) => {
+    const { answerID, userID } = req.params;
+
+    if (
+        !mongoose.isValidObjectId(answerID) ||
+        !mongoose.isValidObjectId(userID)
+    ) {
+        throwError({
+            message: "Invalid Answer ID or User ID",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    const vote = await Vote.findOne({
+        user: userID,
+        docID: answerID,
+        doc: "Answer",
+    });
+
+    sendSuccessResponse({
+        res,
+        data: {
+            hasVoted: !!vote,
+            votingStatus: vote?.votingStatus,
+        },
+        message: "Voting status checked",
+    });
 });
 
 export const getAnswersByQuestionID = asyncErrorHandler(async (req, res) => {

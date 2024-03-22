@@ -7,63 +7,59 @@ import rehypeRaw from "rehype-raw";
 
 import {
     formatImageUrl,
-    hasUserVoted,
+    postRequest,
     showNotification,
-    useSubmitVote,
-    useUserAuthContext,
+    useUserAuthContext
 } from "../../utils";
 
-import { Loader } from "../../components";
+import { useState } from "react";
+import { toast } from "react-toastify";
 
 const AnswerCard = ({ answer, refetch }) => {
-    const {
-        _id: answerID,
-        ansExplanation,
-        user,
-        upVotes,
-        downVotes,
-        votes,
-        createdAt,
-    } = answer;
+    const [votingStatus, setVotingStatus] = useState();
+
+    const { _id: answerID, ansExplanation, user, upVotes, downVotes, createdAt } = answer;
 
     const { currentUser } = useUserAuthContext();
 
-    const votingStatus = hasUserVoted(votes, currentUser?._id);
-
-    const { mutate: submitVote, isPending } = useSubmitVote(
-        `/answers/${answerID}/vote`,
-        refetch
-    );
-
-    const voteAnswer = (newVotingStatus) => async () => {
+    const handleVoteAns = (newVotingStatus) => async () => {
         if (!currentUser) {
             showNotification({
                 icon: "error",
                 title: "Error!",
-                message: "You must be logged in to vote the answer.",
+                message: "You must be logged in to vote the Question.",
             });
             return;
         }
 
-        if (currentUser._id === user._id) {
+        if (currentUser._id === answer?.user?._id) {
             showNotification({
                 icon: "error",
                 title: "Error!",
-                message: "The user cannot vote his/her own answer.",
+                message: "The user cannot vote his/her own Question.",
             });
 
             return;
         }
 
-        await submitVote({
-            userID: currentUser._id,
-            votingStatus: newVotingStatus,
+        if (votingStatus === newVotingStatus) {
+            toast.success("You removed the like !!!");
+            setVotingStatus("");
+        } else {
+            toast.success(`You ${newVotingStatus} the post !!!`);
+            setVotingStatus(newVotingStatus);
+        }
+
+        await postRequest({
+            endpoint: `/answers/${answerID}/vote`,
+            data: { votingStatus: newVotingStatus, userID: currentUser._id },
         });
+
+        refetch();
     };
 
     return (
         <>
-            {isPending && <Loader />}
             <div className="py-8 space-y-8 overflow-auto">
                 <div>
                     {/* User name and answer votes */}
@@ -87,12 +83,12 @@ const AnswerCard = ({ answer, refetch }) => {
                                 {votingStatus === "upvote" ? (
                                     <AiFillLike
                                         className="text-blue-700 text-2xl cursor-pointer"
-                                        onClick={voteAnswer("upvote")}
+                                        onClick={handleVoteAns("upvote")}
                                     />
                                 ) : (
                                     <AiOutlineLike
                                         className="text-blue-400 text-2xl cursor-pointer"
-                                        onClick={voteAnswer("upvote")}
+                                        onClick={handleVoteAns("upvote")}
                                     />
                                 )}
 
@@ -106,12 +102,12 @@ const AnswerCard = ({ answer, refetch }) => {
                                 {votingStatus === "downvote" ? (
                                     <AiFillLike
                                         className="text-blue-700 text-2xl cursor-pointer rotate-180"
-                                        onClick={voteAnswer("downvote")}
+                                        onClick={handleVoteAns("downvote")}
                                     />
                                 ) : (
                                     <AiOutlineLike
                                         className="text-blue-400 text-2xl cursor-pointer rotate-180"
-                                        onClick={voteAnswer("downvote")}
+                                        onClick={handleVoteAns("downvote")}
                                     />
                                 )}
                                 <p className="text-xs px-2 py-1 rounded bg-blue-100">
@@ -132,11 +128,6 @@ const AnswerCard = ({ answer, refetch }) => {
 
                 {/* Question's answr */}
                 <div className="text-justify space-y-4 overflow-x-auto">
-                    {/* <div
-                    className="unreset"
-                    dangerouslySetInnerHTML={{ __html: ans }}
-                ></div> */}
-
                     <div className="unreset">
                         <Markdown rehypePlugins={[rehypeRaw]}>{ansExplanation}</Markdown>
                     </div>

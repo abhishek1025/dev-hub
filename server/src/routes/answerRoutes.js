@@ -6,6 +6,7 @@ import {
     getAnswerByUserID,
     voteAnswer,
     getAnswersByQuestionID,
+    checkVotingStatus,
 } from "../controllers/answerController.js";
 
 const answerRouter = new Router();
@@ -14,10 +15,12 @@ answerRouter.route("/").get(getAllAnswers).post(addAnswer).patch().delete();
 
 answerRouter.route("/:answerID").get().post().patch().delete(deleteAnswer);
 
-answerRouter.route("/:answerID/vote").get().post().patch(voteAnswer).delete();
+answerRouter.route("/:answerID/vote").get().post(voteAnswer).patch().delete();
 
 answerRouter.route("/question/:questionID").get(getAnswersByQuestionID);
 
 answerRouter.route("/user/:userID").get(getAnswerByUserID);
+
+answerRouter.route("/:answerID/user/:userID").get(checkVotingStatus);
 
 export default answerRouter;

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
     addQuestion,
+    checkVotingStatus,
     deleteQuestion,
     getAllQuestions,
     getQuestionByID,
@@ -30,7 +31,9 @@ questionRouter
     .route("/:questionID/change-status")
     .patch(updateTheQuestionStatus);
 
-questionRouter.route("/:questionID/vote").patch(voteQuestion);
+questionRouter.route("/:questionID/vote").post(voteQuestion);
+
+questionRouter.route("/:questionID/check-vote/:userID").get(checkVotingStatus);
 
 questionRouter
     .route("/:questionID")
