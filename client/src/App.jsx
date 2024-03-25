@@ -4,6 +4,7 @@ import "./App.scss";
 import {
     AskQuestion,
     AuthenticationPage,
+    Bookmarks,
     DeveloperDirectory,
     EditProfilePage,
     EmailVerificationPage,
@@ -16,7 +17,6 @@ import {
     PostForm,
     Posts,
     QuestionSummary,
-    SavedQsCollection,
     UserOnboarding,
     UserProfile,
 } from "./pages";
@@ -54,15 +54,25 @@ function App() {
                     <Route element={<ProtectedRoutes />}>
                         <Route path="onboarding" element={<UserOnboarding />} />
 
-                        <Route path="profile/:userID" element={<UserProfile />} />
-                        <Route
-                            path="profile/:userID/question/:questionID"
-                            element={<QuestionSummary />}
-                        />
                         <Route
                             path="edit-profile/:userID"
                             element={<EditProfilePage />}
                         />
+
+                        <Route path="/profile">
+                            <Route path=":userID" element={<UserProfile />} />
+
+                            <Route path=":userID/edit" element={<EditProfilePage />} />
+
+                            <Route
+                                path=":userID/questions/:questionID"
+                                element={<QuestionSummary />}
+                            />
+                            <Route
+                                path=":userID/posts/:postID"
+                                element={<PostDetails />}
+                            />
+                        </Route>
 
                         <Route path="events">
                             <Route index element={<Events />} />
@@ -88,29 +98,26 @@ function App() {
 
                         <Route path="ask-question" element={<AskQuestion />} />
 
-                        <Route path="saved-questions" element={<SavedQsCollection />} />
-                        <Route
-                            path="saved-questions/:questionID"
-                            element={<QuestionSummary />}
-                        />
+                        <Route path="bookmarks">
+                            <Route index element={<Bookmarks />} />
+                            <Route
+                                path="questions/:questionID"
+                                element={<QuestionSummary />}
+                            />
+                            <Route
+                                path="posts/:postID"
+                                element={<PostDetails />}
+                            />
+                        </Route>
 
                         <Route path="/posts">
                             <Route index element={<Posts />} />
+                            <Route path=":postID" element={<PostDetails />} />
                             <Route
                                 path="new"
                                 element={
                                     <AuthorizeRoute pathToNavigateIfNotAuthorized="/posts">
                                         <PostForm />
-                                    </AuthorizeRoute>
-                                }
-                            />
-                            <Route
-                                path=":postID"
-                                element={
-                                    <AuthorizeRoute
-                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tab=Posts`}
-                                    >
-                                        <PostDetails />
                                     </AuthorizeRoute>
                                 }
                             />

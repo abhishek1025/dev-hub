@@ -76,8 +76,6 @@ export const removeSavedQuestion = asyncErrorHandler(async (req, res) => {
         question: questionID,
     });
 
-    console.log(savedQuestion);
-
     if (!savedQuestion) {
         throwError({
             statusCode: HttpStatus.NOT_FOUND,
@@ -129,7 +127,7 @@ export const getSavedQuestionByUserID = asyncErrorHandler(async (req, res) => {
     let savedQuestions = await SavedQuestion.find({
         user: userID,
     }).populate({
-        path: "question", // Select only the fields you need
+        path: "question",
         match: {
             questionTitle: { $regex: new RegExp(searchStr, "i") },
         },

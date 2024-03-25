@@ -167,7 +167,7 @@ const UserProfile = () => {
             >
                 {isUserLoggedIn && (
                     <div className="absolute right-2 top-2">
-                        <Link to={`/edit-profile/${userID}`}>
+                        <Link to={`/profile/${userID}/edit`}>
                             <Button color="green" size="sm">
                                 Edit Profile
                             </Button>

@@ -24,15 +24,6 @@ const answerSchema = new Schema(
             type: Number,
             default: 0,
         },
-        votes: [
-            {
-                votingStatus: String,
-                user: {
-                    type: Schema.Types.ObjectId,
-                    ref: "User",
-                },
-            },
-        ],
     },
     {
         timestamps: true,

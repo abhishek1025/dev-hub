@@ -1,22 +1,37 @@
 import { Breadcrumbs } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { AiFillLike, AiOutlineLike } from "react-icons/ai";
 import { BsBookmarkCheckFill, BsBookmarkPlus } from "react-icons/bs";
 import { Link, useParams } from "react-router-dom";
-import { toast } from "react-toastify";
 import { PostDetailsLoader } from "../../components";
 import { postServices } from "../../services";
-import { votePost } from "../../services/voteServices";
-import { formatImageUrl, useCheckVotingStatus, useUserAuthContext } from "../../utils";
+import {
+    formatImageUrl,
+    useBookmark,
+    useCheckBookmark,
+    useCheckVotingStatus,
+    useSubmitVote,
+    useUserAuthContext,
+} from "../../utils";
 
 const PostDetails = () => {
-    const { postID } = useParams();
-    const [savedPost, setSavedPost] = useState(false);
-    const [votingStatus, setVotingStatus] = useState("");
+    const { postID, userID } = useParams();
+
     const { currentUser } = useUserAuthContext();
     const viewRecordedRef = useRef(false);
+
+    const { isBookmarked, setIsBookmarked, handleBookmark, removeBookmark } = useBookmark(
+        {
+            docType: "post",
+        }
+    );
+
+    const { data: bookmarkStatus } = useCheckBookmark({
+        docID: postID,
+        setIsBookmarked,
+    });
 
     const {
         data: post,
@@ -28,15 +43,13 @@ const PostDetails = () => {
         queryFn: postServices.getPostByID(postID),
     });
 
+    const { votingStatus, setVotingStatus, submitVote } =
+        useSubmitVote(refetchPostDetails);
+
     const { data: existingVotingStatus } = useCheckVotingStatus({
         endpoint: `/posts/${postID}/check-vote/${currentUser?._id}`,
+        setVotingStatus,
     });
-
-    useEffect(() => {
-        if (existingVotingStatus) {
-            setVotingStatus(existingVotingStatus?.votingStatus);
-        }
-    }, [existingVotingStatus]);
 
     useEffect(() => {
         // Function to record views
@@ -52,43 +65,33 @@ const PostDetails = () => {
         recordView();
     }, [currentUser, postID]);
 
-    const handleBookmarkPost = () => {
-        toast.success(`You ${savedPost ? "removed" : "saved"} the post !!!`);
-        setSavedPost(!savedPost);
-    };
-
-    const handleVotingPost = (_votingStatus) => async () => {
-        if (post?.mentor?._id === currentUser?._id) {
-            toast.error("You cannot upvote or downvote own post");
-            return;
-        }
-
-        if (votingStatus === _votingStatus) {
-            toast.success("You removed the like !!!");
-            setVotingStatus("");
-        } else {
-            toast.success(`You ${_votingStatus} the post !!!`);
-            setVotingStatus(_votingStatus);
-        }
-
-        if (currentUser) {
-            await votePost({
-                postID,
-                userID: currentUser?._id,
-                votingStatus: _votingStatus,
-            });
-
-            refetchPostDetails();
-        }
+    const BREAD_CRUMBS = {
+        posts: (
+            <Breadcrumbs className="bg-white">
+                <Link to="/">Post</Link>
+                <span>Post Details</span>
+            </Breadcrumbs>
+        ),
+        bookmarks: (
+            <Breadcrumbs className="bg-white">
+                <Link to="/bookmarks">Bookmarks</Link>
+                <Link to="/bookmarks?tab=posts">Posts</Link>
+                <span>Post Details</span>
+            </Breadcrumbs>
+        ),
+        profile: (
+            <Breadcrumbs className="bg-white">
+                <Link to={`/profile/${userID}`}>Profile</Link>
+                <Link to={`/profile/${userID}?tab=Posts`}>Posts</Link>
+                <span>Post Details</span>
+            </Breadcrumbs>
+        ),
     };
 
     return (
         <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3">
             {/* Breadcrumbs */}
-            <Breadcrumbs className="bg-white">
-                <Link to="/posts">Posts</Link>
-                <span>Post Details</span>
-            </Breadcrumbs>
+            {BREAD_CRUMBS[location.pathname.split("/")[1]]}
 
             {isLoading && <PostDetailsLoader />}
 
@@ -126,19 +129,26 @@ const PostDetails = () => {
                         <div className="flex gap-x-5 items-center">
                             {/* Upvote */}
                             <div className="flex items-center gap-x-1">
-                                {votingStatus === "upvote" ? (
-                                    <AiFillLike
-                                        className="text-black cursor-pointer"
-                                        size={25}
-                                        onClick={handleVotingPost("upvote")}
-                                    />
-                                ) : (
-                                    <AiOutlineLike
-                                        className="text-black cursor-pointer"
-                                        size={25}
-                                        onClick={handleVotingPost("upvote")}
-                                    />
-                                )}
+                                <button
+                                    onClick={submitVote({
+                                        docType: "post",
+                                        docID: postID,
+                                        newVotingStatus: "upvote",
+                                        docAuthorID: post?.mentor?._id,
+                                    })}
+                                >
+                                    {votingStatus === "upvote" ? (
+                                        <AiFillLike
+                                            className="text-black cursor-pointer"
+                                            size={25}
+                                        />
+                                    ) : (
+                                        <AiOutlineLike
+                                            className="text-black cursor-pointer"
+                                            size={25}
+                                        />
+                                    )}
+                                </button>
                                 <p className="text-xs px-2 py-1 rounded bg-gray-300">
                                     {post?.upVotes}
                                 </p>
@@ -146,19 +156,26 @@ const PostDetails = () => {
 
                             {/* Downvote */}
                             <div className="flex items-center gap-x-1">
-                                {votingStatus === "downvote" ? (
-                                    <AiFillLike
-                                        className="text-black cursor-pointer rotate-180"
-                                        size={25}
-                                        onClick={handleVotingPost("downvote")}
-                                    />
-                                ) : (
-                                    <AiOutlineLike
-                                        className="text-black cursor-pointer rotate-180"
-                                        size={25}
-                                        onClick={handleVotingPost("downvote")}
-                                    />
-                                )}
+                                <button
+                                    onClick={submitVote({
+                                        docType: "post",
+                                        docID: postID,
+                                        newVotingStatus: "downvote",
+                                        docAuthorID: post?.mentor?._id,
+                                    })}
+                                >
+                                    {votingStatus === "downvote" ? (
+                                        <AiFillLike
+                                            className="text-black cursor-pointer rotate-180"
+                                            size={25}
+                                        />
+                                    ) : (
+                                        <AiOutlineLike
+                                            className="text-black cursor-pointer rotate-180"
+                                            size={25}
+                                        />
+                                    )}
+                                </button>
                                 <p className="text-xs px-2 py-1 rounded bg-gray-300">
                                     {post?.downVotes}
                                 </p>
@@ -166,16 +183,25 @@ const PostDetails = () => {
                         </div>
 
                         <div className="flex items-center justify-center">
-                            <button
-                                className="cursor-pointer"
-                                onClick={handleBookmarkPost}
-                            >
-                                {savedPost ? (
+                            {isBookmarked ? (
+                                <button
+                                    className="cursor-pointer"
+                                    onClick={() => {
+                                        removeBookmark({ docID: postID });
+                                    }}
+                                >
                                     <BsBookmarkCheckFill size={25} />
-                                ) : (
+                                </button>
+                            ) : (
+                                <button
+                                    className="cursor-pointer"
+                                    onClick={() => {
+                                        handleBookmark({ docID: postID });
+                                    }}
+                                >
                                     <BsBookmarkPlus size={25} />
-                                )}
-                            </button>
+                                </button>
+                            )}
                         </div>
                     </div>
 

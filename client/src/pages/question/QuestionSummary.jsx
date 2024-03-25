@@ -9,7 +9,7 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import rehypeRaw from "rehype-raw";
 
 import { AiFillLike, AiOutlineClockCircle, AiOutlineLike } from "react-icons/ai";
-import { BsBookmarkCheck, BsFillBookmarkCheckFill } from "react-icons/bs";
+import { BsBookmarkCheckFill, BsBookmarkPlus } from "react-icons/bs";
 import { FaRegCommentDots } from "react-icons/fa";
 import { HiOutlineEye } from "react-icons/hi";
 
@@ -22,22 +22,20 @@ import {
     TextEditor,
 } from "../../components";
 
-import { REACT_QUERY_KEYS } from "../../constants";
-
 import {
     formatImageUrl,
     showNotification,
+    useBookmark,
+    useCheckBookmark,
     useCheckVotingStatus,
     useGetAnsByQuesID,
     useGetQuestionByID,
-    useHasUserSavedQuestion,
+    useSubmitVote,
     useUserAuthContext,
 } from "../../utils";
 
-import { queryClient } from "../../main";
 import { questionServices } from "../../services";
 import { formatViews } from "../../utils/index";
-import { toast } from "react-toastify";
 
 const QuestionSummary = () => {
     /*** Constant */
@@ -61,7 +59,6 @@ const QuestionSummary = () => {
     const [page, setPage] = useState(1);
     const [displayLoader, setDisplayLoader] = useState(false);
     const viewRecordedRef = useRef(false);
-    const [votingStatus, setVotingStatus] = useState("");
 
     // --------------------------------------------------------------------
 
@@ -106,12 +103,22 @@ const QuestionSummary = () => {
         refetch: refetchAns,
     } = useGetAnsByQuesID(questionID, page, sortBy, LIMIT);
 
-    const { data: hasUserSavedQuesResData, refetch: refetchHasUserSavedQ } =
-        useHasUserSavedQuestion(questionID, currentUser?._id);
+    const { isBookmarked, setIsBookmarked, handleBookmark, removeBookmark } = useBookmark(
+        {
+            docType: "question",
+        }
+    );
+
+    const { data: bookmarkStatus } = useCheckBookmark({
+        docID: questionID,
+        setIsBookmarked,
+    });
+
+    const { votingStatus, setVotingStatus, submitVote } = useSubmitVote(refetchQuestion);
 
     const { data: existingVotingStatus } = useCheckVotingStatus({
         endpoint: `/questions/${questionID}/check-vote/${currentUser?._id}`,
-        enabled: !!currentUser,
+        setVotingStatus,
     });
 
     // --------------------------------------------------------------------
@@ -135,13 +142,6 @@ const QuestionSummary = () => {
         // Call recordView
         recordView();
     }, [currentUser, location.pathname, questionID]);
-
-    // UseEffect to check the voting status of user
-    useEffect(() => {
-        if (existingVotingStatus) {
-            setVotingStatus(existingVotingStatus?.votingStatus);
-        }
-    }, [existingVotingStatus]);
 
     /** Necessary functions  */
     // Func to post an answer
@@ -191,44 +191,6 @@ const QuestionSummary = () => {
         });
     };
 
-    // Func to vote the question
-    const handleVoteQuestion = (newVotingStatus, questionAuthorUserID) => async () => {
-        if (!currentUser) {
-            showNotification({
-                icon: "error",
-                title: "Error!",
-                message: "You must be logged in to vote the Question.",
-            });
-            return;
-        }
-
-        if (currentUser._id === questionAuthorUserID) {
-            showNotification({
-                icon: "error",
-                title: "Error!",
-                message: "The user cannot vote his/her own Question.",
-            });
-
-            return;
-        }
-
-        if (votingStatus === newVotingStatus) {
-            toast.success("You removed the like !!!");
-            setVotingStatus("");
-        } else {
-            toast.success(`You ${newVotingStatus} the post !!!`);
-            setVotingStatus(newVotingStatus);
-        }
-
-        await questionServices.voteQuestion({
-            userID: currentUser._id,
-            votingStatus: newVotingStatus,
-            questionID,
-        });
-
-        refetchQuestion();
-    };
-
     // Func to filter answers
     const sortAnswers = async (value) => {
         if (searchParams.get("sortBy")) {
@@ -239,49 +201,6 @@ const QuestionSummary = () => {
 
         setPage(1);
         setSearchParams(searchParams);
-    };
-
-    // Func to save question in user's collection
-    const handleSaveQuestion = async (action) => {
-        if (!currentUser) {
-            showNotification({
-                icon: "error",
-                title: "Error!",
-                message: "You must be logged in to bookmark the question.",
-            });
-            return;
-        }
-
-        setDisplayLoader(true);
-
-        const userID = currentUser?._id;
-
-        const res = await questionServices.saveQuestion({ action, questionID, userID });
-
-        setDisplayLoader(false);
-
-        if (res.ok) {
-            showNotification({
-                icon: "success",
-                title: "Success!",
-                message: res.message,
-            });
-
-            queryClient.invalidateQueries({
-                queryKey: [REACT_QUERY_KEYS.GET_SAVED_QUESTIONS_KEY, currentUser?._id, 1],
-                refetchActive: true,
-                refetchInactive: true,
-            });
-
-            refetchHasUserSavedQ();
-            return;
-        }
-
-        showNotification({
-            icon: "error",
-            title: "Error!",
-            message: res.message,
-        });
     };
 
     // --------------------------------------------------------------------
@@ -295,7 +214,7 @@ const QuestionSummary = () => {
 
     /*** Destructing the data from API response */
     const question = quesResData.data;
-    // const answers = ansResData.pages[page - 1]?.data;
+
     const answers = ansResData?.data || [];
 
     const {
@@ -309,12 +228,27 @@ const QuestionSummary = () => {
         views,
     } = question;
 
-    const { hasUserSavedQuestion } = hasUserSavedQuesResData?.data || {};
-
     const BREAD_CRUMBS = {
-        questions: <Link to="/">Questions</Link>,
-        "saved-questions": <Link to="/saved-questions">Saved Questions</Link>,
-        profile: <Link to={`/profile/${userID}`}>Profile</Link>,
+        questions: (
+            <Breadcrumbs className="bg-white">
+                <Link to="/">Questions</Link>
+                <span>Question Details</span>
+            </Breadcrumbs>
+        ),
+        bookmarks: (
+            <Breadcrumbs className="bg-white">
+                <Link to="/bookmarks">Bookmarks</Link>
+                <Link to="/bookmarks">Questions</Link>
+                <span>Question Details</span>
+            </Breadcrumbs>
+        ),
+        profile: (
+            <Breadcrumbs className="bg-white">
+                <Link to={`/profile/${userID}`}>Profile</Link>
+                <Link to={`/profile/${userID}`}>Questions</Link>
+                <span>Question Details</span>
+            </Breadcrumbs>
+        ),
     };
 
     return (
@@ -329,10 +263,9 @@ const QuestionSummary = () => {
                 ref={topRef}
             >
                 {/* Breadcrumbs */}
-                <Breadcrumbs className="bg-white">
-                    {BREAD_CRUMBS[location.pathname.split("/")[1]]}
-                    <span>Question Details</span>
-                </Breadcrumbs>
+                {/* <Breadcrumbs className="bg-white"> */}
+                {BREAD_CRUMBS[location.pathname.split("/")[1]]}
+                {/* </Breadcrumbs> */}
 
                 {/* Header */}
                 <section className="flex flex-col md:flex-row justify-between items-start gap-y-5 md:items-center flex-wrap">
@@ -352,17 +285,21 @@ const QuestionSummary = () => {
                     <div className="flex gap-x-7">
                         {/* Upvote */}
                         <div className="flex items-center gap-x-2">
-                            {votingStatus === "upvote" ? (
-                                <AiFillLike
-                                    className="text-blue-700 text-2xl cursor-pointer"
-                                    onClick={handleVoteQuestion("upvote", user._id)}
-                                />
-                            ) : (
-                                <AiOutlineLike
-                                    className="text-blue-400 text-2xl cursor-pointer"
-                                    onClick={handleVoteQuestion("upvote", user._id)}
-                                />
-                            )}
+                            <button
+                                onClick={submitVote({
+                                    docType: "question",
+                                    docID: questionID,
+                                    newVotingStatus: "upvote",
+                                    docAuthorID: user._id,
+                                })}
+                            >
+                                {votingStatus === "upvote" ? (
+                                    <AiFillLike className="text-blue-700 text-2xl cursor-pointer" />
+                                ) : (
+                                    <AiOutlineLike className="text-blue-400 text-2xl cursor-pointer" />
+                                )}
+                            </button>
+
                             <p className="text-xs px-2 py-1 rounded bg-blue-100">
                                 {upVotes}
                             </p>
@@ -370,17 +307,21 @@ const QuestionSummary = () => {
 
                         {/* Downvote */}
                         <div className="flex items-center gap-x-2">
-                            {votingStatus === "downvote" ? (
-                                <AiFillLike
-                                    className="text-blue-700 text-2xl cursor-pointer rotate-180"
-                                    onClick={handleVoteQuestion("downvote", user._id)}
-                                />
-                            ) : (
-                                <AiOutlineLike
-                                    className="text-blue-400 text-2xl cursor-pointer rotate-180"
-                                    onClick={handleVoteQuestion("downvote", user._id)}
-                                />
-                            )}
+                            <button
+                                onClick={submitVote({
+                                    docType: "question",
+                                    docID: questionID,
+                                    newVotingStatus: "downvote",
+                                    docAuthorID: user._id,
+                                })}
+                            >
+                                {votingStatus === "downvote" ? (
+                                    <AiFillLike className="text-blue-700 text-2xl cursor-pointer rotate-180" />
+                                ) : (
+                                    <AiOutlineLike className="text-blue-400 text-2xl cursor-pointer rotate-180" />
+                                )}
+                            </button>
+
                             <p className="text-xs px-2 py-1 rounded bg-blue-100">
                                 {downVotes}
                             </p>
@@ -388,15 +329,15 @@ const QuestionSummary = () => {
 
                         {/* Bookmarks */}
                         <div>
-                            {hasUserSavedQuestion ? (
-                                <BsFillBookmarkCheckFill
+                            {isBookmarked ? (
+                                <BsBookmarkCheckFill
                                     className="text-blue-700 text-2xl cursor-pointer"
-                                    onClick={() => handleSaveQuestion("remove")}
+                                    onClick={() => removeBookmark({ docID: questionID })}
                                 />
                             ) : (
-                                <BsBookmarkCheck
+                                <BsBookmarkPlus
                                     className="text-blue-400 text-2xl cursor-pointer"
-                                    onClick={() => handleSaveQuestion("save")}
+                                    onClick={() => handleBookmark({ docID: questionID })}
                                 />
                             )}
                         </div>

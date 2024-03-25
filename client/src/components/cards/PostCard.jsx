@@ -1,17 +1,25 @@
-import React, { useState } from "react";
-import { BsBookmarkCheckFill, BsBookmarkPlus } from "react-icons/bs";
-import { formatViews, formatImageUrl } from "../../utils";
+/* eslint-disable react/prop-types */
 import { format } from "date-fns";
-import { Link } from "react-router-dom";
+import { BsBookmarkCheckFill, BsBookmarkPlus } from "react-icons/bs";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { formatImageUrl, formatViews, useBookmark, useCheckBookmark } from "../../utils";
 
-const PostCard = ({ post }) => {
+const PostCard = ({ post, refetchBookmarks }) => {
     const { _id, title, coverImg, content, mentor, createdAt, upVotes, views } = post;
+    const location = useLocation();
+    const navigate = useNavigate();
 
-    const [savedPost, setSavedPost] = useState(false);
+    const { isBookmarked, setIsBookmarked, handleBookmark, removeBookmark } = useBookmark(
+        {
+            docType: "post",
+            refetchBookmarks,
+        }
+    );
 
-    const handleBookmarkPost = () => {
-        setSavedPost(!savedPost);
-    };
+    const { data: bookmarkStatus } = useCheckBookmark({
+        docID: _id,
+        setIsBookmarked,
+    });
 
     return (
         <div className="border rounded-md py-4 px-5 space-y-5">
@@ -35,33 +43,31 @@ const PostCard = ({ post }) => {
                     </p>
                 </div>
             </div>
-            <div className="flex flex-col md:flex-row gap-x-4 justify-between">
-                <div className="space-y-2 md:w-[60%] lg:w-[70%]">
-                    {/* title */}
 
-                    <h2 className="line-clamp-2 md:line-clamp-none text-lg font-bold">
-                        <Link to={_id}>{title}</Link>
-                    </h2>
+            <Link to={location.pathname.startsWith("/posts") ? _id : `posts/${_id}`}>
+                <div className="flex flex-col md:flex-row gap-x-4 justify-between">
+                    <div className="space-y-2 md:w-[60%] lg:w-[70%]">
+                        {/* title */}
+                        <h2 className="line-clamp-2 md:line-clamp-none text-lg font-bold">
+                            {title}
+                        </h2>
 
-                    {/* Explanation */}
-                    <div>
-                        <Link to={_id}>
-                            <div
-                                className="hidden md:line-clamp-2 lg:line-clamp-3 unreset post-card"
-                                dangerouslySetInnerHTML={{ __html: content }}
-                            />
-                        </Link>
+                        {/* Explanation */}
+                        <div
+                            className="hidden md:line-clamp-2 lg:line-clamp-3 unreset post-card"
+                            dangerouslySetInnerHTML={{ __html: content }}
+                        />
+                    </div>
+
+                    {/* Cover Image */}
+                    <div className="mt-4 md:mt-0">
+                        <img
+                            src={`${formatImageUrl(coverImg)}`}
+                            className="h-[170px] w-[250px] object-cover"
+                        />
                     </div>
                 </div>
-
-                {/* Cover Image */}
-                <div className="mt-4 md:mt-0">
-                    <img
-                        src={`${formatImageUrl(coverImg)}`}
-                        className="h-[170px] w-[250px] object-cover"
-                    />
-                </div>
-            </div>
+            </Link>
 
             {/* Footer */}
             <div className="flex justify-between items-center">
@@ -72,13 +78,25 @@ const PostCard = ({ post }) => {
                 </p>
 
                 <p>
-                    <button className="cursor-pointer" onClick={handleBookmarkPost}>
-                        {savedPost ? (
+                    {isBookmarked ? (
+                        <button
+                            className="cursor-pointer"
+                            onClick={() => {
+                                removeBookmark({ docID: _id });
+                            }}
+                        >
                             <BsBookmarkCheckFill size={25} />
-                        ) : (
+                        </button>
+                    ) : (
+                        <button
+                            className="cursor-pointer"
+                            onClick={() => {
+                                handleBookmark({ docID: _id });
+                            }}
+                        >
                             <BsBookmarkPlus size={25} />
-                        )}
-                    </button>
+                        </button>
+                    )}
                 </p>
             </div>
         </div>

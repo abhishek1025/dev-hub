@@ -1,93 +1,76 @@
 /* eslint-disable react/prop-types */
 import moment from "moment";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { AiOutlineLike } from "react-icons/ai";
-import { BsFillBookmarkCheckFill } from "react-icons/bs";
-import { Loader } from "../../components";
+import { BsBookmarkCheckFill, BsBookmarkPlus } from "react-icons/bs";
 
 import { FaRegCommentDots } from "react-icons/fa";
 import { HiOutlineEye } from "react-icons/hi";
 import { Link, useLocation } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 
-import {
-    deleteRequest,
-    formatImageUrl,
-    showNotification,
-    useUserAuthContext,
-} from "../../utils";
+import { formatImageUrl, useBookmark, useCheckBookmark } from "../../utils";
 
-const QuestionCard = ({ question, refetchSavedQuestions }) => {
+const QuestionCard = ({ question, refetchBookmarks }) => {
     const { _id, questionTitle, upVotes, tags, user, createdAt, answerCount, views } =
         question;
 
+    const { isBookmarked, setIsBookmarked, handleBookmark, removeBookmark } = useBookmark(
+        {
+            refetchBookmarks,
+            docType: "question",
+        }
+    );
+
+    const { data: bookmarkStatus } = useCheckBookmark({
+        docID: _id,
+        setIsBookmarked,
+    });
+
     const formattedViews =
         views && (views.length > 1000 ? views.length / 1000 : views.length);
-
-    const [displayLoader, setDisplayLoader] = useState(false);
-
-    const { currentUser } = useUserAuthContext();
 
     const postRef = useRef();
 
     const location = useLocation();
 
-    const removeSavedQuestions = async () => {
-        setDisplayLoader(true);
-
-        const res = await deleteRequest({
-            endpoint: `/saved-questions/${_id}/user/${currentUser?._id}`,
-        });
-
-        setDisplayLoader(false);
-
-        if (res.ok) {
-            refetchSavedQuestions();
-            showNotification({
-                icon: "success",
-                title: "Success!",
-                message: res.message,
-            });
-            return;
-        }
-
-        showNotification({
-            icon: "error",
-            title: "Error!",
-            message: res.message,
-        });
-    };
-
     const pathName = location.pathname;
 
     return (
         <>
-            {displayLoader && <Loader />}
-
             <div
                 className="border bg-gray-50 px-2 md:px-4 py-3 space-y-7 md:space-y-5 rounded relative"
                 id="questionCard"
                 ref={postRef}
             >
-                <div className="flex md:items-center justify-between gap-x-2">
-                    {pathName.startsWith("/profile") ? (
-                        <Link to={`${pathName}/question/${_id}`}>
-                            <h2 className="text-lg font-bold">{questionTitle}</h2>
-                        </Link>
-                    ) : (
-                        <Link to={`${pathName === "/" ? "questions" : pathName}/${_id}`}>
-                            <h2 className="text-lg font-bold">{questionTitle}</h2>
-                        </Link>
-                    )}
+                <div className="flex  justify-between gap-x-2">
+                    <Link to={`questions/${_id}`}>
+                        <h2 className="text-lg font-bold">{questionTitle}</h2>
+                    </Link>
 
-                    {pathName.startsWith("/saved-questions") && (
-                        <div className="pt-1 md:pt-0 cursor-pointer">
-                            <BsFillBookmarkCheckFill
-                                className="text-blue-600 text-2xl"
-                                onClick={removeSavedQuestions}
-                            />
-                        </div>
-                    )}
+                    {/* {pathName.startsWith("/bookmarks") && ( */}
+                    <div className="pt-1 md:pt-0 cursor-pointer">
+                        {isBookmarked ? (
+                            <button
+                                className="cursor-pointer"
+                                onClick={() => {
+                                    removeBookmark({ docID: _id });
+                                }}
+                            >
+                                <BsBookmarkCheckFill size={25} />
+                            </button>
+                        ) : (
+                            <button
+                                className="cursor-pointer"
+                                onClick={() => {
+                                    handleBookmark({ docID: _id });
+                                }}
+                            >
+                                <BsBookmarkPlus size={25} />
+                            </button>
+                        )}
+                    </div>
+                    {/* )} */}
                 </div>
                 {/* Tags */}
                 <section className="flex flex-wrap gap-x-4 gap-y-3">

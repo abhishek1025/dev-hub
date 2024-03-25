@@ -31,15 +31,6 @@ const questionSchema = new Schema(
             type: Number,
             default: 0,
         },
-        votes: [
-            {
-                votingStatus: String,
-                user: {
-                    type: Schema.Types.ObjectId,
-                    ref: "User",
-                },
-            },
-        ],
         user: {
             type: Schema.Types.ObjectId,
             ref: "User",

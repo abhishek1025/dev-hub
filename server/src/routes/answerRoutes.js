@@ -21,6 +21,6 @@ answerRouter.route("/question/:questionID").get(getAnswersByQuestionID);
 
 answerRouter.route("/user/:userID").get(getAnswerByUserID);
 
-answerRouter.route("/:answerID/user/:userID").get(checkVotingStatus);
+answerRouter.route("/:answerID/check-vote/:userID").get(checkVotingStatus);
 
 export default answerRouter;

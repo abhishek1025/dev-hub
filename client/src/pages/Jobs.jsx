@@ -6,6 +6,7 @@ import {
     JobCard,
     JobCardLoader,
     Loader,
+    NoDataComponent,
     PageTitle,
     PaginationButton,
     PostCardLoader,
@@ -175,6 +176,12 @@ const Jobs = () => {
                     </div>
                 </div>
             </div>
+
+            {jobs.length === 0 && (
+                <div className="py-10">
+                    <NoDataComponent message="No Jobs Found" />
+                </div>
+            )}
 
             <div className="my-5 grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-8">
                 {jobs.map((job) => (

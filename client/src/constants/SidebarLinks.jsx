@@ -23,9 +23,9 @@ const SIDEBAR_LINKS = [
         path: "/community",
     },
     {
-        text: "Collections",
+        text: "Bookmarks",
         icon: <BsBookmarkCheck size="25px" />,
-        path: "/saved-questions",
+        path: "/bookmarks",
         showIfLoggedIn: true,
     },
     {
