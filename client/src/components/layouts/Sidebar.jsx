@@ -20,7 +20,7 @@ export const Sidebar = ({ children, logout }) => {
     };
 
     return (
-        <aside className={`h-screen ${expanded ? "w-72" : "w-[90px]"} transition-all`}>
+        <aside className={`h-screen ${expanded ? "w-56" : "w-[90px]"} transition-all`}>
             <nav className="h-full flex flex-col bg-white border-r shadow-sm">
                 <div
                     className={`p-4 pb-2 flex  items-center ${
@@ -105,10 +105,11 @@ export const SidebarItem = ({ sidebarItem }) => {
     const { expanded, currentUser } = useContext(SidebarContext);
 
     return (
-        <NavLink to={path !== "/profile" ? path : `/profile/${currentUser?._id}`}>
-            {({ isActive }) => (
-                <li
-                    className={`
+        <NavLink to={path !== "/profile" ? path : `/profile/${currentUser?._id}`} end>
+            {({ isActive }) => {
+                return (
+                    <li
+                        className={`
                     relative flex items-center py-2 px-3 mb-5 rounded-md cursor-pointer
                     transition-colors group
                     ${
@@ -119,24 +120,25 @@ export const SidebarItem = ({ sidebarItem }) => {
 
                     ${!expanded ? "justify-center" : ""}
                 `}
-                >
-                    {icon}
-                    <span
-                        className={`
+                    >
+                        {icon}
+                        <span
+                            className={`
                         overflow-hidden transition-all ${
                             expanded ? "w-full ml-3" : "w-0 m-0 h-0"
                         }`}
-                    >
-                        {text}
-                    </span>
-
-                    {!expanded && (
-                        <div className="absolute z-50 left-full rounded-md px-2 py-1 ml-6 bg-blue-100 text-blue-800 text-sm invisible -translate-x-3 transition-all group-hover:visible group-hover:opacity-100 group-hover:translate-x-0 ">
+                        >
                             {text}
-                        </div>
-                    )}
-                </li>
-            )}
+                        </span>
+
+                        {!expanded && (
+                            <div className="absolute z-50 left-full rounded-md px-2 py-1 ml-6 bg-blue-100 text-blue-800 text-sm invisible -translate-x-3 transition-all group-hover:visible group-hover:opacity-100 group-hover:translate-x-0 ">
+                                {text}
+                            </div>
+                        )}
+                    </li>
+                );
+            }}
         </NavLink>
     );
 };

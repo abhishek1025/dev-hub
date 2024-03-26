@@ -1,6 +1,8 @@
+export { default as Bookmarks } from "./Bookmarks";
 export { default as HomePage } from "./HomePage";
 export { default as Jobs } from "./Jobs";
 export * from "./auth";
+export * from "./dashboard";
 export { default as ErrorPage } from "./error/InternalServerErrorPage";
 export { default as PageNotFound } from "./error/PageNotFound";
 export { default as Events } from "./events/Events";
@@ -9,4 +11,3 @@ export { default as PostForm } from "./posts/PostForm";
 export { default as Posts } from "./posts/Posts";
 export * from "./question";
 export * from "./user";
-export { default as Bookmarks } from "./Bookmarks";

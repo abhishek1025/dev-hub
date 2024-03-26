@@ -299,3 +299,82 @@ export const sendMailToUserOnDemotion = async ({ email, userName }) => {
 
     sendMail(mailMessageForDemotion);
 };
+
+export const sendMailToUserOnAccountDeactivation = async ({
+    email,
+    userName,
+}) => {
+    const mailMessageForDeactivation = {
+        from: FROM_EMAIL,
+        to: email,
+        subject: `Your Account Has Been Deactivated`,
+
+        html: `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Account Deactivation Notification</title>
+        <style>
+            body { font-family: Arial, sans-serif; }
+            .container { width: 100%; max-width: 600px; margin: auto; padding: 20px; }
+            .content { margin-top: 20px; }
+            .footer { margin-top: 20px; font-size: 12px; text-align: center; color: #888; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h4>Hello ${userName},</h4>
+            <p>We regret to inform you that your account with DevHub has been deactivated. This action was taken in accordance with our community guidelines and terms of service.</p>
+            <p>If you believe this to be an error or wish to discuss this matter, please contact us directly. We are committed to ensuring a fair and supportive environment for all our members.</p>
+            <p>Best regards, <br>The DevHub Team</p>
+            <div class="footer">
+                For inquiries, please email <a href="mailto:${FROM_EMAIL}">our support team</a>.
+            </div>
+        </div>
+    </body>
+    </html>
+    `,
+    };
+
+    sendMail(mailMessageForDeactivation);
+};
+
+export const sendMailToUserOnAccountActivation = async ({
+    email,
+    userName,
+}) => {
+    const mailMessageForActivation = {
+        from: FROM_EMAIL,
+        to: email,
+        subject: `Your Account Has Been Activated`,
+
+        html: `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Account Activation Confirmation</title>
+        <style>
+            body { font-family: Arial, sans-serif; }
+            .container { width: 100%; max-width: 600px; margin: auto; padding: 20px; }
+            .content { margin-top: 20px; }
+            .footer { margin-top: 20px; font-size: 12px; text-align: center; color: #888; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h4>Hello ${userName},</h4>
+            <p>We are pleased to inform you that your account with DevHub has been successfully activated. You now have full access to our community and all its features.</p>
+            <p>Explore, connect, and contribute to the DevHub community today. We're excited to see what you'll achieve!</p>
+            <p>If you have any questions or need assistance, please do not hesitate to contact us.</p>
+            <p>Welcome aboard, <br>The DevHub Team</p>
+            <div class="footer">
+                For support, please email <a href="mailto:${FROM_EMAIL}">our team</a>.
+            </div>
+        </div>
+    </body>
+    </html>
+    `,
+    };
+
+    sendMail(mailMessageForActivation);
+};

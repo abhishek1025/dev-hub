@@ -2,9 +2,12 @@ import { Route, Routes } from "react-router-dom";
 import "./App.scss";
 
 import {
+    Announcements,
     AskQuestion,
     AuthenticationPage,
     Bookmarks,
+    ChangePasswordPage,
+    Dashboard,
     DeveloperDirectory,
     EditProfilePage,
     EmailVerificationPage,
@@ -19,9 +22,16 @@ import {
     QuestionSummary,
     UserOnboarding,
     UserProfile,
+    Users,
 } from "./pages";
 
-import { AppLayout, AuthorizeRoute, EventForm, ProtectedRoutes } from "./components";
+import {
+    AppLayout,
+    AuthorizeRoute,
+    DashboardLayout,
+    EventForm,
+    ProtectedRoutes,
+} from "./components";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -38,10 +48,6 @@ function App() {
                 <Route path="verification" element={<EmailVerificationPage />} />
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
 
-                <Route element={<ProtectedRoutes />}>
-                    <Route path="onboarding" element={<UserOnboarding />} />
-                </Route>
-
                 <Route path="/" element={<AppLayout />}>
                     {/* Public routes */}
                     <Route index element={<HomePage />} />
@@ -52,6 +58,8 @@ function App() {
 
                     {/* Private Routes */}
                     <Route element={<ProtectedRoutes />}>
+                        <Route path="change-password" element={<ChangePasswordPage />} />
+
                         <Route path="onboarding" element={<UserOnboarding />} />
 
                         <Route
@@ -104,10 +112,7 @@ function App() {
                                 path="questions/:questionID"
                                 element={<QuestionSummary />}
                             />
-                            <Route
-                                path="posts/:postID"
-                                element={<PostDetails />}
-                            />
+                            <Route path="posts/:postID" element={<PostDetails />} />
                         </Route>
 
                         <Route path="/posts">
@@ -123,6 +128,13 @@ function App() {
                             />
                         </Route>
                     </Route>
+                </Route>
+
+                <Route path="/dashboard" element={<DashboardLayout />}>
+                    <Route index element={<Dashboard />} />
+                    <Route path="change-password" element={<ChangePasswordPage />} />
+                    <Route path="users" element={<Users />} />
+                    <Route path="announcements" element={<Announcements />} />
                 </Route>
 
                 <Route path="/*" element={<PageNotFound />} />

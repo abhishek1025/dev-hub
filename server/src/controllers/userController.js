@@ -15,7 +15,9 @@ import {
     UserProfile,
 } from "../schemaModels/model.js";
 import { deleteFile, sendMail, generateAuthToken } from "../utils/index.js";
+import { emailServices } from "../services/index.js";
 
+// POST /users
 export const addUser = asyncErrorHandler(async (req, res) => {
     //Getting user img and user info
     const userInfo = req.body;
@@ -112,6 +114,7 @@ export const addUser = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// GET /users
 export const getAllUsers = asyncErrorHandler(async (req, res) => {
     const users = await User.find().select("-OTP").sort({
         createdAt: -1,
@@ -124,6 +127,7 @@ export const getAllUsers = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// DELETE /users/:userID
 export const deleteUser = asyncErrorHandler(async (req, res) => {
     const userID = req.params.userID;
 
@@ -155,6 +159,7 @@ export const deleteUser = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// PATCH /users/:userID
 export const updateUser = asyncErrorHandler(async (req, res) => {
     const userID = req.params.userID;
 
@@ -211,6 +216,7 @@ export const updateUser = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// GET /users/:userID
 export const getUserByID = asyncErrorHandler(async (req, res) => {
     const userID = req.params.userID;
 
@@ -250,6 +256,7 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// DELETE /users/me
 export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
     const { _id: userID } = req.user;
 
@@ -402,4 +409,55 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
         statusCode: HttpStatus.OK,
         message: "Verification link is sent to mail successfully",
     });
+});
+
+// PATCH /users/manage-account-status
+export const manageUserAccountStatus = asyncErrorHandler(async (req, res) => {
+    const { userID, accountStatus } = req.body;
+
+    if (!userID || !accountStatus) {
+        throwError({
+            message: "User ID and account status is required",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(userID)) {
+        throwError({
+            message: "User does not exists",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    const user = await User.findById(userID).select("+accountStatus");
+
+    if (!user) {
+        throwError({
+            message: "User not found",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    user.accountStatus = accountStatus;
+
+    await user.save();
+
+    sendSuccessResponse({
+        res,
+        message: "User account status is updated successfully",
+    });
+
+    if (accountStatus === "active") {
+        emailServices.sendMailToUserOnAccountActivation({
+            email: user.email,
+            userName: user.name,
+        });
+    }
+
+    if (accountStatus === "deactivate") {
+        emailServices.sendMailToUserOnAccountDeactivation({
+            email: user.email,
+            userName: user.name,
+        });
+    }
 });

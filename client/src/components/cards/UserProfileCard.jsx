@@ -5,8 +5,8 @@ import { FaAward, FaCalendarAlt, FaCode, FaUserShield } from "react-icons/fa";
 import { formatImageUrl } from "../../utils";
 
 const UserProfileCard = ({ user }) => {
-    const { name, createdAt, role, userProfile } = user;
-    const { profession, skills, userImg } = userProfile;
+    const { name, createdAt, role, userProfile, userImg } = user;
+    const { profession, skills } = userProfile;
 
     return (
         <Card className="w-full md:h-[360px] lg:h-[240px] border rounded">
@@ -25,11 +25,9 @@ const UserProfileCard = ({ user }) => {
                         {/* <div className="text-xl font-medium text-black flex items-center gap-x-3"> */}
 
                         <div className="text-xl font-medium text-black flex items-center gap-x-3">
-                            <h1 className="text-2xl font-medium text-black">
-                                {user.name}
-                            </h1>
+                            <h1 className="text-2xl font-medium text-black">{name}</h1>
 
-                            {user.role === "mentor" && (
+                            {role === "mentor" && (
                                 <FaAward className="text-yellow-900" size={20} />
                             )}
                         </div>

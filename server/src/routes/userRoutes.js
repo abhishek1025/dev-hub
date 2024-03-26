@@ -13,6 +13,7 @@ import {
     getAllUsers,
     getUserByID,
     getUserInfoUsingJwtToken,
+    manageUserAccountStatus,
     updateUser,
     verifyUser,
 } from "../controllers/userController.js";
@@ -34,6 +35,8 @@ userRouter
     .post(generateVerificationLink);
 
 userRouter.route("/me").get(authenticateToken, getUserInfoUsingJwtToken);
+
+userRouter.route("/manage-account-status").patch(manageUserAccountStatus);
 
 userRouter.route("/user-profiles").get(getUserProfiles);
 

@@ -29,7 +29,6 @@ const AppLayout = () => {
             {!mobileView && (
                 <Sidebar logout={logout}>
                     {SIDEBAR_LINKS.map((sidebarItem) => {
-                        
                         if (sidebarItem.path === "/profile" && !currentUser) {
                             return null;
                         }

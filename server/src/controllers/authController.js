@@ -23,7 +23,7 @@ export const login = asyncErrorHandler(async (req, res) => {
     }
 
     const user = await User.findOne({ email }).select(
-        "+password +isVerified +firstLogIn"
+        "+password +isVerified +firstLogIn +accountStatus"
     );
 
     if (!user) {
@@ -51,6 +51,14 @@ export const login = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    if (["deactivate"].includes(user.accountStatus)) {
+        throwError({
+            message:
+                "Your account has been suspended by Administrator. Please contact the administrator for more information.",
+            statusCode: HttpStatus.FORBIDDEN,
+        });
+    }
+
     const userInfoForToken = { name: user.name, _id: user._id };
 
     const authToken = generateAuthToken(userInfoForToken);
@@ -71,6 +79,9 @@ export const login = asyncErrorHandler(async (req, res) => {
         message: `Authentication successful, Welcome ${user.name}`,
         data: { user, authToken },
     });
+
+    user.lastLogInDate = new Date();
+    await user.save();
 });
 
 export const logout = asyncErrorHandler(async (req, res) => {
@@ -114,7 +125,7 @@ export const changePassword = asyncErrorHandler(async (req, res) => {
 
     if (!isOldPasswordValid) {
         throwError({
-            message: "Wrong password, please check your password",
+            message: "Wrong Old password, please check your password",
             statusCode: HttpStatus.UNAUTHORIZED,
         });
     }

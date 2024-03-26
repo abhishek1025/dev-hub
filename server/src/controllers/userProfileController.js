@@ -145,15 +145,28 @@ export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
     });
 });
 
-// GET /user/user-profiles
+// GET /user/user-profiles?page=dashboard
 export const getUserProfiles = asyncErrorHandler(async (req, res) => {
     const role = req.query.role || "";
     const searchText = req.query.search || "";
-    const page = req.query.page || 1;
-    const limit = req.query.limit || 10;
+    const accountStatus = req.query.accountStatus || "";
+
+    let page = req.query.page || 1;
+    let limit = req.query.limit || 10;
+
+    page = parseInt(page);
+    limit = parseInt(limit);
+
     const skip = (page - 1) * limit;
 
     const aggregatePipeline = [
+        {
+            $match: {
+                role: {
+                    $ne: "admin",
+                },
+            },
+        },
         {
             $lookup: {
                 from: "userprofiles",
@@ -169,17 +182,22 @@ export const getUserProfiles = asyncErrorHandler(async (req, res) => {
             $project: {
                 "userProfile.skills": 1,
                 "userProfile.profession": 1,
-                "userProfile.userImg": 1,
+                userImg: 1,
                 name: 1,
+                email: 1,
+                address: 1,
                 role: 1,
                 createdAt: 1,
+                lastLogInDate: 1,
+                accountStatus: 1,
+                points: 1,
             },
         },
         {
-            $limit: limit,
+            $skip: skip,
         },
         {
-            $skip: skip,
+            $limit: limit,
         },
     ];
 
@@ -209,6 +227,25 @@ export const getUserProfiles = asyncErrorHandler(async (req, res) => {
                         },
                     },
                 ],
+            },
+        });
+    }
+
+    if (accountStatus) {
+        aggregatePipeline.push({
+            $match: {
+                accountStatus,
+            },
+        });
+    }
+
+    // Gives the URL from where request is made
+    const referer = req.get("Referer");
+
+    if (referer.endsWith("/community")) {
+        aggregatePipeline.push({
+            $match: {
+                accountStatus: "active",
             },
         });
     }

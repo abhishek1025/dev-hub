@@ -1,11 +1,11 @@
-import React, { useState } from "react";
-import { PageTitle, TextEditor } from "../../components";
-import { Breadcrumbs, Button, IconButton, Input } from "@material-tailwind/react";
-import { Link, json, useParams } from "react-router-dom";
-import { postRequest, showNotification, useUserAuthContext } from "../../utils";
+import { Breadcrumbs, Button } from "@material-tailwind/react";
+import { useState } from "react";
 import { MdOutlinePhotoSizeSelectActual } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
 import { Oval } from "react-loader-spinner";
+import { Link, useParams } from "react-router-dom";
+import { TextEditor } from "../../components";
+import { postRequest, showNotification, useUserAuthContext } from "../../utils";
 
 const PostForm = () => {
     const { postID } = useParams();

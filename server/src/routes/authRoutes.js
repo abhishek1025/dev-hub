@@ -14,7 +14,7 @@ authRouter.route("/login").post(login);
 authRouter.route("/logout").get(logout);
 
 // Changing password using old password
-authRouter.route("/change-password").post(authenticateToken, changePassword);
+authRouter.route("/change-password").patch(authenticateToken, changePassword);
 
 // Changing the password using the OTP
 authRouter.route("/forgot-password").post(forgotPassword);

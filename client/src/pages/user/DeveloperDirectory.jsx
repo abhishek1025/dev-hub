@@ -1,14 +1,16 @@
-import { Button, Input, Option, Select, Typography } from "@material-tailwind/react";
+import { Input, Option, Select } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { v4 as uuid } from "uuid";
 import DeveloperImage from "../../assets/images/Developer.jpeg";
-import { Loader, PageTitle, UserProfileCard } from "../../components";
-import { getRequest, useDebounce, useUserAuthContext } from "../../utils";
+import { Loader, PageTitle, PaginationButton, UserProfileCard } from "../../components";
+import { getRequest, useDebounce } from "../../utils";
 
 const DeveloperDirectory = () => {
+    const LIMIT = 6;
+
     const [searchText, setSearchText] = useState("");
 
     const debouncedSearchTextValue = useDebounce(searchText, 1000);
@@ -17,14 +19,12 @@ const DeveloperDirectory = () => {
 
     const [page, setPage] = useState(1);
 
-    const { currentUser } = useUserAuthContext();
-
     const { data: users, isLoading } = useQuery({
-        queryKey: [debouncedSearchTextValue, role, "Users"],
+        queryKey: [debouncedSearchTextValue, role, page, "Users"],
         queryFn: async ({ queryKey }) => {
-            const [_searchText, _role] = queryKey;
+            const [_searchText, _role, _page] = queryKey;
 
-            const queryString = `role=${_role}&search=${_searchText}&page=${page}`;
+            const queryString = `role=${_role}&search=${_searchText}&page=${_page}&limit=${LIMIT}`;
 
             const res = await getRequest({
                 endpoint: `/users/user-profiles?${queryString}`,
@@ -41,21 +41,25 @@ const DeveloperDirectory = () => {
                     <PageTitle title="Developers" />
 
                     <div className="flex flex-col md:flex-row gap-y-4 gap-x-4">
-                        <div>
+                        <div className="w-72">
                             <Input
-                                label="Search Developer"
+                                label="Search User"
                                 icon={<FaSearch />}
                                 type="text"
+                                onChange={(e) => setSearchText(e.target.value)}
+                                value={searchText}
                             />
                         </div>
-                        <Select
-                            label="Select User Type"
-                            onChange={(value) => setRole(value)}
-                        >
-                            <Option value="user">Users</Option>
-                            <Option value="mentor">Mentors</Option>
-                            <Option value="">Both users and Mentors</Option>
-                        </Select>
+                        <div>
+                            <Select
+                                label="Select User Type"
+                                onChange={(value) => setRole(value)}
+                            >
+                                <Option value="user">Users</Option>
+                                <Option value="mentor">Mentors</Option>
+                                <Option value="">Both users and Mentors</Option>
+                            </Select>
+                        </div>
                     </div>
                 </div>
 
@@ -71,18 +75,25 @@ const DeveloperDirectory = () => {
                 <PageTitle title="Developers" />
 
                 <div className="flex flex-col md:flex-row gap-y-4 gap-x-4">
-                    <Input
-                        label="Search Developer"
-                        onChange={(e) => setSearchText(e.target.value)}
-                        icon={<FaSearch />}
-                        type="text"
-                        value={searchText}
-                    />
-                    <Select label="Select User Type" onChange={(value) => setRole(value)}>
-                        <Option value="user">Users</Option>
-                        <Option value="mentor">Mentors</Option>
-                        <Option value="">Both users and Mentors</Option>
-                    </Select>
+                    <div className="w-72">
+                        <Input
+                            label="Search User"
+                            icon={<FaSearch />}
+                            type="text"
+                            onChange={(e) => setSearchText(e.target.value)}
+                            value={searchText}
+                        />
+                    </div>
+                    <div>
+                        <Select
+                            label="Select User Type"
+                            onChange={(value) => setRole(value)}
+                        >
+                            <Option value="user">Users</Option>
+                            <Option value="mentor">Mentors</Option>
+                            <Option value="">Both users and Mentors</Option>
+                        </Select>
+                    </div>
                 </div>
             </div>
 
@@ -112,45 +123,12 @@ const DeveloperDirectory = () => {
                 </div>
             </div>
 
-            {/* Pagination buttons */}
-            {((page === 1 && users?.length === 10) || page !== 1) && (
-                <div className="flex items-center justify-between pt-14">
-                    <Typography
-                        variant="paragraph"
-                        color="blue-gray"
-                        className="font-semibold"
-                    >
-                        Page {page}
-                    </Typography>
-
-                    <div className="flex gap-2">
-                        <Button
-                            variant="outlined"
-                            type="button"
-                            size="sm"
-                            onClick={() =>
-                                page !== 1 && setPage((prevPage) => prevPage - 1)
-                            }
-                            disabled={page === 1}
-                        >
-                            Previous
-                        </Button>
-
-                        <Button
-                            type="button"
-                            variant="outlined"
-                            size="sm"
-                            onClick={() =>
-                                users?.length === 10 &&
-                                setPage((prevPage) => prevPage + 1)
-                            }
-                            disabled={users?.length !== 10}
-                        >
-                            Next
-                        </Button>
-                    </div>
-                </div>
-            )}
+            <PaginationButton
+                length={users?.length}
+                limit={LIMIT}
+                page={page}
+                setPage={setPage}
+            />
         </div>
     );
 };

@@ -64,6 +64,7 @@ const userSchema = new mongoose.Schema(
             type: Date,
             select: false,
         },
+
         userImg: {
             type: String,
         },
@@ -75,11 +76,15 @@ const userSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        accountStatus: {
+            type: String,
+            enum: ["active", "deactivate"],
+            default: "active",
+            select: false,
+        },
     },
     {
         timestamps: true,
-        // toJSON: { virtuals: true },
-        // toObject: { virtuals: true },
     }
 );
 

@@ -1,16 +1,13 @@
 import { useRef, useState } from "react";
 import { CiLogin, CiLogout, CiSettings } from "react-icons/ci";
+import { GiHamburgerMenu } from "react-icons/gi";
 import { RxCross2 } from "react-icons/rx";
 import { Link, NavLink } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
-import { SIDEBAR_LINKS } from "../../constants";
-import { GiHamburgerMenu } from "react-icons/gi";
-import { formatImageUrl, useUserAuthContext } from "../../utils";
-import { FaRegUserCircle } from "react-icons/fa";
-import { FaRegCircleUser } from "react-icons/fa6";
-import { LuUserCircle2 } from "react-icons/lu";
 import DefaultProfileImg from "../../assets/images/default-img.avif";
-import { Tooltip } from "@material-tailwind/react";
+import { SIDEBAR_LINKS } from "../../constants";
+import { formatImageUrl, useUserAuthContext } from "../../utils";
+import { SlLock } from "react-icons/sl";
 
 const LOGO = () => (
     <Link to="/">
@@ -95,6 +92,13 @@ const Header = ({ logout }) => {
                                         <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
                                             <CiSettings size="25px" />
                                             <p>Manage Account</p>
+                                        </div>
+                                    </Link>
+
+                                    <Link to="/change-password">
+                                        <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
+                                            <SlLock size="20px" />
+                                            <p>Change Password</p>
                                         </div>
                                     </Link>
 
