@@ -9,6 +9,7 @@ import eventRouter from "./eventRoutes.js";
 import postRouter from "./postRoutes.js";
 import jobRouter from "./jobRoutes.js";
 import bookmarkRouter from "./bookmarkRoutes.js";
+import dashboardDataRouter from "./dashboardDataRoutes.js";
 
 const apiRouter = express.Router();
 
@@ -53,6 +54,11 @@ const apiRoutes = [
     {
         router: bookmarkRouter,
         path: "/bookmarks",
+    },
+
+    {
+        router: dashboardDataRouter,
+        path: "/dashboard",
     },
 ];
 

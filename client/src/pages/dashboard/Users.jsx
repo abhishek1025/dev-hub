@@ -68,7 +68,9 @@ const Users = () => {
 
         Swal.fire({
             title: "Are you sure?",
-            text: `This account will be ${accountStatus}d!!`,
+            text: `This account will be ${
+                accountStatus === "active" ? "activated" : "deactivated"
+            }!!`,
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#3085d6",
@@ -87,7 +89,11 @@ const Users = () => {
                 });
 
                 if (res.ok) {
-                    toast.success(`Account is ${accountStatus}d successfully`);
+                    toast.success(
+                        `Account is ${
+                            accountStatus === "active" ? "activated" : "deactivated"
+                        } successfully`
+                    );
                     refetch();
                     return;
                 }
