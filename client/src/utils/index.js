@@ -44,3 +44,10 @@ export const showUnauthorizedAccessToast =
             theme: "dark",
         });
     };
+
+export const formatDataForDashboardChart = (items) => {
+    return {
+        labels: items.map(({ month }) => month),
+        data: items.map(({ count }) => count),
+    };
+};

@@ -25,7 +25,7 @@ const UsersSkillsBreakdown = () => {
                 </div>
             )}
 
-            {data && (
+            {!isLoading && data && (
                 <div className="mt-8 flex-1">
                     <Chart
                         type="bar"
@@ -46,10 +46,7 @@ const UsersSkillsBreakdown = () => {
                                 },
                             },
 
-                            legend: {
-                                show: true,
-                                position: "bottom",
-                            },
+                            colors: ["#4CAF50"],
                         }}
                         height="100%"
                     />
