@@ -461,3 +461,68 @@ export const manageUserAccountStatus = asyncErrorHandler(async (req, res) => {
         });
     }
 });
+
+// PATCH /users/admin/:userID
+export const updateAdminInfo = asyncErrorHandler(async (req, res) => {
+    const userID = req.params.userID;
+
+    const newUserImg = req?.file?.filename;
+
+    const userInfo = req.body.userInfo;
+
+    // checking if user id is valid mongoose _id
+    if (!mongoose.Types.ObjectId.isValid(userID)) {
+        throwError({
+            message: "User does not exists",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    if (!userInfo) {
+        throwError({
+            message: "User info is required",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    const { name, address, userImg } = JSON.parse(userInfo);
+
+    if (!name || !address || !userImg) {
+        throwError({
+            message: "Name, address and UserImg is required",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    let user = await User.findById(userID);
+
+    if (!user) {
+        throwError({
+            message: "User not found",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    user.name = name;
+    user.address = address;
+    user.userImg = userImg;
+
+    if (newUserImg) {
+        if (user.userImg && !user.userImg.startsWith("https://")) {
+            // Deleting the previous user img
+            deleteFile(user.userImg);
+        }
+
+        // Updating the user img
+        user.userImg = newUserImg;
+    }
+
+    // Saving the updated user details
+    await user.save();
+
+    sendSuccessResponse({
+        res,
+        data: { name, address, userImg: user.userImg },
+        message: "User details are updated successfully",
+    });
+});

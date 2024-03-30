@@ -29,6 +29,7 @@ const DashboardLayout = () => {
 
             <Sidebar logout={logout}>
                 {DASHBOARD_SIDEBAR_LINKS.map((sidebarItem) => {
+                    
                     if (sidebarItem.path === "/profile" && !currentUser) {
                         return null;
                     }

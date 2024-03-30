@@ -39,6 +39,8 @@ const postSchema = new Schema(
     { timestamps: true }
 );
 
+postSchema.index({ title: "text", content: "text" });
+
 postSchema.pre("save", async function (next) {
     if (!this.isModified("views")) {
         return next();

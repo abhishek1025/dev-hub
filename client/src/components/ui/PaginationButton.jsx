@@ -1,5 +1,4 @@
 import { Button, Typography } from "@material-tailwind/react";
-import React from "react";
 
 const PaginationButton = ({ length, page, limit, setPage }) => {
     const handlePageChange = (action) => {
@@ -12,10 +11,11 @@ const PaginationButton = ({ length, page, limit, setPage }) => {
         // Increase page on next
         setPage((prevPage) => prevPage + 1);
     };
+
     return (
         <div>
             {/* Pagination buttons */}
-            {((page === 1 && length === limit) || page !== 1) && (
+            {(page !== 1 || (page === 1 && length === limit)) && (
                 <div className="flex items-center justify-between py-8">
                     <Typography
                         variant="paragraph"

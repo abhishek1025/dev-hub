@@ -3,7 +3,7 @@ import { Tooltip } from "@material-tailwind/react";
 import { createContext, useContext, useState } from "react";
 import { CiLogin } from "react-icons/ci";
 import { LuChevronFirst, LuChevronLast } from "react-icons/lu";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useUserAuthContext } from "../../utils";
 
 const SidebarContext = createContext();
@@ -104,13 +104,24 @@ export const SidebarItem = ({ sidebarItem }) => {
     const { icon, text, path } = sidebarItem;
     const { expanded, currentUser } = useContext(SidebarContext);
 
+    // const location = useLocation();
+
+    // const _path = !path.includes("profile")
+    //     ? path
+    //     : location.pathname.startsWith("/dashboard")
+    //     ? `profile/${currentUser?._id}`
+    //     : `/profile/${currentUser?._id}`;
+
     return (
-        <NavLink to={path !== "/profile" ? path : `/profile/${currentUser?._id}`} end>
+        <NavLink
+            to={!path.startsWith("/profile") ? path : `/profile/${currentUser?._id}`}
+            end
+        >
             {({ isActive }) => {
                 return (
                     <li
                         className={`
-                    relative flex items-center py-2 px-3 mb-5 rounded-md cursor-pointer
+                    relative flex items-center py-2 px-3 mb-3 rounded-md cursor-pointer
                     transition-colors group
                     ${
                         isActive

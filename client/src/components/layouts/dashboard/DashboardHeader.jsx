@@ -58,7 +58,7 @@ const DashboardHeader = ({ logout }) => {
 
                                 {/* Other Links */}
                                 <div className="mt-4">
-                                    <Link to={`profile/${currentUser._id}`}>
+                                    <Link to="profile">
                                         <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
                                             <CiSettings size="25px" />
                                             <p>Manage Account</p>

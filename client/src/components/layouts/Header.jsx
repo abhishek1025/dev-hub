@@ -1,13 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CiLogin, CiLogout, CiSettings } from "react-icons/ci";
 import { GiHamburgerMenu } from "react-icons/gi";
 import { RxCross2 } from "react-icons/rx";
-import { Link, NavLink } from "react-router-dom";
+import { SlLock } from "react-icons/sl";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
 import DefaultProfileImg from "../../assets/images/default-img.avif";
 import { SIDEBAR_LINKS } from "../../constants";
 import { formatImageUrl, useUserAuthContext } from "../../utils";
-import { SlLock } from "react-icons/sl";
 
 const LOGO = () => (
     <Link to="/">
@@ -20,20 +20,38 @@ const LOGO = () => (
 
 const Header = ({ logout }) => {
     const [displayDropdown, setDisplayDropdown] = useState(false);
+    const [searchText, setSearchText] = useState("");
+
     const { currentUser } = useUserAuthContext();
 
+    const location = useLocation();
+    const navigate = useNavigate();
+
     const mobileView = window.screen.width < 768;
+
+    useEffect(() => {
+        const isThisSearchPage = location.pathname.startsWith("/search");
+
+        if (!isThisSearchPage) {
+            setSearchText("");
+        }
+
+        if (isThisSearchPage) {
+            const searchQuery = location.search.slice(1).split("&")[0].split("=")[1];
+            setSearchText(searchQuery);
+        }
+    }, [location.pathname, location.search]);
 
     if (mobileView) {
         return <MobileViewHeader logout={logout} />;
     }
     return (
-        <header className="px-8 py-3 flex items-center justify-between border-b h-[80px]">
+        <header className="px-8 py-3 flex items-center justify-between border-b h-[80px] ">
             {/* Logo */}
             <LOGO />
 
             {/* SearchBox */}
-            <section className="w-[400px]">
+            <section className="w-[500px] relative">
                 <div className="flex bg-gray-200 rounded-3xl">
                     <div className="flex w-10 items-center justify-center p-6">
                         <svg
@@ -48,7 +66,11 @@ const Header = ({ logout }) => {
                         type="text"
                         className="w-full bg-gray-200 pl-2 text-base outline-0 placeholder:font-normal placeholder-transparent placeholder:text-gray-700 rounded-3xl"
                         placeholder="Search Globally..."
-                        id=""
+                        value={searchText}
+                        onChange={(e) => {
+                            setSearchText(e.target.value);
+                            navigate(`/search?q=${e.target.value}`);
+                        }}
                     />
                 </div>
             </section>
@@ -114,14 +136,15 @@ const Header = ({ logout }) => {
                     </div>
                 ) : (
                     <div className="w-[55px] h-[55px] rounded-full  ">
-                        <img
-                            src={DefaultProfileImg}
-                            alt="User"
-                            className="w-full h-full cursor-pointer rounded-full"
-                        />
+                        <Link to="/authentication">
+                            <img
+                                src={DefaultProfileImg}
+                                alt="User"
+                                className="w-full h-full cursor-pointer rounded-full"
+                            />
+                        </Link>
                     </div>
                 )}
-                {/* <LuUserCircle2 size={55} /> */}
             </section>
         </header>
     );

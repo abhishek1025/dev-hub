@@ -4,12 +4,13 @@ import authRouter from "./authRoutes.js";
 import questionRouter from "./questionRoutes.js";
 import tagRouter from "./tagRoutes.js";
 import answerRouter from "./answerRoutes.js";
-import savedQuestionRouter from "./savedQuestionRoutes.js";
 import eventRouter from "./eventRoutes.js";
 import postRouter from "./postRoutes.js";
 import jobRouter from "./jobRoutes.js";
 import bookmarkRouter from "./bookmarkRoutes.js";
 import dashboardDataRouter from "./dashboardDataRoutes.js";
+import errorLogsRouter from "./errorLogsRoutes.js";
+import searchRouter from "./searchRoutes.js";
 
 const apiRouter = express.Router();
 
@@ -34,10 +35,7 @@ const apiRoutes = [
         router: tagRouter,
         path: "/tags",
     },
-    {
-        router: savedQuestionRouter,
-        path: "/saved-questions",
-    },
+
     {
         router: eventRouter,
         path: "/events",
@@ -59,6 +57,14 @@ const apiRoutes = [
     {
         router: dashboardDataRouter,
         path: "/dashboard",
+    },
+    {
+        router: errorLogsRouter,
+        path: "/error-logs",
+    },
+    {
+        router: searchRouter,
+        path: "/search",
     },
 ];
 

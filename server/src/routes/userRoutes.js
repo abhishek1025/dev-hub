@@ -14,6 +14,7 @@ import {
     getUserByID,
     getUserInfoUsingJwtToken,
     manageUserAccountStatus,
+    updateAdminInfo,
     updateUser,
     verifyUser,
 } from "../controllers/userController.js";
@@ -39,6 +40,10 @@ userRouter.route("/me").get(authenticateToken, getUserInfoUsingJwtToken);
 userRouter.route("/manage-account-status").patch(manageUserAccountStatus);
 
 userRouter.route("/user-profiles").get(getUserProfiles);
+
+userRouter
+    .route("/admin/:userID")
+    .patch(upload.single("userImg"), updateAdminInfo);
 
 userRouter.route("/:userID/follow/:mentorID").post(followMentor);
 

@@ -11,3 +11,4 @@ export { default as PostForm } from "./posts/PostForm";
 export { default as Posts } from "./posts/Posts";
 export * from "./question";
 export * from "./user";
+export { default as GlobalSearchPage } from "./GlobalSearchPage";

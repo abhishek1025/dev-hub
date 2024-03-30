@@ -45,7 +45,7 @@ const JobCard = ({ job }) => {
                                 </span>
                             </div>
                         </div>
-                        <div className="md:w-[23%]">
+                        <div className="md:w-[26%]">
                             <a href={url} target="_blank" rel="noreferrer">
                                 <Button size="sm" color="blue" className="flex gap-x-3">
                                     <span>Apply now</span>

@@ -9,23 +9,23 @@ const UserProfileCard = ({ user }) => {
     const { profession, skills } = userProfile;
 
     return (
-        <Card className="w-full md:h-[360px] lg:h-[240px] border rounded">
-            <CardBody>
-                <div className="flex flex-col justify-between lg:items-center lg:flex-row space-y-4 md:space-y-0">
+        <Card className="w-full h-full border rounded">
+            <CardBody className="px-2">
+                <div className="flex flex-col gap-x-5 lg:items-center lg:flex-row space-y-4 md:space-y-0">
                     {/* User Image */}
                     <div>
                         <img
-                            className="h-24 w-24 rounded-full object-cover"
+                            className="h-20 w-20 rounded-full object-cover"
                             src={formatImageUrl(userImg)}
                         />
                     </div>
 
                     {/* Information */}
                     <div>
-                        {/* <div className="text-xl font-medium text-black flex items-center gap-x-3"> */}
-
                         <div className="text-xl font-medium text-black flex items-center gap-x-3">
-                            <h1 className="text-2xl font-medium text-black">{name}</h1>
+                            <h1 className="text-2xl font-medium text-black line-clamp-1">
+                                {name}
+                            </h1>
 
                             {role === "mentor" && (
                                 <FaAward className="text-yellow-900" size={20} />

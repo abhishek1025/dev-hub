@@ -4,12 +4,13 @@ import { FiUser } from "react-icons/fi";
 import {
     MdOutlineArticle,
     MdOutlineDashboard,
-    MdOutlineEventAvailable
+    MdOutlineEventAvailable,
 } from "react-icons/md";
 import { PiUsersThree } from "react-icons/pi";
 import { RiCommunityLine } from "react-icons/ri";
 import { SlLock } from "react-icons/sl";
 import { TfiAnnouncement, TfiBag } from "react-icons/tfi";
+import { MdErrorOutline } from "react-icons/md";
 
 export const SIDEBAR_LINKS = [
     {
@@ -73,14 +74,26 @@ export const DASHBOARD_SIDEBAR_LINKS = [
         icon: <PiUsersThree size="25px" />,
         path: "users",
     },
+
     {
-        text: "Announcements",
-        icon: <TfiAnnouncement size="25px" />,
-        path: "announcements",
+        text: "Error Logs",
+        icon: <MdErrorOutline size="25px" />,
+        path: "error-logs",
     },
+    // {
+    //     text: "Announcements",
+    //     icon: <TfiAnnouncement size="25px" />,
+    //     path: "announcements",
+    // },
     {
         text: "Change Password",
         icon: <SlLock size="25px" />,
         path: "change-password",
+    },
+
+    {
+        text: "Profile",
+        icon: <FiUser size="25px" />,
+        path: "profile",
     },
 ];

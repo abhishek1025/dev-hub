@@ -1,10 +1,23 @@
+import { ErrorLog } from "../schemaModels/model.js";
+
 // this middleware handles the error globally
 const handleError = (error, req, res, next) => {
     error.statusCode = error.statusCode || 500;
     error.status = error.status || "error";
 
-    console.log(error);
-    console.log(error.name);
+    if (error.statusCode > 400) {
+        const errorDetails = {
+            message: error?.message,
+            stack: error?.stack,
+            path: req.path,
+            method: req.method,
+            statusCode: error?.statusCode,
+            body: req?.body,
+        };
+
+        const errorLog = new ErrorLog(errorDetails);
+        errorLog.save();
+    }
 
     if (error.name === "TokenExpiredError") {
         error.message = "Unauthorized: Token is expired";
@@ -15,6 +28,7 @@ const handleError = (error, req, res, next) => {
         status: error.statusCode || 500,
         message: error.message,
     });
+
     next();
 };
 

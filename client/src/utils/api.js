@@ -41,11 +41,15 @@ export const patchRequest = async ({ endpoint, data }) => {
         const res = await axiosInstance.patch(endpoint, data);
         return { ...res.data, ok: true };
     } catch (error) {
+
         if (error.response) {
             return error.response.data;
         }
 
-        throw new Error(error.message);
+        // return { message: error.message, ok: false };
+
+
+        // throw new Error(error.message);
     }
 };
 

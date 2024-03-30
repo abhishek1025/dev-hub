@@ -1,6 +1,5 @@
-import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcrypt";
-import { categorizeUser } from "../../utils/index.js";
+import mongoose from "mongoose";
 import { ROLE_ENUM } from "../../config/config.js";
 
 const userSchema = new mongoose.Schema(

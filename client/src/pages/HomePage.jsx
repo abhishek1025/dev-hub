@@ -58,12 +58,12 @@ const HomePage = () => {
             <div className="flex gap-x-7 border">
                 <div className="flex-1 px-2 md:px-5 py-5 md:pt-3 bg-white space-y-7">
                     <div>
-                        <section className="flex items-center justify-center md:justify-between">
+                        <section className="flex flex-col md:flex-row items-center justify-center md:justify-between">
                             {/* <h1 className="text-3xl font-bold">All Questions</h1> */}
 
                             <PageTitle title="All Questions" />
 
-                            <div className="flex items-center gap-x-3 mr-3">
+                            <div className="flex items-center gap-x-3 md:mr-3 w-full md:w-auto">
                                 <section className="w-full my-8">
                                     <Input
                                         type="text"
@@ -85,7 +85,7 @@ const HomePage = () => {
                             </div>
                         </section>
 
-                        <div className="mb-6 space-x-5">
+                        <div className="mb-6 flex gap-x-3 gap-y-2">
                             <Button
                                 color="black"
                                 variant={`${
@@ -191,10 +191,10 @@ const HomePage = () => {
                             )
                         }
                     >
-                        <section className="flex items-center justify-center md:justify-between">
+                        <section className="flex flex-col md:flex-row items-center justify-center md:justify-between">
                             <h1 className="text-3xl font-bold">All Questions</h1>
 
-                            <div className="flex items-center gap-x-3 mr-3">
+                            <div className="flex items-center gap-x-3 md:mr-3 w-full md:w-auto">
                                 <section className="w-full my-8">
                                     <Input
                                         type="text"
@@ -216,7 +216,7 @@ const HomePage = () => {
                             </div>
                         </section>
 
-                        <div className="mb-6 space-x-5">
+                        <div className="mb-6 flex gap-x-3 gap-y-2">
                             <Button
                                 color="black"
                                 variant={`${

@@ -11,8 +11,10 @@ import {
     DeveloperDirectory,
     EditProfilePage,
     EmailVerificationPage,
+    ErrorLogs,
     Events,
     ForgotPasswordPage,
+    GlobalSearchPage,
     HomePage,
     Jobs,
     PageNotFound,
@@ -36,6 +38,7 @@ import {
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useUserAuthContext } from "./utils";
+import AdminProfile from "./pages/dashboard/AdminProfile";
 
 function App() {
     const { currentUser } = useUserAuthContext();
@@ -58,6 +61,9 @@ function App() {
 
                     {/* Private Routes */}
                     <Route element={<ProtectedRoutes />}>
+
+                        <Route path="/search" element={<GlobalSearchPage />} />
+
                         <Route path="change-password" element={<ChangePasswordPage />} />
 
                         <Route path="onboarding" element={<UserOnboarding />} />
@@ -134,7 +140,9 @@ function App() {
                     <Route index element={<Dashboard />} />
                     <Route path="change-password" element={<ChangePasswordPage />} />
                     <Route path="users" element={<Users />} />
+                    <Route path="error-logs" element={<ErrorLogs />} />
                     <Route path="announcements" element={<Announcements />} />
+                    <Route path="profile" element={<AdminProfile />} />
                 </Route>
 
                 <Route path="/*" element={<PageNotFound />} />

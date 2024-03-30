@@ -47,4 +47,9 @@ const questionSchema = new Schema(
     }
 );
 
+questionSchema.index({
+    questionTitle: "text",
+    tags: "text",
+});
+
 export default questionSchema;

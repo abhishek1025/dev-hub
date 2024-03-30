@@ -9,7 +9,6 @@ import cookieParser from "cookie-parser";
 import fs from "fs";
 import swaggerUi from "swagger-ui-express";
 import { fetchJobFromExternalAPisAndStore } from "./controllers/jobController.js";
-import winston from "winston";
 
 export const app = express();
 
