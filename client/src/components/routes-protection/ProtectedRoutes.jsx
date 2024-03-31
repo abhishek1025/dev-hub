@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import useUserAuthContext from "../utils/hooks/useUserAuthContext";
+import useUserAuthContext from "../../utils/hooks/useUserAuthContext";
 import { Navigate, Outlet } from "react-router-dom";
 import { toast } from "react-toastify";
-import { getAuthTokenFromCookie } from "../utils";
+import { getAuthTokenFromCookie } from "../../utils";
 
 const ProtectedRoutes = () => {
     const { authToken } = useUserAuthContext();

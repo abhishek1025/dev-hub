@@ -1,4 +1,4 @@
-const ErrorPage = ({ error, resetErrorBoundary }) => {
+const ErrorPage = ({ error }) => {
     console.log(error);
     return (
         <div className="grid h-screen px-4 bg-white place-content-center">

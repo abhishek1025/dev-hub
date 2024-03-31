@@ -1,6 +1,7 @@
 import { toast } from "react-toastify";
 import { SERVER_URL } from "../config";
-import { getAuthTokenFromCookie } from "./handleCookies";
+import { getAuthTokenFromCookie, removeCookie } from "./handleCookies";
+import { getRequest } from "./api";
 
 export * from "./alerts";
 export * as apiHandler from "./api";
@@ -51,3 +52,4 @@ export const formatDataForDashboardChart = (items) => {
         data: items.map(({ count }) => count),
     };
 };
+

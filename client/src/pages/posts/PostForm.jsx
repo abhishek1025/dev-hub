@@ -15,6 +15,7 @@ const PostForm = () => {
     const [title, setTitle] = useState();
     const [content, setContent] = useState("");
     const [displayLoader, setDisplayLoader] = useState(false);
+    const [displayPreview, setDisplayPreview] = useState(false);
 
     const handleFileChange = (e) => {
         const imgFile = e.target.files[0];
@@ -91,7 +92,7 @@ const PostForm = () => {
                 </Breadcrumbs>
             )}
 
-            <div className="w-full lg:w-[75%] m-auto">
+            <div className="w-full lg:w-[80%] m-auto">
                 <div>
                     <button
                         className="flex items-center gap-x-3"
@@ -145,9 +146,11 @@ const PostForm = () => {
 
                 {content && (
                     <>
-                        <div className="my-8 unreset">
-                            <div dangerouslySetInnerHTML={{ __html: content }}></div>
-                        </div>
+                        {displayPreview && (
+                            <div className="my-8 unreset">
+                                <div dangerouslySetInnerHTML={{ __html: content }}></div>
+                            </div>
+                        )}
 
                         <div>
                             {displayLoader ? (
@@ -164,15 +167,27 @@ const PostForm = () => {
                                     <p>Posting</p>
                                 </Button>
                             ) : (
-                                <Button className="mb-8" onClick={addNewPost}>
-                                    <p>Post</p>
-                                </Button>
+                                <div className="space-x-2 mb-8">
+                                    <Button onClick={addNewPost} size="sm">
+                                        <p>Post</p>
+                                    </Button>
+
+                                    <Button
+                                        variant="outlined"
+                                        size="sm"
+                                        onClick={() =>
+                                            setDisplayPreview((_prevValue) => !_prevValue)
+                                        }
+                                    >
+                                        <p>{displayPreview ? "Hide" : "Show"} Preview</p>
+                                    </Button>
+                                </div>
                             )}
                         </div>
                     </>
                 )}
 
-                <div>
+                <div className="mb-5">
                     <TextEditor value={content} setValue={setContent} />
                 </div>
             </div>

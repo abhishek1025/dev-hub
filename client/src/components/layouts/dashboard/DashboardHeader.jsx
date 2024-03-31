@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CiLogout, CiSettings } from "react-icons/ci";
 import { Link } from "react-router-dom";
 import DefaultProfileImg from "../../../assets/images/default-img.avif";
-import { formatImageUrl, useUserAuthContext } from "../../../utils";
+import { formatImageUrl, useHandleLogOut, useUserAuthContext } from "../../../utils";
 import { SlLock } from "react-icons/sl";
 
 const LOGO = () => (
@@ -14,9 +14,10 @@ const LOGO = () => (
     </Link>
 );
 
-const DashboardHeader = ({ logout }) => {
+const DashboardHeader = () => {
     const [displayDropdown, setDisplayDropdown] = useState(false);
     const { currentUser } = useUserAuthContext();
+    const handleLogOut = useHandleLogOut();
 
     return (
         <header className="px-8 py-3 flex items-center justify-between border-b h-[80px]">
@@ -72,12 +73,13 @@ const DashboardHeader = ({ logout }) => {
                                         </div>
                                     </Link>
 
-                                    <Link to="">
-                                        <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
-                                            <CiLogout size="25px" />
-                                            <p>Sign out</p>
-                                        </div>
-                                    </Link>
+                                    <div
+                                        className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3"
+                                        onClick={handleLogOut}
+                                    >
+                                        <CiLogout size="25px" />
+                                        <p>Sign out</p>
+                                    </div>
                                 </div>
                             </div>
                         )}

@@ -1,7 +1,7 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useUserAuthContext } from "../utils";
+import { useUserAuthContext } from "../../utils";
 
 const ProtectAdminRoutes = () => {
     const { authToken, currentUser } = useUserAuthContext();

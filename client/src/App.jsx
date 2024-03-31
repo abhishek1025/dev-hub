@@ -1,44 +1,68 @@
 import { Route, Routes } from "react-router-dom";
 import "./App.scss";
 
+// Lazy-loaded pages
+// const AskQuestion = React.lazy(() => import("./pages/question/AskQuestion"));
+// const AuthenticationPage = React.lazy(() => import("./pages/auth/AuthenticationPage"));
+// const ChangePasswordPage = React.lazy(() => import("./pages/auth/ChangePasswordPage"));
+// const DeveloperDirectory = React.lazy(() => import("./pages/user/DeveloperDirectory"));
+// const EmailVerificationPage = React.lazy(() =>
+//     import("./pages/auth/EmailVerificationPage")
+// );
+// const ForgotPasswordPage = React.lazy(() => import("./pages/auth/ForgotPasswordPage"));
+// const Jobs = React.lazy(() => import("./pages/Jobs"));
+// const QuestionSummary = React.lazy(() => import("./pages/question/QuestionSummary"));
+// const UserOnboarding = React.lazy(() => import("./pages/user/UserOnboarding"));
+
+// Lazy-loaded components
+// const AppLayout = React.lazy(() => import("./components/layouts/AppLayout"));
+// const AuthorizeRoute = React.lazy(() =>
+//     import("./components/routes-protection/AuthorizeRoute")
+// );
+// const ProtectedRoutes = React.lazy(() =>
+//     import("./components/routes-protection/ProtectedRoutes")
+// );
+
+// Lazy-loaded routes
+// const AdminDashboardRoutes = React.lazy(() => import("./routes/AdminDashboardRoutes"));
+// const BookmarkRoutes = React.lazy(() => import("./routes/BookmarkRoutes"));
+// const EventRoutes = React.lazy(() => import("./routes/EventRoutes"));
+// const PostRoutes = React.lazy(() => import("./routes/PostRoutes"));
+// const ProfileRoutes = React.lazy(() => import("./routes/ProfileRoutes"));
+
 import {
-    Announcements,
     AskQuestion,
     AuthenticationPage,
-    Bookmarks,
     ChangePasswordPage,
-    Dashboard,
     DeveloperDirectory,
-    EditProfilePage,
     EmailVerificationPage,
-    ErrorLogs,
-    Events,
     ForgotPasswordPage,
     GlobalSearchPage,
     HomePage,
     Jobs,
     PageNotFound,
-    PostDetails,
-    PostForm,
-    Posts,
     QuestionSummary,
     UserOnboarding,
-    UserProfile,
-    Users,
 } from "./pages";
 
 import {
     AppLayout,
     AuthorizeRoute,
-    DashboardLayout,
-    EventForm,
     InitialAppLoader,
     ProtectedRoutes,
 } from "./components";
 
+import {
+    AdminDashboardRoutes,
+    BookmarkRoutes,
+    EventRoutes,
+    PostRoutes,
+    ProfileRoutes,
+} from "./routes";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import AdminProfile from "./pages/dashboard/AdminProfile";
+
 import { useUserAuthContext } from "./utils";
 
 function App() {
@@ -51,6 +75,13 @@ function App() {
     return (
         <>
             <ToastContainer position="bottom-right" />
+            {/* <Suspense
+                fallback={
+                    <div className="fixed h-full w-full bg-white flex items-center justify-center">
+                        <InitialAppLoader />
+                    </div>
+                }
+            > */}
             <Routes>
                 <Route path="authentication" element={<AuthenticationPage />} />
                 <Route path="verification" element={<EmailVerificationPage />} />
@@ -60,7 +91,7 @@ function App() {
                     path="/"
                     element={
                         <AuthorizeRoute
-                            allowedRoles={["user", "mentor", undefined]}
+                            notAllowedRoles={["admin"]}
                             pathToNavigateIfNotAuthorized="/dashboard"
                             message="User and Mentor can only access these routes."
                         >
@@ -78,100 +109,29 @@ function App() {
                     {/* Private Routes */}
                     <Route element={<ProtectedRoutes />}>
                         <Route path="change-password" element={<ChangePasswordPage />} />
-
                         <Route path="onboarding" element={<UserOnboarding />} />
-
-                        <Route
-                            path="edit-profile/:userID"
-                            element={<EditProfilePage />}
-                        />
-
-                        <Route path="profile">
-                            <Route path=":userID" element={<UserProfile />} />
-
-                            <Route path=":userID/edit" element={<EditProfilePage />} />
-
-                            <Route
-                                path=":userID/questions/:questionID"
-                                element={<QuestionSummary />}
-                            />
-                            <Route
-                                path=":userID/posts/:postID"
-                                element={<PostDetails />}
-                            />
-                        </Route>
-
-                        <Route path="events">
-                            <Route index element={<Events />} />
-                            <Route
-                                path="new"
-                                element={
-                                    <AuthorizeRoute pathToNavigateIfNotAuthorized="/events">
-                                        <EventForm />
-                                    </AuthorizeRoute>
-                                }
-                            />
-                            <Route
-                                path="edit/:eventID"
-                                element={
-                                    <AuthorizeRoute
-                                        pathToNavigateIfNotAuthorized={`/profile/${currentUser?._id}?tab=Events`}
-                                    >
-                                        <EventForm />
-                                    </AuthorizeRoute>
-                                }
-                            />
-                        </Route>
-
                         <Route path="ask-question" element={<AskQuestion />} />
 
-                        <Route path="bookmarks">
-                            <Route index element={<Bookmarks />} />
-                            <Route
-                                path="questions/:questionID"
-                                element={<QuestionSummary />}
-                            />
-                            <Route path="posts/:postID" element={<PostDetails />} />
-                        </Route>
+                        <Route path="profile/*" element={<ProfileRoutes />} />
 
-                        <Route path="/posts">
-                            <Route index element={<Posts />} />
-                            <Route path=":postID" element={<PostDetails />} />
-                            <Route
-                                path="new"
-                                element={
-                                    <AuthorizeRoute pathToNavigateIfNotAuthorized="/posts">
-                                        <PostForm />
-                                    </AuthorizeRoute>
-                                }
-                            />
-                        </Route>
+                        <Route
+                            path="events/*"
+                            element={<EventRoutes currentUser={currentUser} />}
+                        />
+
+                        <Route path="bookmarks/*" element={<BookmarkRoutes />} />
+
+                        <Route path="posts/*" element={<PostRoutes />} />
                     </Route>
                 </Route>
 
                 <Route element={<ProtectedRoutes />}>
-                    <Route
-                        path="/dashboard"
-                        element={
-                            <AuthorizeRoute
-                                allowedRoles={["admin"]}
-                                pathToNavigateIfNotAuthorized="/"
-                            >
-                                <DashboardLayout />
-                            </AuthorizeRoute>
-                        }
-                    >
-                        <Route index element={<Dashboard />} />
-                        <Route path="change-password" element={<ChangePasswordPage />} />
-                        <Route path="users" element={<Users />} />
-                        <Route path="error-logs" element={<ErrorLogs />} />
-                        <Route path="announcements" element={<Announcements />} />
-                        <Route path="profile" element={<AdminProfile />} />
-                    </Route>
+                    <Route path="/dashboard/*" element={<AdminDashboardRoutes />} />
                 </Route>
 
                 <Route path="/*" element={<PageNotFound />} />
             </Routes>
+            {/* </Suspense> */}
         </>
     );
 }

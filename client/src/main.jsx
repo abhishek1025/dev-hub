@@ -4,8 +4,8 @@ import ReactDOM from "react-dom/client";
 import { ErrorBoundary } from "react-error-boundary";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
-import { UserAuthContextProvider } from "./contexts/userAuthContext.jsx";
 import { ErrorPage } from "./pages/index.js";
+import { UserAuthContextProvider } from "./contexts/UserAuthContext.jsx";
 
 export const queryClient = new QueryClient();
 

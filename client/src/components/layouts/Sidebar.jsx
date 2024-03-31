@@ -3,23 +3,22 @@ import { Tooltip } from "@material-tailwind/react";
 import { createContext, useContext, useState } from "react";
 import { CiLogin } from "react-icons/ci";
 import { LuChevronFirst, LuChevronLast } from "react-icons/lu";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { useUserAuthContext } from "../../utils";
+import { Link, NavLink } from "react-router-dom";
+import { useHandleLogOut, useUserAuthContext } from "../../utils";
 
 const SidebarContext = createContext();
 
-export const Sidebar = ({ children, logout }) => {
+export const Sidebar = ({ children }) => {
     const [expanded, setExpanded] = useState(false);
 
     const { authToken, currentUser } = useUserAuthContext();
+    const handleLogOut = useHandleLogOut();
 
-    const handleSidebarExansion = () => {
+    const handleSidebarExpansion = () => {
         if (window.screen.width >= 1100) {
             setExpanded((curr) => !curr);
         }
     };
-
-
 
     return (
         <aside className={`h-screen ${expanded ? "w-56" : "w-[90px]"} transition-all`}>
@@ -31,7 +30,7 @@ export const Sidebar = ({ children, logout }) => {
                 >
                     {window.screen.width >= 1100 && (
                         <button
-                            onClick={handleSidebarExansion}
+                            onClick={handleSidebarExpansion}
                             className="p-1.5 rounded-lg bg-gray-50 hover:bg-gray-100"
                         >
                             {expanded ? (
@@ -56,7 +55,7 @@ export const Sidebar = ({ children, logout }) => {
                                 className={`border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer ${
                                     expanded ? "" : "justify-center"
                                 }`}
-                                onClick={logout}
+                                onClick={handleLogOut}
                             >
                                 <CiLogin size="25px" className="rotate-180" />
 

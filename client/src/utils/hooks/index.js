@@ -8,3 +8,4 @@ export { default as useDebounce } from "./useDebounce";
 export { default as useCheckVotingStatus } from "./useCheckVotingStatus";
 export { default as useBookmark } from "./useBookmark";
 export { default as useCheckBookmark } from "./useCheckBookmark";
+export { default as useHandleLogOut } from "./useHandleLogOut";

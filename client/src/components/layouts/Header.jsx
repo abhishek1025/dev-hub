@@ -7,7 +7,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { v4 as uuid4 } from "uuid";
 import DefaultProfileImg from "../../assets/images/default-img.avif";
 import { SIDEBAR_LINKS } from "../../constants";
-import { formatImageUrl, useUserAuthContext } from "../../utils";
+import { formatImageUrl, useHandleLogOut, useUserAuthContext } from "../../utils";
 
 const LOGO = () => (
     <Link to="/">
@@ -18,7 +18,8 @@ const LOGO = () => (
     </Link>
 );
 
-const Header = ({ logout }) => {
+const Header = () => {
+    const handleLogOut = useHandleLogOut();
     const [displayDropdown, setDisplayDropdown] = useState(false);
     const [searchText, setSearchText] = useState("");
 
@@ -43,7 +44,7 @@ const Header = ({ logout }) => {
     }, [location.pathname, location.search]);
 
     if (mobileView) {
-        return <MobileViewHeader logout={logout} />;
+        return <MobileViewHeader />;
     }
     return (
         <header className="px-8 py-3 flex items-center justify-between border-b h-[80px] ">
@@ -124,12 +125,13 @@ const Header = ({ logout }) => {
                                         </div>
                                     </Link>
 
-                                    <Link to="">
-                                        <div className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3">
-                                            <CiLogout size="25px" />
-                                            <p>Sign out</p>
-                                        </div>
-                                    </Link>
+                                    <div
+                                        className="flex items-center space-x-5 text-gray-800 hover:bg-gray-100 px-6 py-3"
+                                        onClick={handleLogOut}
+                                    >
+                                        <CiLogout size="25px" />
+                                        <p>Sign out</p>
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -152,9 +154,10 @@ const Header = ({ logout }) => {
 
 export default Header;
 
-const MobileViewHeader = ({ logout }) => {
+const MobileViewHeader = () => {
     const mobMenuRef = useRef(null);
     const mobHeaderRef = useRef(null);
+    const handleLogOut = useHandleLogOut();
 
     const { authToken, currentUser } = useUserAuthContext();
 
@@ -262,7 +265,7 @@ const MobileViewHeader = ({ logout }) => {
                         {authToken ? (
                             <div
                                 className="border-t flex items-center p-3 transition-all h-[50px] hover:text-blue-700 cursor-pointer gap-x-4"
-                                onClick={logout}
+                                onClick={handleLogOut}
                             >
                                 <CiLogin size="25px" className="rotate-180" />
                                 Sign Out
