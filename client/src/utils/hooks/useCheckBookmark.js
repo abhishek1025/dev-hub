@@ -14,7 +14,7 @@ const useCheckBookmark = ({ docID, setIsBookmarked }) => {
 
             setIsBookmarked(response?.data?.isBookmarked);
 
-            return response?.data?.isBookmarked;
+            return response?.data?.isBookmarked || false;
         },
         enabled: !!currentUser,
     });

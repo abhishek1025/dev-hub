@@ -87,7 +87,6 @@ const HomePage = () => {
 
                         <div className="mb-6 flex gap-x-3 gap-y-2">
                             <Button
-                                color="black"
                                 variant={`${
                                     searchParamValue === "newest" ? "filled" : "outlined"
                                 }`}
@@ -97,7 +96,6 @@ const HomePage = () => {
                                 Newest
                             </Button>
                             <Button
-                                color="black"
                                 variant={`${
                                     searchParamValue === "recommended"
                                         ? "filled"
@@ -110,7 +108,6 @@ const HomePage = () => {
                             </Button>
 
                             <Button
-                                color="black"
                                 variant={`${
                                     searchParamValue === "unanswered"
                                         ? "filled"
@@ -218,7 +215,6 @@ const HomePage = () => {
 
                         <div className="mb-6 flex gap-x-3 gap-y-2">
                             <Button
-                                color="black"
                                 variant={`${
                                     searchParamValue === "newest" ? "filled" : "outlined"
                                 }`}
@@ -228,7 +224,6 @@ const HomePage = () => {
                                 Newest
                             </Button>
                             <Button
-                                color="black"
                                 variant={`${
                                     searchParamValue === "recommended"
                                         ? "filled"
@@ -241,7 +236,6 @@ const HomePage = () => {
                             </Button>
 
                             <Button
-                                color="black"
                                 variant={`${
                                     searchParamValue === "unanswered"
                                         ? "filled"

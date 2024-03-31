@@ -1,25 +1,25 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { ErrorBoundary } from "react-error-boundary";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
-
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { UserAuthContextProvider } from "./contexts/userAuthContext.jsx";
+import { ErrorPage } from "./pages/index.js";
 
 export const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-    // <ErrorBoundary FallbackComponent={ErrorPage}>
-    <QueryClientProvider client={queryClient}>
-        <UserAuthContextProvider>
+    <ErrorBoundary FallbackComponent={ErrorPage}>
+        <QueryClientProvider client={queryClient}>
             <BrowserRouter>
-                <React.StrictMode>
-                    <App />
-                </React.StrictMode>
-                <ReactQueryDevtools initialOpen={false} position="bottom-right" />
+                <UserAuthContextProvider>
+                    <React.StrictMode>
+                        <App />
+                    </React.StrictMode>
+                    {/* <ReactQueryDevtools initialOpen={false} position="bottom-right" /> */}
+                </UserAuthContextProvider>
             </BrowserRouter>
-        </UserAuthContextProvider>
-    </QueryClientProvider>
-    // </ErrorBoundary>
+        </QueryClientProvider>
+    </ErrorBoundary>
 );

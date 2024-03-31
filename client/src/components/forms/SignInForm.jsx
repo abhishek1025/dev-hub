@@ -11,7 +11,6 @@ import {
     useUserAuthContext,
 } from "../../utils";
 
-
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const { setAuthToken } = useUserAuthContext();
 
@@ -50,13 +49,20 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
                 message: res.message,
             });
 
+            const { user, authToken } = res.data;
+
             setAuthInfo(defaultAuthInfo);
 
-            setAuthToken(res.data.authToken);
+            setAuthToken(authToken);
 
-            createCookie("authToken", res.data.authToken, 7);
+            createCookie("authToken", authToken, 7);
 
-            if (res.data.user.firstLogIn) {
+            if (user.role === "admin") {
+                navigate("/dashboard", { replace: true });
+                return;
+            }
+
+            if (user.firstLogin) {
                 navigate("/onboarding", { replace: true });
             } else {
                 navigate("/", { replace: true });

@@ -32,16 +32,21 @@ import {
     AuthorizeRoute,
     DashboardLayout,
     EventForm,
+    InitialAppLoader,
     ProtectedRoutes,
 } from "./components";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useUserAuthContext } from "./utils";
 import AdminProfile from "./pages/dashboard/AdminProfile";
+import { useUserAuthContext } from "./utils";
 
 function App() {
-    const { currentUser } = useUserAuthContext();
+    const { currentUser, isLoading } = useUserAuthContext();
+
+    if (isLoading) {
+        return <InitialAppLoader />;
+    }
 
     return (
         <>
@@ -51,19 +56,27 @@ function App() {
                 <Route path="verification" element={<EmailVerificationPage />} />
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
 
-                <Route path="/" element={<AppLayout />}>
+                <Route
+                    path="/"
+                    element={
+                        <AuthorizeRoute
+                            allowedRoles={["user", "mentor", undefined]}
+                            pathToNavigateIfNotAuthorized="/dashboard"
+                            message="User and Mentor can only access these routes."
+                        >
+                            <AppLayout />
+                        </AuthorizeRoute>
+                    }
+                >
                     {/* Public routes */}
                     <Route index element={<HomePage />} />
                     <Route path="questions/:questionID" element={<QuestionSummary />} />
                     <Route path="jobs" element={<Jobs />} />
-
                     <Route path="community" element={<DeveloperDirectory />} />
+                    <Route path="search" element={<GlobalSearchPage />} />
 
                     {/* Private Routes */}
                     <Route element={<ProtectedRoutes />}>
-
-                        <Route path="/search" element={<GlobalSearchPage />} />
-
                         <Route path="change-password" element={<ChangePasswordPage />} />
 
                         <Route path="onboarding" element={<UserOnboarding />} />
@@ -73,7 +86,7 @@ function App() {
                             element={<EditProfilePage />}
                         />
 
-                        <Route path="/profile">
+                        <Route path="profile">
                             <Route path=":userID" element={<UserProfile />} />
 
                             <Route path=":userID/edit" element={<EditProfilePage />} />
@@ -136,13 +149,25 @@ function App() {
                     </Route>
                 </Route>
 
-                <Route path="/dashboard" element={<DashboardLayout />}>
-                    <Route index element={<Dashboard />} />
-                    <Route path="change-password" element={<ChangePasswordPage />} />
-                    <Route path="users" element={<Users />} />
-                    <Route path="error-logs" element={<ErrorLogs />} />
-                    <Route path="announcements" element={<Announcements />} />
-                    <Route path="profile" element={<AdminProfile />} />
+                <Route element={<ProtectedRoutes />}>
+                    <Route
+                        path="/dashboard"
+                        element={
+                            <AuthorizeRoute
+                                allowedRoles={["admin"]}
+                                pathToNavigateIfNotAuthorized="/"
+                            >
+                                <DashboardLayout />
+                            </AuthorizeRoute>
+                        }
+                    >
+                        <Route index element={<Dashboard />} />
+                        <Route path="change-password" element={<ChangePasswordPage />} />
+                        <Route path="users" element={<Users />} />
+                        <Route path="error-logs" element={<ErrorLogs />} />
+                        <Route path="announcements" element={<Announcements />} />
+                        <Route path="profile" element={<AdminProfile />} />
+                    </Route>
                 </Route>
 
                 <Route path="/*" element={<PageNotFound />} />

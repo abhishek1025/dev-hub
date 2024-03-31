@@ -1,5 +1,6 @@
 export { default as ProtectedRoutes } from "./ProtectedRoutes";
 export { default as AuthorizeRoute } from "./AuthorizeRoute";
+export { default as ProtectAdminRoutes } from "./ProtectAdminRoutes";
 export { default as TextEditor } from "./TextEditor";
 export * from "./cards";
 export * from "./forms";

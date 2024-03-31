@@ -19,6 +19,8 @@ export const Sidebar = ({ children, logout }) => {
         }
     };
 
+
+
     return (
         <aside className={`h-screen ${expanded ? "w-56" : "w-[90px]"} transition-all`}>
             <nav className="h-full flex flex-col bg-white border-r shadow-sm">

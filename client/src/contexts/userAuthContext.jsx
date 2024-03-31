@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import { createContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { getAuthTokenFromCookie } from "../utils/handleCookies";
 
 export const UserAuthContext = createContext({
@@ -10,35 +11,50 @@ export const UserAuthContext = createContext({
 });
 
 export const UserAuthContextProvider = ({ children }) => {
+    const authTokenFromCookie = getAuthTokenFromCookie();
+    const navigate = useNavigate();
+
     const [currentUser, setCurrentUser] = useState(null);
-    const [authToken, setAuthToken] = useState(null);
+    const [authToken, setAuthToken] = useState(authTokenFromCookie);
+    const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
-        const authTokenFromCookie = getAuthTokenFromCookie();
+        const fetchUserInfo = async () => {
+            if (!authToken) {
+                return;
+            }
 
-        if (!authTokenFromCookie) {
-            setCurrentUser(null);
-            return;
-        }
+            setIsLoading(true);
 
-        setAuthToken(authTokenFromCookie);
-
-        const fetchUserData = async () => {
             const res = await fetch("/api/users/me", {
                 headers: {
-                    Authorization: `Bearer ${authTokenFromCookie}`,
+                    Authorization: `Bearer ${authToken}`,
                 },
             });
 
+            setIsLoading(false);
+
+            const resMsg = await res.json();
+
             if (res.ok) {
-                const resData = await res.json();
-                setCurrentUser(resData.data);
+                const _user = resMsg.data;
+
+                setCurrentUser(_user);
+
+                if (_user.role === "admin") {
+                    navigate("/dashboard");
+                }
+
+                return;
             }
+
+            setCurrentUser(null);
         };
 
-        fetchUserData();
+        fetchUserInfo();
     }, [authToken]);
 
-    const value = { currentUser, setCurrentUser, authToken, setAuthToken };
+    const value = { currentUser, setCurrentUser, authToken, setAuthToken, isLoading };
+
     return <UserAuthContext.Provider value={value}>{children}</UserAuthContext.Provider>;
 };

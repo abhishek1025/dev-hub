@@ -63,7 +63,6 @@ const userSchema = new mongoose.Schema(
             type: Date,
             select: false,
         },
-
         userImg: {
             type: String,
         },
