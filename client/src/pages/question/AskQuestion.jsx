@@ -106,33 +106,6 @@ const AskQuestion = () => {
                             )}
                     </section>
 
-                    <section className="space-y-3">
-                        <label>
-                            Detailed Explanation of your problem{" "}
-                            <sup className="text-red-600 text-xs">*</sup>
-                        </label>
-
-                        <TextEditor
-                            value={explanation}
-                            setValue={setExplanation}
-                            height={300}
-                        />
-
-                        <p className="text-gray-700 text-sm">
-                            Introduce the problem and expand on what you put in the title.
-                            Minimum {minCharCounts.explanation} characters
-                        </p>
-
-                        {/* Error Message */}
-                        {error &&
-                            explanation.split("").length < minCharCounts.explanation && (
-                                <p className="text-red-600 text-xs">
-                                    Minimum {minCharCounts.explanation} characters
-                                    required.
-                                </p>
-                            )}
-                    </section>
-
                     <form onSubmit={addTags}>
                         <section className="space-y-3">
                             <Autocomplete
@@ -184,6 +157,33 @@ const AskQuestion = () => {
                             </div>
                         )}
                     </form>
+
+                    <section className="space-y-3">
+                        <label>
+                            Detailed Explanation of your problem{" "}
+                            <sup className="text-red-600 text-xs">*</sup>
+                        </label>
+
+                        <TextEditor
+                            value={explanation}
+                            setValue={setExplanation}
+                            height={400}
+                        />
+
+                        <p className="text-gray-700 text-sm">
+                            Introduce the problem and expand on what you put in the title.
+                            Minimum {minCharCounts.explanation} characters
+                        </p>
+
+                        {/* Error Message */}
+                        {error &&
+                            explanation.split("").length < minCharCounts.explanation && (
+                                <p className="text-red-600 text-xs">
+                                    Minimum {minCharCounts.explanation} characters
+                                    required.
+                                </p>
+                            )}
+                    </section>
 
                     <NormalButton
                         className="w-full md:w-[200px]"

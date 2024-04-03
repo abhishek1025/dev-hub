@@ -45,6 +45,17 @@ const EditQuestionForm = () => {
     const [displayLoader, setDisplayLoader] = useState(false);
 
     useEffect(() => {
+        if (question && currentUser?._id !== question?.user?._id) {
+            showNotification({
+                message: "You are not authorized to edit this question",
+                icon: "error",
+            });
+
+            navigate("/");
+        }
+    }, [question, currentUser]);
+
+    useEffect(() => {
         if (question) {
             setQuestionTitle(question?.questionTitle);
             setExplanation(question?.explanation);
@@ -157,34 +168,6 @@ const EditQuestionForm = () => {
                             )}
                     </section>
 
-                    <section className="space-y-3">
-                        <label>
-                            Detailed Explanation of your problem{" "}
-                            <sup className="text-red-600 text-xs">*</sup>
-                        </label>
-
-                        <TextEditor
-                            value={explanation}
-                            setValue={setExplanation}
-                            height={300}
-                            initialValue={explanation}
-                        />
-
-                        <p className="text-gray-700 text-sm">
-                            Introduce the problem and expand on what you put in the title.
-                            Minimum {minCharCounts.explanation} characters
-                        </p>
-
-                        {/* Error Message */}
-                        {error &&
-                            explanation.split("").length < minCharCounts.explanation && (
-                                <p className="text-red-600 text-xs">
-                                    Minimum {minCharCounts.explanation} characters
-                                    required.
-                                </p>
-                            )}
-                    </section>
-
                     <form onSubmit={addTags}>
                         <section className="space-y-3">
                             <Autocomplete
@@ -237,12 +220,40 @@ const EditQuestionForm = () => {
                         )}
                     </form>
 
+                    <section className="space-y-3">
+                        <label>
+                            Detailed Explanation of your problem{" "}
+                            <sup className="text-red-600 text-xs">*</sup>
+                        </label>
+
+                        <TextEditor
+                            value={explanation}
+                            setValue={setExplanation}
+                            height={400}
+                            initialValue={explanation}
+                        />
+
+                        <p className="text-gray-700 text-sm">
+                            Introduce the problem and expand on what you put in the title.
+                            Minimum {minCharCounts.explanation} characters
+                        </p>
+
+                        {/* Error Message */}
+                        {error &&
+                            explanation.split("").length < minCharCounts.explanation && (
+                                <p className="text-red-600 text-xs">
+                                    Minimum {minCharCounts.explanation} characters
+                                    required.
+                                </p>
+                            )}
+                    </section>
+
                     <NormalButton
                         className="w-full md:w-[200px]"
                         type="button"
                         onClick={handleUpdateQuestion}
                     >
-                        Post Your Question
+                        Update Question
                     </NormalButton>
                 </section>
             </div>

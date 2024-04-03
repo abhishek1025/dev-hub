@@ -1,13 +1,16 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { REACT_QUERY_KEYS } from "../../constants";
-import { apiHandler } from "../../utils";
+import { getRequest } from "../../utils";
 
 const useGetAnsByQuesID = (quesID, page, sortBy, LIMIT) => {
-    const fetchAnsByQuesID = ({ queryKey }) => {
+    const fetchAnsByQuesID = async ({ queryKey }) => {
         const [_key, _page, _sortBy, _limit] = queryKey;
-        return apiHandler.getRequest({
-            endpoint: `/answers/question/${quesID}?page=${_page}&limit=${_limit}&sort=${_sortBy}`,
+
+        const res = await getRequest({
+            endpoint: `/answers/question/${quesID}?page=${_page}&limit=${_limit}&sortBy=${_sortBy}`,
         });
+
+        return res.data || [];
     };
 
     return useQuery({

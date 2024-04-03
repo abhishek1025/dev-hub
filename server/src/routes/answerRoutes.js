@@ -7,13 +7,20 @@ import {
     voteAnswer,
     getAnswersByQuestionID,
     checkVotingStatus,
+    getAnswerByID,
+    updateAnswer,
 } from "../controllers/answerController.js";
 
 const answerRouter = new Router();
 
 answerRouter.route("/").get(getAllAnswers).post(addAnswer).patch().delete();
 
-answerRouter.route("/:answerID").get().post().patch().delete(deleteAnswer);
+answerRouter
+    .route("/:answerID")
+    .get(getAnswerByID)
+    .post()
+    .patch(updateAnswer)
+    .delete(deleteAnswer);
 
 answerRouter.route("/:answerID/vote").get().post(voteAnswer).patch().delete();
 

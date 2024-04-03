@@ -98,7 +98,7 @@ const QuestionSummary = () => {
 
     // Getting answers of the question
     const {
-        data: ansResData,
+        data: answers,
         isLoading: isAnsLoading,
         refetch: refetchAns,
     } = useGetAnsByQuesID(questionID, page, sortBy, LIMIT);
@@ -214,8 +214,6 @@ const QuestionSummary = () => {
 
     /*** Destructing the data from API response */
     const question = quesResData.data;
-
-    const answers = ansResData?.data || [];
 
     const {
         questionTitle,

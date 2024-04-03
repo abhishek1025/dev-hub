@@ -300,6 +300,7 @@ export const checkVotingStatus = asyncErrorHandler(async (req, res) => {
     });
 });
 
+// GET /answers/question/:questionID
 export const getAnswersByQuestionID = asyncErrorHandler(async (req, res) => {
     const questionID = req.params.questionID;
 
@@ -323,5 +324,78 @@ export const getAnswersByQuestionID = asyncErrorHandler(async (req, res) => {
         res,
         data: answers,
         message: "Answers are fetched successfully",
+    });
+});
+
+// GET /answers/:answerID
+export const getAnswerByID = asyncErrorHandler(async (req, res) => {
+    const answerID = req.params.answerID;
+
+    if (!mongoose.isValidObjectId(answerID)) {
+        throwError({
+            message: "Invalid Answer ID",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    const answer = await Answer.findById(answerID).populate({
+        path: "question",
+        select: "questionTitle explanation createdAt",
+    });
+
+    if (!answer) {
+        throwError({
+            message: "Answer does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    if (!answer.question) {
+        throwError({
+            message: "Question does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    sendSuccessResponse({
+        res,
+        data: answer,
+        message: "Answer is fetched successfully",
+    });
+});
+
+// PATCH /answers/:answerID
+export const updateAnswer = asyncErrorHandler(async (req, res) => {
+    const answerID = req.params.answerID;
+    const { ansExplanation } = req.body;
+
+    if (!mongoose.isValidObjectId(answerID)) {
+        throwError({
+            message: "Invalid Answer ID",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    if (!ansExplanation) {
+        throwError({
+            message: "Answer explanation is required",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    const answer = await Answer.findByIdAndUpdate(answerID, {
+        ansExplanation,
+    });
+
+    if (!answer) {
+        throwError({
+            message: "Answer does not exists.",
+            statusCode: HttpStatus.NOT_FOUND,
+        });
+    }
+
+    sendSuccessResponse({
+        res,
+        message: "Answer is updated successfully",
     });
 });

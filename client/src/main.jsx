@@ -10,7 +10,7 @@ import { UserAuthContextProvider } from "./contexts/UserAuthContext.jsx";
 export const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-    <ErrorBoundary FallbackComponent={ErrorPage}>
+    // <ErrorBoundary FallbackComponent={ErrorPage}>
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
                 <UserAuthContextProvider>
@@ -21,5 +21,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
                 </UserAuthContextProvider>
             </BrowserRouter>
         </QueryClientProvider>
-    </ErrorBoundary>
+    // </ErrorBoundary>
 );

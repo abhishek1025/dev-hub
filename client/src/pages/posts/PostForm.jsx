@@ -38,6 +38,17 @@ const PostForm = () => {
     });
 
     useEffect(() => {
+        if (post && currentUser?._id !== post?.mentor?._id) {
+            showNotification({
+                message: "You are not authorized to edit this post",
+                icon: "error",
+            });
+
+            navigate("/");
+        }
+    }, [post, currentUser]);
+
+    useEffect(() => {
         if (post) {
             setTitle(post.title);
             setContent(post.content);

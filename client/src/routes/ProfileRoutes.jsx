@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 
 import {
+    EditAnswer,
     EditProfilePage,
     EditQuestionForm,
     PostDetails,
@@ -20,6 +21,8 @@ const ProfileRoutes = () => {
                 path=":userID/questions/edit/:questionID"
                 element={<EditQuestionForm />}
             />
+
+            <Route path="questions/edit-answer/:answerID" element={<EditAnswer />} />
 
             <Route path=":userID/questions/:questionID" element={<QuestionSummary />} />
 

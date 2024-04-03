@@ -1,21 +1,29 @@
-import { Button, Typography } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
+import { useState } from "react";
 import { AiOutlineLike } from "react-icons/ai";
 import Markdown from "react-markdown";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+    Link,
+    useLocation,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from "react-router-dom";
 import rehypeRaw from "rehype-raw";
 import { v4 as uuid } from "uuid";
-import { getRequest } from "../../utils";
+import { getRequest, useUserAuthContext } from "../../utils";
 import { NoDataComponent, PaginationButton, ThreeDotsLoaderForTabs } from "../ui";
-import { useState } from "react";
+import { FaEdit } from "react-icons/fa";
 
 const AnswersTab = () => {
+    const { currentUser } = useUserAuthContext();
     const { userID } = useParams();
     const [searchParams, setSearchParams] = useSearchParams();
     const [page, setPage] = useState(1);
     const LIMIT = 4;
     const navigate = useNavigate();
+    const location = useLocation();
 
     const sortBy = searchParams.get("sortBy") || "highestVotes";
 
@@ -70,7 +78,15 @@ const AnswersTab = () => {
             {/* Answers Printing */}
             <div className="space-y-8">
                 {answers?.map(
-                    ({ question, ansExplanation, upVotes, downVotes, createdAt }) => (
+                    ({
+                        question,
+                        ansExplanation,
+                        upVotes,
+                        downVotes,
+                        createdAt,
+                        user,
+                        _id,
+                    }) => (
                         <div className="border  px-2 md:px-4 py-3 rounded" key={uuid()}>
                             <div>
                                 <div className="flex justify-between flex-wrap gap-x-2 mb-3 md:mb-0">
@@ -91,18 +107,22 @@ const AnswersTab = () => {
                                         </div>
                                     </div>
 
-                                    {/* Answered time */}
-                                    <p className="text-sm">
-                                        Answered on{" "}
-                                        {format(
-                                            new Date(createdAt),
-                                            "MMMM dd, yyyy hh:mm:ss a"
+                                    {location.pathname.startsWith("/profile") &&
+                                        currentUser._id === user && (
+                                            <div>
+                                                <Link
+                                                    to={`/profile/questions/edit-answer/${_id}`}
+                                                >
+                                                    <FaEdit size={20} color="green" />
+                                                </Link>
+                                            </div>
                                         )}
-                                    </p>
                                 </div>
 
                                 {/* Question title */}
-                                <Link to={`/profile/${userID}/question/${question?._id}`}>
+                                <Link
+                                    to={`/profile/${userID}/questions/${question?._id}`}
+                                >
                                     <h2 className="text-lg font-bold line-clamp-1">
                                         {question?.questionTitle}
                                     </h2>
@@ -117,11 +137,24 @@ const AnswersTab = () => {
                                 </Markdown>
                             </div>
 
-                            <Link to={`/profile/${userID}/question/${question?._id}`}>
-                                <p className="text-blue-600 underline my-5">
-                                    Read more...
-                                </p>
-                            </Link>
+                            <div className="flex items-center justify-between">
+                                <Link to={`/profile/${userID}/question/${question?._id}`}>
+                                    <p className="text-blue-600 underline my-5">
+                                        View More...
+                                    </p>
+                                </Link>
+
+                                <div>
+                                    {/* Answered time */}
+                                    <p className="text-sm">
+                                        Answered on{" "}
+                                        {format(
+                                            new Date(createdAt),
+                                            "MMMM dd, yyyy hh:mm:ss a"
+                                        )}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     )
                 )}
