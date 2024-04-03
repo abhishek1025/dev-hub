@@ -17,6 +17,7 @@ import {
 import { updateUserRole, voteServices } from "../services/index.js";
 import { ApiFeatures } from "../utils/index.js";
 
+// POST /questions
 export const addQuestion = asyncErrorHandler(async (req, res) => {
     const { questionTitle, explanation, tags, user } = req.body;
 
@@ -497,5 +498,41 @@ export const getQuestionsByUser = asyncErrorHandler(async (req, res) => {
         res,
         data: questions,
         message: "Questions are fetched successfully.",
+    });
+});
+
+// PATCH /questions/:questionID
+export const updateQuestion = asyncErrorHandler(async (req, res) => {
+    const questionID = req.params.questionID;
+    const { questionTitle, explanation, tags } = req.body;
+
+    if (!questionTitle || !explanation || !tags?.length) {
+        throwError({
+            message: "All the mentioned fields are required.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    if (!mongoose.isValidObjectId(questionID)) {
+        throwError({
+            message: "Question ID is not valid.",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
+
+    await Question.findByIdAndUpdate(
+        {
+            _id: questionID,
+        },
+        {
+            questionTitle,
+            explanation,
+            tags,
+        }
+    );
+
+    sendSuccessResponse({
+        res,
+        message: "Question has been updated successfully.",
     });
 });

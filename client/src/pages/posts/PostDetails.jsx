@@ -68,7 +68,7 @@ const PostDetails = () => {
     const BREAD_CRUMBS = {
         posts: (
             <Breadcrumbs className="bg-white">
-                <Link to="/">Post</Link>
+                <Link to="/posts">Post</Link>
                 <span>Post Details</span>
             </Breadcrumbs>
         ),

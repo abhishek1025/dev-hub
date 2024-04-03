@@ -35,6 +35,7 @@ import {
     AuthenticationPage,
     ChangePasswordPage,
     DeveloperDirectory,
+    EditQuestionForm,
     EmailVerificationPage,
     ForgotPasswordPage,
     GlobalSearchPage,
@@ -111,6 +112,7 @@ function App() {
                         <Route path="change-password" element={<ChangePasswordPage />} />
                         <Route path="onboarding" element={<UserOnboarding />} />
                         <Route path="ask-question" element={<AskQuestion />} />
+                       
 
                         <Route path="profile/*" element={<ProfileRoutes />} />
 

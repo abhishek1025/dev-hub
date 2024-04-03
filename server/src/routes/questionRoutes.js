@@ -8,6 +8,7 @@ import {
     getQuestionsByUser,
     getTopUpVotedQuestion,
     recordQuestionViews,
+    updateQuestion,
     updateTheQuestionStatus,
     voteQuestion,
 } from "../controllers/questionController.js";
@@ -39,7 +40,7 @@ questionRouter
     .route("/:questionID")
     .get(getQuestionByID)
     .post()
-    .patch()
+    .patch(updateQuestion)
     .delete(deleteQuestion);
 
 export default questionRouter;

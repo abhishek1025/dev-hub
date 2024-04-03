@@ -1,11 +1,8 @@
 import { toast } from "react-toastify";
 import { SERVER_URL } from "../config";
-import { getAuthTokenFromCookie, removeCookie } from "./handleCookies";
-import { getRequest } from "./api";
-
 export * from "./alerts";
-export * as apiHandler from "./api";
 export * from "./api";
+export * as apiHandler from "./api";
 export * from "./handleCookies";
 export * from "./hooks";
 

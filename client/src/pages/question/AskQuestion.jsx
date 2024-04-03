@@ -78,7 +78,7 @@ const AskQuestion = () => {
         <>
             {isPending && <Loader />}
 
-            <div>
+            <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3">
                 <PageTitle title="Ask a Question" className="text-center md:text-left" />
 
                 <section className="mt-8 w-[100%] space-y-8">
@@ -135,14 +135,6 @@ const AskQuestion = () => {
 
                     <form onSubmit={addTags}>
                         <section className="space-y-3">
-                            {/* <Input
-                                label="Tags"
-                                type="text"
-                                onChange={(e) => setTag(e.target.value)}
-                                value={tag}
-                                required
-                            /> */}
-
                             <Autocomplete
                                 value={dropDownValue}
                                 onChange={(event, newValue) => {

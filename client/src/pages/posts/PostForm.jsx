@@ -1,11 +1,19 @@
 import { Breadcrumbs, Button } from "@material-tailwind/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MdOutlinePhotoSizeSelectActual } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
 import { Oval } from "react-loader-spinner";
-import { Link, useParams } from "react-router-dom";
-import { TextEditor } from "../../components";
-import { postRequest, showNotification, useUserAuthContext } from "../../utils";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Loader, TextEditor } from "../../components";
+import {
+    formatImageUrl,
+    getRequest,
+    patchRequest,
+    postRequest,
+    showNotification,
+    useUserAuthContext,
+} from "../../utils";
+import { useQuery } from "@tanstack/react-query";
 
 const PostForm = () => {
     const { postID } = useParams();
@@ -16,6 +24,26 @@ const PostForm = () => {
     const [content, setContent] = useState("");
     const [displayLoader, setDisplayLoader] = useState(false);
     const [displayPreview, setDisplayPreview] = useState(false);
+    const navigate = useNavigate();
+
+    const { data: post, isLoading } = useQuery({
+        queryKey: ["post", postID],
+        queryFn: async () => {
+            const res = await getRequest({
+                endpoint: `/posts/${postID}`,
+            });
+
+            return res.data || null;
+        },
+    });
+
+    useEffect(() => {
+        if (post) {
+            setTitle(post.title);
+            setContent(post.content);
+            setCoverImgURL(post.coverImg);
+        }
+    }, [post]);
 
     const handleFileChange = (e) => {
         const imgFile = e.target.files[0];
@@ -27,10 +55,30 @@ const PostForm = () => {
         }
     };
 
-    const addNewPost = async () => {
-        if (!title || !content || !coverImgFile) {
+    const handleAddAndUpdatePostOperations = async () => {
+        if (!title || !content) {
             showNotification({
                 message: "Title, Cover image and Content are required",
+                title: "Error",
+                icon: "error",
+            });
+
+            return;
+        }
+
+        if (!postID && !coverImgFile) {
+            showNotification({
+                message: "Cover image is required required",
+                title: "Error",
+                icon: "error",
+            });
+
+            return;
+        }
+
+        if (postID && !coverImgURL && !coverImgFile) {
+            showNotification({
+                message: "Cover imagecds is required",
                 title: "Error",
                 icon: "error",
             });
@@ -48,24 +96,44 @@ const PostForm = () => {
 
         setDisplayLoader(true);
 
-        const res = await postRequest({
-            endpoint: "/posts",
-            data: formData,
-        });
+        let res;
+
+        if (postID) {
+            res = await patchRequest({
+                endpoint: `/posts/${postID}`,
+                data: formData,
+            });
+        } else {
+            res = await postRequest({
+                endpoint: "/posts",
+                data: formData,
+            });
+        }
 
         setDisplayLoader(false);
 
         if (res.ok) {
+            if (!postID) {
+                showNotification({
+                    message: "Post added successfully",
+                    title: "Success",
+                    icon: "success",
+                });
+
+                setTitle("");
+                setContent("");
+                setCoverImgURL();
+                setCoverImgFile();
+                return;
+            }
+
             showNotification({
-                message: "Post added successfully",
+                message: "Post is updated successfully",
                 title: "Success",
                 icon: "success",
             });
 
-            setTitle("");
-            setContent("");
-            setCoverImgURL();
-            setCoverImgFile();
+            navigate(`/profile/${currentUser._id}?tab=Posts`);
 
             return;
         }
@@ -78,120 +146,137 @@ const PostForm = () => {
     };
 
     return (
-        <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3">
-            {postID ? (
-                <Breadcrumbs className="bg-white mb-4">
-                    <Link to={`/profile/${currentUser?._id}`}> Profile</Link>
-                    <Link to={`/profile/${currentUser?._id}?tab=Events`}>Events</Link>
-                    <span>Edit</span>
-                </Breadcrumbs>
-            ) : (
-                <Breadcrumbs className="bg-white mb-4">
-                    <Link to="/posts">Posts</Link>
-                    <span>New</span>
-                </Breadcrumbs>
-            )}
+        <>
+            {isLoading && <Loader />}
+            <div className="bg-white p-6 rounded-lg px-2 md:px-5 py-5 md:pt-3">
+                {postID ? (
+                    <Breadcrumbs className="bg-white mb-4">
+                        <Link to={`/profile/${currentUser?._id}`}> Profile</Link>
+                        <Link to={`/profile/${currentUser?._id}?tab=Posts`}>Posts</Link>
+                        <span>Edit</span>
+                    </Breadcrumbs>
+                ) : (
+                    <Breadcrumbs className="bg-white mb-4">
+                        <Link to="/posts">Posts</Link>
+                        <span>New</span>
+                    </Breadcrumbs>
+                )}
 
-            <div className="w-full lg:w-[80%] m-auto">
-                <div>
-                    <button
-                        className="flex items-center gap-x-3"
-                        onClick={() => {
-                            document.querySelector("#coverImgInputEl").click();
-                        }}
-                    >
-                        <MdOutlinePhotoSizeSelectActual />
-                        <p> Add Cover</p>
-                    </button>
-
-                    <input
-                        type="file"
-                        accept="image/*"
-                        hidden
-                        id="coverImgInputEl"
-                        onChange={handleFileChange}
-                    />
-                </div>
-
-                {/* CoverImg Display */}
-                <textarea
-                    className="my-5 text-3xl font-bold w-full  outline-none placeholder:text-black resize-none"
-                    placeholder="Enter title......"
-                    value={title}
-                    onChange={(e) => {
-                        setTitle(e.target.value);
-                        e.target.style.height = "0";
-                        e.target.style.height = `${e.target.scrollHeight}px`;
-                    }}
-                />
-
-                {coverImgURL && (
-                    <div className="relative">
+                <div className="w-full lg:w-[80%] m-auto">
+                    <div>
                         <button
-                            className="bg-white absolute right-2 top-2 py-2 px-3 rounded bg-opacity-80"
+                            className="flex items-center gap-x-3"
                             onClick={() => {
-                                setCoverImgURL();
+                                document.querySelector("#coverImgInputEl").click();
                             }}
                         >
-                            <RxCross2 size={20} />
+                            <MdOutlinePhotoSizeSelectActual />
+                            <p> Add Cover</p>
                         </button>
 
-                        <img
-                            src={coverImgURL}
-                            alt=""
-                            className="w-full h-[400px] object-cover rounded-lg mb-8"
+                        <input
+                            type="file"
+                            accept="image/*"
+                            hidden
+                            id="coverImgInputEl"
+                            onChange={handleFileChange}
                         />
                     </div>
-                )}
 
-                {content && (
-                    <>
-                        {displayPreview && (
-                            <div className="my-8 unreset">
-                                <div dangerouslySetInnerHTML={{ __html: content }}></div>
-                            </div>
-                        )}
+                    {/* CoverImg Display */}
+                    <textarea
+                        className="my-5 text-3xl font-bold w-full  outline-none placeholder:text-black resize-none"
+                        placeholder="Enter title......"
+                        value={title}
+                        onChange={(e) => {
+                            setTitle(e.target.value);
+                            e.target.style.height = "0";
+                            e.target.style.height = `${e.target.scrollHeight}px`;
+                        }}
+                    />
 
-                        <div>
-                            {displayLoader ? (
-                                <Button className="mb-8 flex items-center gap-x-4 bg-gray-800">
-                                    <Oval
-                                        visible={true}
-                                        height="20"
-                                        width="20"
-                                        color="white"
-                                        ariaLabel="oval-loading"
-                                        strokeWidth="5"
-                                        secondaryColor="white"
-                                    />
-                                    <p>Posting</p>
-                                </Button>
-                            ) : (
-                                <div className="space-x-2 mb-8">
-                                    <Button onClick={addNewPost} size="sm">
-                                        <p>Post</p>
-                                    </Button>
+                    {coverImgURL && (
+                        <div className="relative">
+                            <button
+                                className="bg-white absolute right-2 top-2 py-2 px-3 rounded bg-opacity-80"
+                                onClick={() => {
+                                    setCoverImgURL();
+                                    setCoverImgFile();
+                                }}
+                            >
+                                <RxCross2 size={20} />
+                            </button>
 
-                                    <Button
-                                        variant="outlined"
-                                        size="sm"
-                                        onClick={() =>
-                                            setDisplayPreview((_prevValue) => !_prevValue)
-                                        }
-                                    >
-                                        <p>{displayPreview ? "Hide" : "Show"} Preview</p>
-                                    </Button>
+                            <img
+                                src={
+                                    coverImgURL.startsWith("blob:")
+                                        ? coverImgURL
+                                        : formatImageUrl(coverImgURL)
+                                }
+                                alt=""
+                                className="w-full h-[400px] object-cover rounded-lg mb-8"
+                            />
+                        </div>
+                    )}
+
+                    {content && (
+                        <>
+                            {displayPreview && (
+                                <div className="my-8 unreset">
+                                    <div
+                                        dangerouslySetInnerHTML={{ __html: content }}
+                                    ></div>
                                 </div>
                             )}
-                        </div>
-                    </>
-                )}
 
-                <div className="mb-5">
-                    <TextEditor value={content} setValue={setContent} />
+                            <div>
+                                {displayLoader ? (
+                                    <Button className="mb-8 flex items-center gap-x-4 bg-gray-800">
+                                        <Oval
+                                            visible={true}
+                                            height="20"
+                                            width="20"
+                                            color="white"
+                                            ariaLabel="oval-loading"
+                                            strokeWidth="5"
+                                            secondaryColor="white"
+                                        />
+                                        <p>{!postID ? "Posting" : "Updating"}</p>
+                                    </Button>
+                                ) : (
+                                    <div className="space-x-2 mb-8">
+                                        <Button
+                                            onClick={handleAddAndUpdatePostOperations}
+                                            size="sm"
+                                        >
+                                            <p>{!postID ? "Post" : "Update Post"}</p>
+                                        </Button>
+
+                                        <Button
+                                            variant="outlined"
+                                            size="sm"
+                                            onClick={() =>
+                                                setDisplayPreview(
+                                                    (_prevValue) => !_prevValue
+                                                )
+                                            }
+                                        >
+                                            <p>
+                                                {displayPreview ? "Hide" : "Show"} Preview
+                                            </p>
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    )}
+
+                    <div className="mb-5">
+                        <TextEditor value={content} setValue={setContent} height={500} />
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 

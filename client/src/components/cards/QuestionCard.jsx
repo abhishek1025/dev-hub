@@ -9,9 +9,18 @@ import { HiOutlineEye } from "react-icons/hi";
 import { Link, useLocation } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 
-import { formatImageUrl, useBookmark, useCheckBookmark } from "../../utils";
+import {
+    formatImageUrl,
+    useBookmark,
+    useCheckBookmark,
+    useUserAuthContext,
+} from "../../utils";
+
+import { FaEdit } from "react-icons/fa";
 
 const QuestionCard = ({ question, refetchBookmarks }) => {
+    const { currentUser } = useUserAuthContext();
+
     const { _id, questionTitle, upVotes, tags, user, createdAt, answerCount, views } =
         question;
 
@@ -36,6 +45,8 @@ const QuestionCard = ({ question, refetchBookmarks }) => {
 
     const pathName = location.pathname;
 
+    const isLoggedIn = currentUser?._id === user._id;
+
     return (
         <>
             <div
@@ -49,25 +60,38 @@ const QuestionCard = ({ question, refetchBookmarks }) => {
                     </Link>
 
                     {/* {pathName.startsWith("/bookmarks") && ( */}
-                    <div className="pt-1 md:pt-0 cursor-pointer">
-                        {isBookmarked ? (
-                            <button
-                                className="cursor-pointer"
-                                onClick={() => {
-                                    removeBookmark({ docID: _id });
-                                }}
-                            >
-                                <BsBookmarkCheckFill size={25} />
-                            </button>
-                        ) : (
-                            <button
-                                className="cursor-pointer"
-                                onClick={() => {
-                                    handleBookmark({ docID: _id });
-                                }}
-                            >
-                                <BsBookmarkPlus size={25} />
-                            </button>
+                    <div className="flex gap-x-2">
+                        {pathName.startsWith("/profile") && isLoggedIn && (
+                            <div>
+                                <Link
+                                    to={`/profile/${currentUser._id}/questions/edit/${_id}`}
+                                >
+                                    <FaEdit size={20} color="green" />
+                                </Link>
+                            </div>
+                        )}
+                        {!pathName.startsWith("/profile") && (
+                            <div className="pt-1 md:pt-0 cursor-pointer">
+                                {isBookmarked ? (
+                                    <button
+                                        className="cursor-pointer"
+                                        onClick={() => {
+                                            removeBookmark({ docID: _id });
+                                        }}
+                                    >
+                                        <BsBookmarkCheckFill size={25} />
+                                    </button>
+                                ) : (
+                                    <button
+                                        className="cursor-pointer"
+                                        onClick={() => {
+                                            handleBookmark({ docID: _id });
+                                        }}
+                                    >
+                                        <BsBookmarkPlus size={25} />
+                                    </button>
+                                )}
+                            </div>
                         )}
                     </div>
                     {/* )} */}

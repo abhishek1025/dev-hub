@@ -153,6 +153,8 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
 
     const user = await User.findOne({ email }).select("+OTP");
 
+    console.log(user);
+
     if (!user) {
         throwError({
             message: "User does not exist with this email address",
@@ -163,8 +165,10 @@ export const generateOTP = asyncErrorHandler(async (req, res) => {
     //   Generating OTP
     const OTPCode = randomInt(100000, 999999);
 
-    user.OTP.code = OTPCode;
-    user.OTP.expiration = new Date(Date.now() + 5 * 60 * 1000);
+    user.OTP = {
+        code: OTPCode,
+        expiration: new Date(Date.now() + 5 * 60 * 1000),
+    };
 
     // Sending mail to the user
     const mailMessage = {
