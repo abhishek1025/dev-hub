@@ -12,6 +12,7 @@ import tagSchema from "./schemas/tagSchema.js";
 import userProfileSchema from "./schemas/userProfileSchema.js";
 import userSchema from "./schemas/userSchema.js";
 import voteSchema from "./schemas/voteSchema.js";
+import announcementSchema from "./schemas/announcementSchema.js";
 
 export const User = mongoose.model("User", userSchema);
 export const UserProfile = mongoose.model("UserProfile", userProfileSchema);
@@ -29,3 +30,4 @@ export const Vote = mongoose.model("Vote", voteSchema);
 export const Job = mongoose.model("Job", jobSchema);
 export const Bookmark = mongoose.model("Bookmark", bookmarkSchema);
 export const ErrorLog = mongoose.model("ErrorLog", errorLogSchema);
+export const Announcement = mongoose.model("Announcement", announcementSchema);

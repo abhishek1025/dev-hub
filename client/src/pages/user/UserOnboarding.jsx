@@ -14,6 +14,7 @@ import { postRequest, showNotification, useUserAuthContext } from "../../utils";
 import { Input, Option, Select } from "@material-tailwind/react";
 import { Autocomplete } from "@mui/material";
 import { allTechTackList } from "../../constants";
+import { FaExclamationCircle } from "react-icons/fa";
 
 const UserOnboarding = () => {
     const { currentUser } = useUserAuthContext();
@@ -530,6 +531,14 @@ const Step6 = ({
     const addSkill = (e) => {
         e.preventDefault();
 
+        if (!inputValue) {
+            showNotification({
+                title: "Error!!",
+                message: "Please enter a skill",
+                icon: "error",
+            });
+            return;
+        }
         updateUserOnboardingInfo("skills", [...skills, inputValue && inputValue]);
 
         setDropDownValue("");
@@ -613,6 +622,10 @@ const Step6 = ({
                                 <TextField {...params} label="Skill" />
                             )}
                         />
+                        <div className="flex gap-x-3 mt-3 items-center text-gray-800">
+                            <FaExclamationCircle size={17} />
+                            <span className="text-sm"> Press Enter to add tags</span>
+                        </div>
                     </form>
                 </div>
 

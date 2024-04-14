@@ -1,6 +1,6 @@
 import { Option, Select, Typography } from "@material-tailwind/react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { v4 as uuid } from "uuid";
 import { formatDataForDashboardChart, getRequest } from "../../utils";
@@ -32,16 +32,22 @@ const GrowthMetricsChart = () => {
         },
     };
 
-    const { data = [], isLoading } = useQuery({
+    const { data, isLoading } = useQuery({
         queryKey: ["growthMetrics", year],
         queryFn: async () => {
             const res = await getRequest({
                 endpoint: `/dashboard/monthly-content-growth/${year}`,
             });
 
-            const questionsCount = formatDataForDashboardChart(res.data.questionsCount);
-            const answersCount = formatDataForDashboardChart(res.data.answersCount);
-            const postsCount = formatDataForDashboardChart(res.data.postsCount);
+            return res.data;
+        },
+    });
+
+    useEffect(() => {
+        if (data) {
+            const questionsCount = formatDataForDashboardChart(data.questionsCount);
+            const answersCount = formatDataForDashboardChart(data.answersCount);
+            const postsCount = formatDataForDashboardChart(data.postsCount);
 
             setSeriesInfo([
                 { name: "Questions Count", data: questionsCount.data },
@@ -50,14 +56,12 @@ const GrowthMetricsChart = () => {
             ]);
 
             setXCategories(questionsCount.labels);
-
-            return { questionsCount, postsCount, answersCount };
-        },
-    });
+        }
+    }, [data]);
 
     return (
-        <div className="w-[55%] bg-white rounded shadow-sm h-[400px] p-5 flex flex-col">
-            <div className="flex justify-between items-center gap-x-5">
+        <div className="flex-1 p-5 flex flex-col bg-white rounded shadow-sm">
+            <div className="flex justify-between items-center gap-x-4">
                 <Typography variant="h6">
                     Monthly Questions/Answers/Posts Growth for {year}
                 </Typography>
@@ -85,7 +89,7 @@ const GrowthMetricsChart = () => {
             )}
 
             {!isLoading && data && (
-                <div className="mt-5 flex-1">
+                <div className="mt-5 flex-1 border">
                     <Chart
                         type="line"
                         series={seriesInfo}
@@ -96,6 +100,7 @@ const GrowthMetricsChart = () => {
                             },
                         }}
                         height="100%"
+                        width="100%"
                     />
                 </div>
             )}

@@ -53,7 +53,19 @@ export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const user = await User.findById(userID);
+    const [user, _userProfile] = await Promise.all([
+        User.findById(userID),
+        UserProfile.findOne({
+            user: userID,
+        }),
+    ]);
+
+    if (_userProfile) {
+        throwError({
+            message: "User Profile already exists",
+            statusCode: HttpStatus.BAD_REQUEST,
+        });
+    }
 
     if (!user) {
         throwError({
@@ -151,11 +163,8 @@ export const getUserProfiles = asyncErrorHandler(async (req, res) => {
     const searchText = req.query.search || "";
     const accountStatus = req.query.accountStatus || "";
 
-    let page = req.query.page || 1;
-    let limit = req.query.limit || 10;
-
-    page = parseInt(page);
-    limit = parseInt(limit);
+    const page = req.query.page * 1 || 1;
+    const limit = req.query.limit * 1 || 10;
 
     const skip = (page - 1) * limit;
 
@@ -192,12 +201,6 @@ export const getUserProfiles = asyncErrorHandler(async (req, res) => {
                 accountStatus: 1,
                 points: 1,
             },
-        },
-        {
-            $skip: skip,
-        },
-        {
-            $limit: limit,
         },
     ];
 
@@ -242,7 +245,7 @@ export const getUserProfiles = asyncErrorHandler(async (req, res) => {
     // Gives the URL from where request is made
     const referer = req.get("Referer");
 
-    if (referer.endsWith("/community")) {
+    if (referer && referer.endsWith("/community")) {
         aggregatePipeline.push({
             $match: {
                 accountStatus: "active",
@@ -250,7 +253,17 @@ export const getUserProfiles = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    aggregatePipeline.push({
+        $skip: skip,
+    });
+
+    aggregatePipeline.push({
+        $limit: limit,
+    });
+
     const users = await User.aggregate(aggregatePipeline);
+
+    console.log(users.length);
 
     sendSuccessResponse({
         res,

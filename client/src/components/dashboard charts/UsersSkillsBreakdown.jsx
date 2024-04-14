@@ -16,7 +16,7 @@ const UsersSkillsBreakdown = () => {
     });
 
     return (
-        <div className="flex-1 bg-white rounded shadow-sm p-5 flex flex-col">
+        <div className="flex-1 h-[400px] p-5 flex flex-col bg-white rounded shadow-sm">
             <Typography variant="h6">Breakdown of Users by Skills</Typography>
 
             {isLoading && (

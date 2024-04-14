@@ -51,6 +51,7 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
             const { user, authToken } = res.data;
 
+
             setAuthInfo(defaultAuthInfo);
 
             setAuthToken(authToken);
@@ -62,7 +63,8 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
                 return;
             }
 
-            if (user.firstLogin) {
+            if (user.firstLogIn) {
+                console.log(user.firstLogin);
                 navigate("/onboarding", { replace: true });
             } else {
                 navigate("/", { replace: true });

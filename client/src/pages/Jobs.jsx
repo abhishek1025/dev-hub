@@ -1,18 +1,16 @@
+import { Input, Option, Select } from "@material-tailwind/react";
+import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { getRequest, useDebounce } from "../utils";
-import { Input, Option, Select } from "@material-tailwind/react";
+import { v4 as uuid } from "uuid";
 import {
     JobCard,
     JobCardLoader,
-    Loader,
     NoDataComponent,
     PageTitle,
     PaginationButton,
-    PostCardLoader,
 } from "../components";
-import { useQuery } from "@tanstack/react-query";
-import { v4 as uuid } from "uuid";
+import { getRequest, useDebounce } from "../utils";
 
 const Jobs = () => {
     const [page, setPage] = useState(1);
@@ -80,7 +78,7 @@ const Jobs = () => {
                                     setPage(1);
                                 }}
                                 icon={<FaSearch />}
-                                label="Search Events"
+                                label="Search Jobs"
                                 className="w-full"
                             />
                         </div>
@@ -170,7 +168,7 @@ const Jobs = () => {
                                 setPage(1);
                             }}
                             icon={<FaSearch />}
-                            label="Search Events"
+                            label="Search Jobs"
                             className="w-full"
                         />
                     </div>

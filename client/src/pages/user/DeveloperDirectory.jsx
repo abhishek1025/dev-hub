@@ -20,19 +20,21 @@ const DeveloperDirectory = () => {
     const [page, setPage] = useState(1);
 
     const { data: users, isLoading } = useQuery({
-        queryKey: [debouncedSearchTextValue, role, page, "Users"],
+        queryKey: [debouncedSearchTextValue, role, page, LIMIT, "Users"],
         queryFn: async ({ queryKey }) => {
-            const [_searchText, _role, _page] = queryKey;
+            const [_searchText, _role, _page, _limit] = queryKey;
 
-            const queryString = `role=${_role}&search=${_searchText}&page=${_page}&limit=${LIMIT}`;
+            const queryString = `role=${_role}&search=${_searchText}&page=${_page}&limit=${_limit}`;
 
             const res = await getRequest({
                 endpoint: `/users/user-profiles?${queryString}`,
             });
 
+
             return res?.data || [];
         },
     });
+    
 
     if (isLoading) {
         return (

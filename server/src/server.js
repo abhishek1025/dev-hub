@@ -1,7 +1,7 @@
 import cors from "cors";
 import express from "express";
 import logger from "morgan";
-import { PORT, STATIC_FOLDER, swaggerSpec } from "./config/config.js";
+import { PORT, STATIC_FOLDER } from "./config/config.js";
 import connectDB from "./connectDB/db.js";
 import apiRouter from "./routes/index.js";
 import handleError from "./middlewares/globalErrorHandler.js";
@@ -22,9 +22,6 @@ app.use("/", apiRouter);
 
 app.use(handleError);
 
-// Serve Swagger documentation
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-
 const folderName = "./public";
 
 try {
@@ -39,5 +36,5 @@ connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Listening on port ${PORT}`);
     });
-    // fetchJobFromExternalAPisAndStore();
+// fetchJobFromExternalAPisAndStore();
 });

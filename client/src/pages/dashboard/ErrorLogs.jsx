@@ -170,7 +170,7 @@ const ErrorLogs = () => {
                 {TABLE_ROWS.length !== 0 && (
                     <>
                         <div className="overflow-scroll px-0">
-                            <table className="w-full min-w-max table-auto text-left">
+                            <table className="w-full table-auto text-left">
                                 <thead>
                                     <tr>
                                         {TABLE_HEAD.map((head) => (

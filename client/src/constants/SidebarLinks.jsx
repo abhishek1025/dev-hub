@@ -80,11 +80,11 @@ export const DASHBOARD_SIDEBAR_LINKS = [
         icon: <MdErrorOutline size="25px" />,
         path: "error-logs",
     },
-    // {
-    //     text: "Announcements",
-    //     icon: <TfiAnnouncement size="25px" />,
-    //     path: "announcements",
-    // },
+    {
+        text: "Announcements",
+        icon: <TfiAnnouncement size="25px" />,
+        path: "announcements",
+    },
     {
         text: "Change Password",
         icon: <SlLock size="25px" />,

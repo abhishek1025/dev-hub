@@ -5,7 +5,7 @@ const handleError = (error, req, res, next) => {
     error.statusCode = error.statusCode || 500;
     error.status = error.status || "error";
 
-    if (error.statusCode > 400) {
+    if (error.statusCode >= 500) {
         const errorDetails = {
             message: error?.message,
             stack: error?.stack,

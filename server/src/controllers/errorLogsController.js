@@ -12,7 +12,11 @@ export const getErrorLogs = asyncErrorHandler(async (req, res) => {
             { path: { $regex: search, $options: "i" } },
             { method: { $regex: search, $options: "i" } },
         ],
-    }).sort({ createdAt: -1 });
+    })
+        .sort({ createdAt: -1 })
+        .where({
+            statusCode: { $gte: 500 },
+        });
 
     if (httpMethod) {
         getErrorLogQuery.where("method", httpMethod);

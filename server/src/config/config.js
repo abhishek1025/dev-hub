@@ -1,6 +1,4 @@
 import { config } from "dotenv";
-import swaggerJsdoc from "swagger-jsdoc";
-import swaggerUi from "swagger-ui-express";
 
 config();
 
@@ -38,19 +36,3 @@ export const POINTS_CRITERIA = {
     pointToMentorOnGainingFollower: 5, // to the mentor for being followed by a user
     pointsDeductingOnUnFollow: 2, // to the follower and mentor for unfollowing a mentor
 };
-
-const swaggerDefinition = {
-    openapi: "3.0.0",
-    info: {
-        title: "My API",
-        version: "1.0.0",
-        description: "My API Description",
-    },
-};
-
-const options = {
-    swaggerDefinition,
-    apis: ["./routes/*.js’"], // Path to the API routes in your Node.js application
-};
-
-export const swaggerSpec = swaggerJsdoc(options);

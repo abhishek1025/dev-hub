@@ -26,7 +26,7 @@ const Dashboard = () => {
     };
 
     return (
-        <div>
+        <>
             <div className="flex justify-between gap-x-8">
                 <div className="w-[65%]">
                     {/* Key Analytics Overview */}
@@ -70,16 +70,6 @@ const Dashboard = () => {
                                 <p className="text-sm text-gray-600">Total Questions</p>
                             </div>
                         </div>
-
-                        {/* <div className="bg-white px-8 py-5 flex items-center gap-x-4 rounded shadow-sm">
-                    <div className="h-[50px] w-[50px] flex items-center justify-center bg-cyan-50 rounded-full">
-                        <MdArticle size="30px" className="text-cyan-600" />
-                    </div>
-                    <div>
-                        <p className="text-xl font-bold">400</p>
-                        <p className="text-sm text-gray-600">Total Posts</p>
-                    </div>
-                </div> */}
                     </div>
 
                     <UserGrowthChart />
@@ -88,12 +78,12 @@ const Dashboard = () => {
                 <ActiveDeactivateRatio />
             </div>
 
-            <div className="flex justify-between gap-x-8 mt-10">
+            <div className="flex gap-x-5 mt-10">
                 <UsersSkillsBreakdown />
 
                 <GrowthMetricsChart />
             </div>
-        </div>
+        </>
     );
 };
 

@@ -39,7 +39,7 @@ const Header = () => {
 
         if (isThisSearchPage) {
             const searchQuery = location.search.slice(1).split("&")[0].split("=")[1];
-            setSearchText(searchQuery);
+            setSearchText(searchQuery.replaceAll("%20", " "));
         }
     }, [location.pathname, location.search]);
 

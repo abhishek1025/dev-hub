@@ -134,7 +134,7 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
                         }
                     }}
                 >
-                    Sign in
+                    Sign Up
                 </button>{" "}
             </p>
         </form>

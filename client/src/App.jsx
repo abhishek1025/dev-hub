@@ -35,7 +35,6 @@ import {
     AuthenticationPage,
     ChangePasswordPage,
     DeveloperDirectory,
-    EditQuestionForm,
     EmailVerificationPage,
     ForgotPasswordPage,
     GlobalSearchPage,
@@ -43,7 +42,7 @@ import {
     Jobs,
     PageNotFound,
     QuestionSummary,
-    UserOnboarding,
+    UserOnboarding
 } from "./pages";
 
 import {
@@ -88,6 +87,10 @@ function App() {
                 <Route path="verification" element={<EmailVerificationPage />} />
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
 
+                <Route element={<ProtectedRoutes />}>
+                    <Route path="onboarding" element={<UserOnboarding />} />
+                </Route>
+
                 <Route
                     path="/"
                     element={
@@ -110,9 +113,7 @@ function App() {
                     {/* Private Routes */}
                     <Route element={<ProtectedRoutes />}>
                         <Route path="change-password" element={<ChangePasswordPage />} />
-                        <Route path="onboarding" element={<UserOnboarding />} />
                         <Route path="ask-question" element={<AskQuestion />} />
-                       
 
                         <Route path="profile/*" element={<ProfileRoutes />} />
 

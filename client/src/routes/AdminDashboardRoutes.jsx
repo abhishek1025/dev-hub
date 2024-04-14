@@ -1,5 +1,5 @@
 import { Route, Routes } from "react-router-dom";
-import { AuthorizeRoute, DashboardLayout } from "../components";
+import { AuthorizeRoute, DashboardLayout, PostAnnouncementForm } from "../components";
 import { Announcements, ChangePasswordPage, Dashboard, ErrorLogs, Users } from "../pages";
 import AdminProfile from "../pages/dashboard/AdminProfile";
 
@@ -20,7 +20,12 @@ const AdminDashboardRoutes = () => {
                 <Route path="change-password" element={<ChangePasswordPage />} />
                 <Route path="users" element={<Users />} />
                 <Route path="error-logs" element={<ErrorLogs />} />
-                <Route path="announcements" element={<Announcements />} />
+
+                <Route path="announcements">
+                    <Route index element={<Announcements />} />
+                    <Route path="new" element={<PostAnnouncementForm />} />
+                </Route>
+
                 <Route path="profile" element={<AdminProfile />} />
             </Route>
         </Routes>
