@@ -78,6 +78,7 @@ const ChangePasswordPage = () => {
                             size="md"
                             label="Old Password"
                             name="oldPassword"
+                            type="password"
                             onChange={handleChange}
                             value={passwordInfo.oldPassword}
                             required
@@ -87,6 +88,7 @@ const ChangePasswordPage = () => {
                             size="md"
                             label="New Password"
                             name="newPassword"
+                            type="password"
                             onChange={handleChange}
                             value={passwordInfo.newPassword}
                             required
@@ -97,6 +99,7 @@ const ChangePasswordPage = () => {
                             label="Confirm New Password"
                             name="confirmNewPassword"
                             onChange={handleChange}
+                            type="password"
                             value={passwordInfo.confirmNewPassword}
                             required
                         />

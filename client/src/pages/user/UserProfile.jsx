@@ -487,26 +487,30 @@ const UserProfile = () => {
                     <DialogBody className="text-black h-[400px] overflow-scroll">
                         <div className="space-y-5">
                             {connections?.followers &&
-                                connections.followers.map(({ follower }) => (
-                                    <div
-                                        className="flex items-center justify-between"
-                                        key={uuid()}
-                                    >
-                                        <div className="flex items-center gap-x-5">
-                                            <div>
-                                                <img
-                                                    src={formatImageUrl(follower.userImg)}
-                                                    alt="user"
-                                                    className="w-12 h-12 rounded-full"
-                                                />
-                                            </div>
+                                connections.followers
+                                    .filter(({ follower }) => follower)
+                                    .map(({ follower }) => (
+                                        <div
+                                            className="flex items-center justify-between"
+                                            key={uuid()}
+                                        >
+                                            <div className="flex items-center gap-x-5">
+                                                <div>
+                                                    <img
+                                                        src={formatImageUrl(
+                                                            follower?.userImg
+                                                        )}
+                                                        alt="user"
+                                                        className="w-12 h-12 rounded-full"
+                                                    />
+                                                </div>
 
-                                            <p className="text-xl font-bold">
-                                                {follower.name}
-                                            </p>
+                                                <p className="text-xl font-bold">
+                                                    {follower?.name}
+                                                </p>
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    ))}
                         </div>
                     </DialogBody>
 
@@ -529,41 +533,45 @@ const UserProfile = () => {
                     <DialogBody className="text-black h-[400px] overflow-scroll">
                         <div className="space-y-5">
                             {connections?.following &&
-                                connections.following.map(({ mentor }) => (
-                                    <div
-                                        className="flex items-center justify-between"
-                                        key={uuid()}
-                                    >
-                                        <div className="flex items-center gap-x-5">
-                                            <div>
-                                                <img
-                                                    src={formatImageUrl(mentor.userImg)}
-                                                    alt="user"
-                                                    className="w-12 h-12 rounded-full"
-                                                />
+                                connections.following
+                                    .filter(({ mentor }) => mentor)
+                                    .map(({ mentor }) => (
+                                        <div
+                                            className="flex items-center justify-between"
+                                            key={uuid()}
+                                        >
+                                            <div className="flex items-center gap-x-5">
+                                                <div>
+                                                    <img
+                                                        src={formatImageUrl(
+                                                            mentor?.userImg
+                                                        )}
+                                                        alt="user"
+                                                        className="w-12 h-12 rounded-full"
+                                                    />
+                                                </div>
+
+                                                <p className="text-xl font-bold">
+                                                    {mentor.name}
+                                                </p>
                                             </div>
 
-                                            <p className="text-xl font-bold">
-                                                {mentor.name}
-                                            </p>
+                                            <Button
+                                                size="sm"
+                                                color="red"
+                                                onClick={() => {
+                                                    unfollowMentor({
+                                                        mentorID: mentor?._id,
+                                                        userID,
+                                                        mentorName: mentor?.name,
+                                                    });
+                                                    handleDisplayFollowingList();
+                                                }}
+                                            >
+                                                unfollow
+                                            </Button>
                                         </div>
-
-                                        <Button
-                                            size="sm"
-                                            color="red"
-                                            onClick={() => {
-                                                unfollowMentor({
-                                                    mentorID: mentor?._id,
-                                                    userID,
-                                                    mentorName: mentor?.name,
-                                                });
-                                                handleDisplayFollowingList();
-                                            }}
-                                        >
-                                            unfollow
-                                        </Button>
-                                    </div>
-                                ))}
+                                    ))}
                         </div>
                     </DialogBody>
 

@@ -35,11 +35,19 @@ const postSchema = new Schema(
             type: Number,
             default: 0,
         },
+        score: {
+            type: Number,
+            default: 0,
+        },
+        tags: {
+            type: [String],
+            default: [],
+        },
     },
     { timestamps: true }
 );
 
-postSchema.index({ title: "text", content: "text" });
+postSchema.index({ title: "text", content: "text", tags: "text" });
 
 postSchema.pre("save", async function (next) {
     if (!this.isModified("views")) {

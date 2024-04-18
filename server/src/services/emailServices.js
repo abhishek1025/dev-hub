@@ -51,19 +51,18 @@ export const sendEventPostedEmailToOrganizer = ({ email, eventDetails }) => {
 export const sendNewEventAlertToUsers = async ({ eventDetails }) => {
     const users = await User.find({
         $or: [{ role: "user" }, { role: "mentor" }],
-    }).select("email");
+    }).select("name email");
 
-    const allUsersMail = users.map((user) => user.email);
+    const prepareEmailForEachUser = ({ email, name }) => {
+        const mailMessage = {
+            from: FROM_EMAIL,
+            // Email or array of email
+            to: email,
 
-    const mailMessageForUser = {
-        from: FROM_EMAIL,
-        // Email or array of email
-        to: allUsersMail,
+            subject: `Don't Miss Out: ${eventDetails.eventName} Awaits You! 🎉`,
 
-        subject: `Don't Miss Out: ${eventDetails.eventName} Awaits You! 🎉`,
-
-        // Mail Message should be here in html format
-        html: `
+            // Mail Message should be here in html format
+            html: `
         <!DOCTYPE html>
         <html>
         <head>
@@ -81,7 +80,7 @@ export const sendNewEventAlertToUsers = async ({ eventDetails }) => {
 
             <div class="container">
             <div class="content">
-            <p>Hello users,</p>
+            <p>Hello ${name},</p>
 
             <p>We're thrilled to announce a new event that's just been added to our calendar: <strong>${
                 eventDetails.eventName
@@ -92,9 +91,9 @@ export const sendNewEventAlertToUsers = async ({ eventDetails }) => {
                     new Date(eventDetails.startDate),
                     "MMMM dd, yyyy"
                 )} - ${format(
-            new Date(eventDetails.endDate),
-            "MMMM dd, yyyy"
-        )}</li>
+                new Date(eventDetails.endDate),
+                "MMMM dd, yyyy"
+            )}</li>
                 <li><strong>Where:</strong> ${
                     eventDetails.eventFormat === "offline"
                         ? eventDetails.location
@@ -132,9 +131,16 @@ export const sendNewEventAlertToUsers = async ({ eventDetails }) => {
             </div>
         
         `,
+        };
+
+        return sendMail(mailMessage);
     };
 
-    sendMail(mailMessageForUser);
+    const allMails = users.map(({ name, email }) => {
+        return prepareEmailForEachUser({ name, email });
+    });
+
+    await Promise.all([...allMails]);
 };
 
 export const sendUpdatedEventDetailsToUsers = async ({ eventDetails }) => {

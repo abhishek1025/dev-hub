@@ -99,16 +99,11 @@ export const addUser = asyncErrorHandler(async (req, res) => {
   `,
     };
 
-    const result = await Promise.allSettled([
-        sendMail(mailMessage),
-        user.save(),
-    ]);
-
-    user = result[1].value;
+    await Promise.allSettled([sendMail(mailMessage), user.save()]);
 
     sendSuccessResponse({
         res,
-        data: user,
+
         message:
             "Your account has been created successfully, please check your email for verification",
     });
@@ -274,7 +269,7 @@ export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
     // ]);
 
     const user = await User.findById(userID).select(
-        "+name +email +role +userImg"
+        "+name +email +role +userImg +firstLogIn"
     );
 
     if (!user) {

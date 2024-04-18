@@ -5,6 +5,7 @@ import { useState } from "react";
 import { NormalButton } from "../../components";
 
 import { apiHandler, showNotification } from "../../utils";
+import validator from "validator";
 
 const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const defaultUserInfo = {
@@ -26,6 +27,16 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
     const submitHandler = async (e) => {
         e.preventDefault();
+
+        if (!validator.isStrongPassword(userInfo.password)) {
+            showNotification({
+                icon: "error",
+                title: "Error!",
+                message:
+                    "Password must contain at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character.",
+            });
+            return;
+        }
 
         if (userInfo.password !== userInfo.confirmPassword) {
             showNotification({
@@ -120,7 +131,7 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
             </div>
 
             <div>
-                <NormalButton type="submit">Sign in</NormalButton>
+                <NormalButton type="submit">Sign Up</NormalButton>
             </div>
 
             <p className="mt-2">
@@ -134,7 +145,7 @@ const SignUpForm = ({ authPageContainerRef, setDisplayLoader }) => {
                         }
                     }}
                 >
-                    Sign Up
+                    Sign in
                 </button>{" "}
             </p>
         </form>

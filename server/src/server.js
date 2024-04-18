@@ -7,8 +7,8 @@ import apiRouter from "./routes/index.js";
 import handleError from "./middlewares/globalErrorHandler.js";
 import cookieParser from "cookie-parser";
 import fs from "fs";
-import swaggerUi from "swagger-ui-express";
 import { fetchJobFromExternalAPisAndStore } from "./controllers/jobController.js";
+import cron from "node-cron";
 
 export const app = express();
 
@@ -36,5 +36,33 @@ connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Listening on port ${PORT}`);
     });
-// fetchJobFromExternalAPisAndStore();
+
+    cron.schedule("40 5 * * *", () => {
+        console.log(
+            "----------------------------------------------------------------"
+        );
+        console.log(
+            "Running a daily task to fetch jobs from external APIs and store them in the database"
+        );
+
+        try {
+            fetchJobFromExternalAPisAndStore();
+        } catch (error) {
+            console.log(error);
+        }
+    });
+
+    // cron.schedule("* * * * *", function () {
+    //     console.log(
+    //         "----------------------------------------------------------------"
+    //     );
+    //     console.log("Running a daily task to update scores");
+
+    //     try {
+    //         calculateQuestionScoreInBatch();
+    //         calculatePostsScoreInBatch();
+    //     } catch (error) {
+    //         console.log(error);
+    //     }
+    // });
 });

@@ -17,7 +17,7 @@ import { allTechTackList } from "../../constants";
 import { FaExclamationCircle } from "react-icons/fa";
 
 const UserOnboarding = () => {
-    const { currentUser } = useUserAuthContext();
+    const { currentUser, setCurrentUser } = useUserAuthContext();
 
     const [step, setStep] = useState(1);
     const totalStep = 6;
@@ -91,6 +91,7 @@ const UserOnboarding = () => {
         6: (
             <Step6
                 currentUser={currentUser}
+                setCurrentUser={setCurrentUser}
                 userImg={userImg}
                 userOnboardingInfo={userOnboardingInfo}
                 updateUserOnboardingInfo={updateUserOnboardingInfo}
@@ -516,6 +517,7 @@ const Step5 = ({ errors, socialAccounts, updateUserOnboardingInfo }) => {
 
 const Step6 = ({
     currentUser,
+    setCurrentUser,
     userImg,
     userOnboardingInfo,
     updateUserOnboardingInfo,
@@ -575,6 +577,8 @@ const Step6 = ({
         setDisplayLoader(false);
 
         if (res.ok) {
+            setCurrentUser(res.data);
+
             showNotification({
                 title: "Success!!",
                 message: res.message,

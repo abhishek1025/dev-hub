@@ -132,7 +132,16 @@ export const getBookmarks = asyncErrorHandler(async (req, res) => {
     const match =
         bookmarkType === "Post"
             ? { title: { $regex: new RegExp(searchText, "i") } }
-            : { questionTitle: { $regex: new RegExp(searchText, "i") } };
+            : {
+                  $or: [
+                      {
+                          questionTitle: {
+                              $regex: new RegExp(searchText, "i"),
+                          },
+                      },
+                      { tags: { $in: [new RegExp(searchText, "i")] } },
+                  ],
+              };
 
     let bookmarks = await Bookmark.find({
         user: userID,

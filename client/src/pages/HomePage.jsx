@@ -58,13 +58,11 @@ const HomePage = () => {
             <div className="flex gap-x-7 border">
                 <div className="flex-1 px-2 md:px-5 py-5 md:pt-3 bg-white space-y-7">
                     <div>
-                        <section className="flex flex-col md:flex-row items-center justify-center md:justify-between">
-                            {/* <h1 className="text-3xl font-bold">All Questions</h1> */}
-
+                        <section className="flex flex-col md:flex-row items-center justify-between">
                             <PageTitle title="All Questions" />
 
-                            <div className="flex items-center gap-x-3 md:mr-3 w-full md:w-auto">
-                                <section className="w-full my-8">
+                            <div className="flex flex-col md:flex-row items-center gap-y-3 gap-x-3 md:mr-3 w-full md:w-auto mt-4">
+                                <section className="w-full md:w-[300px]">
                                     <Input
                                         type="text"
                                         value={searchText}
@@ -74,9 +72,12 @@ const HomePage = () => {
                                     />
                                 </section>
 
-                                <Link to="/ask-question">
+                                <Link
+                                    to="/ask-question"
+                                    className="block md:inline-block w-full md:w-auto"
+                                >
                                     <ButtonWithHoverEffect
-                                        className="hidden md:block px-7 rounded-3xl text-sm w-40"
+                                        className="px-7 rounded-3xl text-sm w-full md:w-40"
                                         type="button"
                                     >
                                         Ask a Question
@@ -85,7 +86,7 @@ const HomePage = () => {
                             </div>
                         </section>
 
-                        <div className="mb-6 flex gap-x-3 gap-y-2">
+                        <div className="mb-6 flex gap-x-3 gap-y-2 mt-8 md:mt-0">
                             <Button
                                 variant={`${
                                     searchParamValue === "newest" ? "filled" : "outlined"
@@ -188,11 +189,11 @@ const HomePage = () => {
                             )
                         }
                     >
-                        <section className="flex flex-col md:flex-row items-center justify-center md:justify-between">
-                            <h1 className="text-3xl font-bold">All Questions</h1>
+                        <section className="flex flex-col md:flex-row items-center justify-between">
+                            <PageTitle title="All Questions" />
 
-                            <div className="flex items-center gap-x-3 md:mr-3 w-full md:w-auto">
-                                <section className="w-full my-8">
+                            <div className="flex flex-col md:flex-row items-center gap-y-3 gap-x-3 md:mr-3 w-full md:w-auto mt-4">
+                                <section className="w-full md:w-[300px]">
                                     <Input
                                         type="text"
                                         value={searchText}
@@ -202,9 +203,12 @@ const HomePage = () => {
                                     />
                                 </section>
 
-                                <Link to="/ask-question">
+                                <Link
+                                    to="/ask-question"
+                                    className="block md:inline-block w-full md:w-auto"
+                                >
                                     <ButtonWithHoverEffect
-                                        className="hidden md:block px-7 rounded-3xl text-sm w-40"
+                                        className="px-7 rounded-3xl text-sm w-full md:w-40"
                                         type="button"
                                     >
                                         Ask a Question
@@ -213,7 +217,7 @@ const HomePage = () => {
                             </div>
                         </section>
 
-                        <div className="mb-6 flex gap-x-3 gap-y-2">
+                        <div className="mb-6 flex gap-x-3 gap-y-2 mt-8 md:mt-0">
                             <Button
                                 variant={`${
                                     searchParamValue === "newest" ? "filled" : "outlined"

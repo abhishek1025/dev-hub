@@ -88,17 +88,31 @@ export const addQuestion = asyncErrorHandler(async (req, res) => {
 export const getAllQuestions = asyncErrorHandler(async (req, res) => {
     const searchStr = req.query.search || "";
 
-    const getQuestionQuery = Question.find({
-        questionTitle: {
-            $regex: new RegExp(searchStr, "i"),
-        },
-    }).populate({
-        path: "user",
-        select: "name userImg",
-    });
+
+    let getQuestionQuery;
+
+    if (searchStr) {
+        getQuestionQuery = Question.find({
+            $text: { $search: searchStr },
+        }).populate({
+            path: "user",
+            select: "name userImg",
+        });
+    } else {
+        getQuestionQuery = Question.find().populate({
+            path: "user",
+            select: "name userImg",
+        });
+    }
 
     const filter = req.query.filter;
     const userID = req.query.userID;
+
+    if (!filter) {
+        getQuestionQuery.sort({
+            score: -1,
+        });
+    }
 
     if (filter === "newest") {
         getQuestionQuery.sort("-createdAt");
@@ -461,7 +475,6 @@ export const recordQuestionViews = asyncErrorHandler(async (req, res) => {
 
     sendSuccessResponse({
         res,
-        data: question,
         message: "Question views are recorded successfully.",
     });
 });

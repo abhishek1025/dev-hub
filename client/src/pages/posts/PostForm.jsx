@@ -97,6 +97,15 @@ const PostForm = () => {
             return;
         }
 
+        if (content.split("").length < 200) {
+            showNotification({
+                message: "Content should be at least 200 characters",
+                title: "Error",
+                icon: "error",
+            });
+            return;
+        }
+
         const formData = new FormData();
 
         formData.append(

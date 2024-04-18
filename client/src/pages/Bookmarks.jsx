@@ -81,7 +81,7 @@ const Bookmarks = () => {
                             value={searchText}
                             onChange={(e) => setSearchText(e.target.value)}
                             icon={<FaSearch />}
-                            label="Search Questions"
+                            label="Search Bookmark"
                         />
                     </div>
                 </div>
@@ -141,7 +141,7 @@ const Bookmarks = () => {
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
                         icon={<FaSearch />}
-                        label="Search Questions"
+                        label="Search Bookmark"
                     />
                 </div>
             </div>

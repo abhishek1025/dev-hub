@@ -1,4 +1,5 @@
 import { Breadcrumbs, Button, Input, Option, Select } from "@material-tailwind/react";
+import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { MdOutlineCloudUpload } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
@@ -10,12 +11,9 @@ import {
     patchRequest,
     postRequest,
     showNotification,
-    showUnauthorizedAccessToast,
-    useUserAuthContext,
+    useUserAuthContext
 } from "../../utils";
 import { Loader, PageTitle } from "../ui";
-import { format } from "date-fns";
-import { toast } from "react-toastify";
 
 const EventForm = () => {
     const EVENT_TYPES = [
@@ -126,24 +124,13 @@ const EventForm = () => {
     //Func to handle change and update values in state
     const handleChange = (e) => {
         const { name, value } = e.target;
+
         setEventDetails({ ...eventDetails, [name]: value });
     };
 
     // Function to post and edit event
     const submitHandler = async (e) => {
         e.preventDefault();
-
-        if (
-            !validator.isURL(eventURL, { protocols: ["https"], require_protocol: true })
-        ) {
-            showNotification({
-                icon: "error",
-                title: "Error",
-                message:
-                    "Invalid event URL. URL must starts with 'https://', Please enter valid URL.",
-            });
-            return;
-        }
 
         if (!eventID && !eventImgFile) {
             showNotification({
@@ -177,7 +164,7 @@ const EventForm = () => {
                 icon: "error",
                 title: "Error",
                 message:
-                    "Start, End and Registration Dates should be greater than current date",
+                    "Please check your dates. Start, end, and registration deadline dates must be future dates. Update these to continue.",
             });
             return;
         }
@@ -186,7 +173,8 @@ const EventForm = () => {
             showNotification({
                 icon: "error",
                 title: "Error",
-                message: "End Date should be greater than Start Date",
+                message:
+                    "The end date cannot be earlier than the start date. Please enter a valid end date to proceed.",
             });
             return;
         }
@@ -196,6 +184,21 @@ const EventForm = () => {
                 icon: "error",
                 title: "Error",
                 message: "Registration Deadline should be before Start Date and End Date",
+            });
+            return;
+        }
+
+        if (
+            !validator.isURL(eventURL, {
+                protocols: ["https"],
+                require_protocol: true,
+            })
+        ) {
+            showNotification({
+                icon: "error",
+                title: "Error",
+                message:
+                    "Invalid event URL. URL must starts with 'https://', Please enter valid URL.",
             });
             return;
         }
@@ -326,7 +329,7 @@ const EventForm = () => {
 
                         <Input
                             label="Location"
-                            value={location}
+                            value={eventFormat === "Online" ? "" : location}
                             name="location"
                             type="text"
                             onChange={handleChange}

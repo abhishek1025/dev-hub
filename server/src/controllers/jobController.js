@@ -37,7 +37,6 @@ export const fetchJobFromExternalAPisAndStore = async () => {
         };
     });
 
-    // console.log(jobs[0]);
     await Job.deleteMany();
 
     await Job.insertMany(jobs);

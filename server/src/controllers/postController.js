@@ -106,7 +106,6 @@ export const getAllPosts = asyncErrorHandler(async (req, res) => {
 export const getPostsByMentorID = asyncErrorHandler(async (req, res) => {
     const mentorID = req.params.mentorID;
 
-    console.log(req.query);
 
     if (!mongoose.isValidObjectId(mentorID)) {
         throwError({
@@ -270,6 +269,7 @@ export const deletePost = asyncErrorHandler(async (req, res) => {
 // Post of mentor to whom users are following.
 export const getFollowingMentorsPost = asyncErrorHandler(async (req, res) => {
     const userID = req.params.userID;
+    const searchText = req.query.search;
 
     if (!mongoose.isValidObjectId(userID)) {
         throwError({
@@ -286,16 +286,34 @@ export const getFollowingMentorsPost = asyncErrorHandler(async (req, res) => {
         (follower) => follower.mentor
     );
 
-    const getPostQuery = Post.find({
-        mentor: { $in: followingMentorsID },
-    })
-        .sort({
-            createdAt: -1,
+    let getPostQuery;
+
+    if (searchText) {
+        getPostQuery = Post.find({
+            $and: [
+                { mentor: { $in: followingMentorsID } },
+                { $text: { $search: searchText } },
+            ],
         })
-        .populate({
-            path: "mentor",
-            select: "name userImg",
-        });
+            .sort({
+                score: -1,
+            })
+            .populate({
+                path: "mentor",
+                select: "name userImg",
+            });
+    } else {
+        getPostQuery = Post.find({
+            mentor: { $in: followingMentorsID },
+        })
+            .sort({
+                score: -1,
+            })
+            .populate({
+                path: "mentor",
+                select: "name userImg",
+            });
+    }
 
     // For pagination
     const apiFeature = new ApiFeatures(getPostQuery, req.query).paginate();

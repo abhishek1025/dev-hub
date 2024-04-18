@@ -127,7 +127,7 @@ const EventCard = ({ event, refetch }) => {
                                         value={`${diffInDays} day(s) left`}
                                         color="blue"
                                         size="sm"
-                                        className="rounded-full w-24 text-xs"
+                                        className="rounded-full w-32 text-xs"
                                     />
                                 )}
 

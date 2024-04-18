@@ -15,9 +15,9 @@ const useGetQuestions = (searchText, searchParamsValue) => {
         ],
         queryFn: ({ pageParam = 1, queryKey }) => {
             const searchText = queryKey[1];
-            let endpoint = `/questions?page=${pageParam}&limit=${LIMIT}&filter=${
-                searchParamsValue ? searchParamsValue : "newest"
-            }&userID=${currentUser ? currentUser?._id : ""}`;
+            let endpoint = `/questions?page=${pageParam}&limit=${LIMIT}&filter=${searchParamsValue}&userID=${
+                currentUser ? currentUser?._id : ""
+            }`;
             if (searchText) {
                 endpoint = `${endpoint}&search=${searchText}`;
             }

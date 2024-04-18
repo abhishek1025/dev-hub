@@ -7,9 +7,9 @@ const ErrorPage = ({ error }) => {
                 <p className="text-2xl font-bold tracking-tight text-gray-900 sm:text-4xl">
                     Uh-oh! <br /> Something went wrong
                 </p>
-                <p className="mt-4 text-red-500">{error.message}</p>
+                {/* <p className="mt-4 text-red-500">{error.message}</p> */}
                 <p className="mt-1 text-red-500">
-                    An unexpected error occured. Please try again
+                    An unexpected error occured. Please try again later !!!
                 </p>
                 <button
                     onClick={() => window.location.replace("/")}

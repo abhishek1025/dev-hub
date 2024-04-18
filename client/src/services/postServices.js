@@ -16,10 +16,10 @@ export const recordPostViews = async ({ userID, postID }) => {
 };
 
 export const getPostsOfFollowingMentor =
-    ({ userID, LIMIT }) =>
+    ({ userID, LIMIT, searchText }) =>
     async ({ queryKey }) => {
         const res = await getRequest({
-            endpoint: `/posts/user/${userID}/following-mentor?page=${queryKey[0]}&limit=${LIMIT}`,
+            endpoint: `/posts/user/${userID}/following-mentor?page=${queryKey[0]}&limit=${LIMIT}&search=${searchText}`,
         });
 
         return res?.data || [];

@@ -82,10 +82,13 @@ export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
     user.firstLogIn = false;
     user.userImg = userImg;
 
-    await Promise.all([userProfile.save(), user.save()]);
+    const results = await Promise.all([userProfile.save(), user.save()]);
+
+    console.log(results[1]);
 
     sendSuccessResponse({
         res,
+        data: results[1],
         message: "Onboarding details are stored successfully",
     });
 });
@@ -149,10 +152,11 @@ export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
     Object.assign(userProfile, userInfo);
 
     // Saving the updated user details
-    await Promise.all([userProfile.save(), user.save()]);
+    const results = await Promise.all([userProfile.save(), user.save()]);
 
     sendSuccessResponse({
         res,
+        data: results[1],
         message: "User Profile updated sucessfully",
     });
 });
@@ -262,8 +266,6 @@ export const getUserProfiles = asyncErrorHandler(async (req, res) => {
     });
 
     const users = await User.aggregate(aggregatePipeline);
-
-    console.log(users.length);
 
     sendSuccessResponse({
         res,
