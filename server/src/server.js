@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import fs from "fs";
 import { fetchJobFromExternalAPisAndStore } from "./controllers/jobController.js";
 import cron from "node-cron";
+import { calculatePostsScoreInBatch, calculateQuestionScoreInBatch } from "./services/updateDocumentScoreServices.js";
 
 export const app = express();
 
@@ -37,7 +38,7 @@ connectDB().then(() => {
         console.log(`Listening on port ${PORT}`);
     });
 
-    cron.schedule("40 5 * * *", () => {
+    cron.schedule("0 5 * * *", () => {
         console.log(
             "----------------------------------------------------------------"
         );
@@ -52,17 +53,17 @@ connectDB().then(() => {
         }
     });
 
-    // cron.schedule("* * * * *", function () {
-    //     console.log(
-    //         "----------------------------------------------------------------"
-    //     );
-    //     console.log("Running a daily task to update scores");
+    cron.schedule("* * * * *", function () {
+        console.log(
+            "----------------------------------------------------------------"
+        );
+        console.log("Running a daily task to update scores");
 
-    //     try {
-    //         calculateQuestionScoreInBatch();
-    //         calculatePostsScoreInBatch();
-    //     } catch (error) {
-    //         console.log(error);
-    //     }
-    // });
+        try {
+            calculateQuestionScoreInBatch();
+            calculatePostsScoreInBatch();
+        } catch (error) {
+            console.log(error);
+        }
+    });
 });

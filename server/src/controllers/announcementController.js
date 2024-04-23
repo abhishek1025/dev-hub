@@ -41,23 +41,25 @@ export const postAnnouncement = asyncErrorHandler(async (req, res) => {
 
     const allEmails = users.map((user) => {
         if (user.role !== "admin") {
-            return user.email;
+            const mailMessage = {
+                from: FROM_EMAIL,
+                to: user.email,
+                subject,
+                html: message,
+            };
+
+            return sendMail(mailMessage);
         }
     });
 
-    const mailMessage = {
-        from: FROM_EMAIL,
-        to: allEmails,
-        subject,
-        html: message,
-    };
-
-    await Promise.all([sendMail(mailMessage), announcement.save()]);
+    await announcement.save();
 
     sendSuccessResponse({
         res,
         message: "Announcement posted successfully",
     });
+
+    Promise.all(allEmails);
 });
 
 export const getAnnouncements = asyncErrorHandler(async (req, res) => {

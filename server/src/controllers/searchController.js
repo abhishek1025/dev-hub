@@ -68,9 +68,6 @@ export const searchDatabase = asyncErrorHandler(async (req, res) => {
             $project: {
                 _id: 1,
                 name: 1,
-                // "profile.profession": 1,
-                // "profile.bio": 1,
-                // "profile.skills": 1,
             },
         },
     ]);
@@ -92,38 +89,6 @@ export const searchDatabase = asyncErrorHandler(async (req, res) => {
         const [question, answer, post, user] = await Promise.all(
             Object.values(QUERY_MAP).map((query) => query.limit(5))
         );
-
-        // results = {
-        //     questions: questions.map(({ _id, questionTitle }) => {
-        //         return {
-        //             _id,
-        //             text: questionTitle,
-        //             type: "question",
-        //         };
-        //     }),
-        //     posts: posts.map(({ _id, title }) => {
-        //         return {
-        //             _id,
-        //             text: title,
-        //             type: "post",
-        //         };
-        //     }),
-        //     users: users.map(({ _id, name }) => {
-        //         return {
-        //             _id,
-        //             text: name,
-        //             type: "user",
-        //         };
-        //     }),
-        //     answers: answers.map(({ _id }) => {
-        //         return {
-        //             _id,
-        //             text: `answer containing ${search}`,
-        //             type: "answer",
-        //         };
-        //     }),
-        // };
-
         results = {
             question,
             answer,

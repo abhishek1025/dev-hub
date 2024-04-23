@@ -75,7 +75,7 @@ const Users = () => {
             showCancelButton: true,
             confirmButtonColor: "#3085d6",
             cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, delete it!",
+            confirmButtonText: "Yes",
         }).then(async (result) => {
             if (result.isDismissed || result.isDenied) {
                 e.target.checked = !deactivate;

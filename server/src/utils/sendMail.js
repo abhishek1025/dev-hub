@@ -9,13 +9,13 @@ const transporterConfig = {
     },
 };
 
-const mailMessage = {
+const mailMessageFormat = {
     from: FROM_EMAIL,
 
     // Email or array of email
-    to: " demo@gmail.com",
+    to: "demo@gmail.com",
 
-    subject: "Notice About Upcoming Exam",
+    subject: "Subject of the mail",
 
     // Mail Message should be here in html format
     html: `        `,

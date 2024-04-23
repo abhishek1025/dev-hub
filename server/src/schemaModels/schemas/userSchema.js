@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import { ROLE_ENUM } from "../../config/config.js";
+import { updateUserRole } from "../../services/userRoleUpdateServices.js";
 
 const userSchema = new mongoose.Schema(
     {
@@ -93,6 +94,14 @@ userSchema.pre("save", async function (next) {
     const salt = await bcrypt.genSalt(12);
     const hashedPassword = await bcrypt.hash(this.password, salt);
     this.password = hashedPassword;
+    next();
+});
+
+userSchema.pre("save", async function (next) {
+    if (!this.isModified("points")) {
+        return next();
+    }
+    updateUserRole(this._id)
     next();
 });
 
