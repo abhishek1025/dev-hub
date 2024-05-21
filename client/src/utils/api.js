@@ -3,16 +3,18 @@ import { getAuthTokenFromCookie } from "./handleCookies";
 
 const authToken = getAuthTokenFromCookie();
 
-const axiosInstance = axios.create({
-    baseURL: "/api",
-    headers: {
-        Authorization: `Bearer ${authToken}`,
-    },
-});
+const getAxiosInstance = () => {
+    return axios.create({
+        baseURL: "/api",
+        headers: {
+            Authorization: `Bearer ${authToken}`,
+        },
+    });
+};
 
 export const getRequest = async ({ endpoint }) => {
     try {
-        const res = await axiosInstance.get(endpoint);
+        const res = await getAxiosInstance().get(endpoint);
         return { ...res.data, ok: true };
     } catch (error) {
         if (error.response) {
@@ -25,7 +27,7 @@ export const getRequest = async ({ endpoint }) => {
 
 export const postRequest = async ({ endpoint, data }) => {
     try {
-        const res = await axiosInstance.post(endpoint, data);
+        const res = await getAxiosInstance().post(endpoint, data);
         return { ...res.data, ok: true };
     } catch (error) {
         if (error.response) {
@@ -38,24 +40,19 @@ export const postRequest = async ({ endpoint, data }) => {
 
 export const patchRequest = async ({ endpoint, data }) => {
     try {
-        const res = await axiosInstance.patch(endpoint, data);
+        const res = await getAxiosInstance().patch(endpoint, data);
         return { ...res.data, ok: true };
     } catch (error) {
-
         if (error.response) {
             return error.response.data;
         }
 
-        // return { message: error.message, ok: false };
-
-
-        // throw new Error(error.message);
     }
 };
 
 export const deleteRequest = async ({ endpoint, data }) => {
     try {
-        const res = await axiosInstance.delete(endpoint, data);
+        const res = await getAxiosInstance().delete(endpoint, data);
         return { ...res.data, ok: true };
     } catch (error) {
         if (error.response) {

@@ -1,12 +1,22 @@
-export const getAuthTokenFromCookie = () => {
+import { COOKIE_NAMES } from "../constants";
+
+const getCookieValue = (name) => {
     const cookies = document.cookie.split("; ");
-    const authToken = cookies.find((cookie) => {
-        return cookie.split("=")[0] === "authToken";
+    const value = cookies.find((cookie) => {
+        return cookie.split("=")[0] === name;
     });
 
-    if (authToken) return authToken.split("=")[1];
+    if (value) return value.split("=")[1];
 
     return null;
+};
+
+export const getAuthTokenFromCookie = () => {
+    return getCookieValue(COOKIE_NAMES.AUTH_TOKEN);
+};
+
+export const getRoleFromCookie = () => {
+    return getCookieValue(COOKIE_NAMES.ROLE);
 };
 
 export const createCookie = (name, value, daysToExpire) => {
@@ -16,8 +26,11 @@ export const createCookie = (name, value, daysToExpire) => {
     document.cookie = name + "=" + value + ";" + expires + ";path=/";
 };
 
-export const removeCookie = (name = "authToken") => {
-    document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+export const removeCookie = () => {
+    document.cookie =
+        COOKIE_NAMES.AUTH_TOKEN + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie =
+        COOKIE_NAMES.ROLE + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 };
 
 export const getUserIDFromCookie = () => {

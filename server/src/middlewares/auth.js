@@ -43,7 +43,11 @@ export let authenticateToken = asyncErrorHandler(async (req, res, next) => {
     }
 
     const userInfo = jwt.verify(token, SECRET_KEY);
-    req.user = userInfo;
+
+    const { _id, role } = userInfo;
+
+    req._id = _id;
+    req.role = role;
     req.authToken = token;
     next();
 });

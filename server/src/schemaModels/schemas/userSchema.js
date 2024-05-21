@@ -101,7 +101,7 @@ userSchema.pre("save", async function (next) {
     if (!this.isModified("points")) {
         return next();
     }
-    updateUserRole(this._id)
+    updateUserRole(this._id);
     next();
 });
 

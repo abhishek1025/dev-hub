@@ -21,11 +21,20 @@ import {
     useUserAuthContext,
 } from "../../utils";
 import { FaSearch } from "react-icons/fa";
+import { v4 as uuid } from "uuid";
 
 const Posts = () => {
+    const TRENDING_CATEGORY = {
+        WEEKLY: "weekly",
+        MONTHLY: "monthly",
+        YEARLY: "yearly",
+    };
+
     const { currentUser } = useUserAuthContext();
     const [page, setPage] = useState(1);
-    const [trendingPostDuration, setTrendingPostDuration] = useState("weekly");
+    const [trendingPostDuration, setTrendingPostDuration] = useState(
+        TRENDING_CATEGORY.YEARLY
+    );
     const LIMIT = 5;
 
     const [searchText, setSearchText] = useState("");
@@ -109,9 +118,13 @@ const Posts = () => {
                                 value={trendingPostDuration}
                                 onChange={(e) => setTrendingPostDuration(e.target.value)}
                             >
-                                <option value="weekly">This Week</option>
-                                <option value="monthly">This Month</option>
-                                <option value="yearly">This Year</option>
+                                {Object.values(TRENDING_CATEGORY).map((item) => {
+                                    return (
+                                        <option value={item} key={uuid()}>
+                                            {item}
+                                        </option>
+                                    );
+                                })}
                             </select>
                         </div>
                     </div>
@@ -215,9 +228,13 @@ const Posts = () => {
                             value={trendingPostDuration}
                             onChange={(e) => setTrendingPostDuration(e.target.value)}
                         >
-                            <option value="weekly">This Week</option>
-                            <option value="monthly">This Month</option>
-                            <option value="yearly">This Year</option>
+                            {Object.values(TRENDING_CATEGORY).map((item) => {
+                                return (
+                                    <option value={item} key={uuid()}>
+                                        {item.toUpperCase()}
+                                    </option>
+                                );
+                            })}
                         </select>
                     </div>
                 </div>

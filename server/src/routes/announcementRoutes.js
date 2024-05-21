@@ -3,6 +3,7 @@ import {
     getAnnouncements,
     postAnnouncement,
 } from "../controllers/announcementController.js";
+import { authenticateToken } from "../middlewares/auth.js";
 
 const announcementRouter = Router();
 

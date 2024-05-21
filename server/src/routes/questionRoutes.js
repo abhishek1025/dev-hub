@@ -13,6 +13,8 @@ import {
     voteQuestion,
 } from "../controllers/questionController.js";
 
+import { authenticateToken } from "../middlewares/auth.js";
+
 const questionRouter = new Router();
 
 questionRouter
@@ -34,13 +36,15 @@ questionRouter
 
 questionRouter.route("/:questionID/vote").post(voteQuestion);
 
-questionRouter.route("/:questionID/check-vote/:userID").get(checkVotingStatus);
+questionRouter
+    .route("/:questionID/check-vote/:userID")
+    .get(authenticateToken, checkVotingStatus);
 
 questionRouter
     .route("/:questionID")
     .get(getQuestionByID)
     .post()
-    .patch(updateQuestion)
+    .patch(authenticateToken, updateQuestion)
     .delete(deleteQuestion);
 
 export default questionRouter;

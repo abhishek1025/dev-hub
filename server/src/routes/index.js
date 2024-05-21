@@ -12,6 +12,7 @@ import dashboardDataRouter from "./dashboardDataRoutes.js";
 import errorLogsRouter from "./errorLogsRoutes.js";
 import searchRouter from "./searchRoutes.js";
 import announcementRouter from "./announcementRoutes.js";
+import commentRouter from "./commentRoutes.js";
 
 const apiRouter = express.Router();
 
@@ -70,6 +71,10 @@ const apiRoutes = [
     {
         router: announcementRouter,
         path: "/announcements",
+    },
+    {
+        router: commentRouter,
+        path: "/comments",
     },
 ];
 

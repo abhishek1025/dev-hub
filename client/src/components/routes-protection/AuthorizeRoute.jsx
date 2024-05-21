@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useUserAuthContext } from "../../utils";
+import { getRoleFromCookie } from "../../utils";
 
 const AuthorizeRoute = ({
     children,
@@ -9,17 +9,17 @@ const AuthorizeRoute = ({
     notAllowedRoles = ["admin"],
     message = "You do not have permission to access this feature.",
 }) => {
-    const { currentUser } = useUserAuthContext();
+    const role = getRoleFromCookie();
 
     useEffect(() => {
-        if (notAllowedRoles.includes(currentUser?.role)) {
+        if (notAllowedRoles.includes(role)) {
             toast.warning(message, {
                 theme: "dark",
             });
         }
-    }, [notAllowedRoles, currentUser?.role, message]);
+    }, [notAllowedRoles, role, message]);
 
-    if (notAllowedRoles.includes(currentUser?.role)) {
+    if (notAllowedRoles.includes(role)) {
         return <Navigate to={pathToNavigateIfNotAuthorized} />;
     }
 

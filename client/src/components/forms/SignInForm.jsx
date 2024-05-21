@@ -10,6 +10,7 @@ import {
     showNotification,
     useUserAuthContext,
 } from "../../utils";
+import { COOKIE_NAMES } from "../../constants";
 
 const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const { setAuthToken } = useUserAuthContext();
@@ -51,12 +52,12 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
 
             const { user, authToken } = res.data;
 
-
             setAuthInfo(defaultAuthInfo);
 
             setAuthToken(authToken);
 
-            createCookie("authToken", authToken, 7);
+            createCookie(COOKIE_NAMES.AUTH_TOKEN, authToken, 7);
+            createCookie(COOKIE_NAMES.ROLE, user.role, 7);
 
             if (user.role === "admin") {
                 navigate("/dashboard", { replace: true });

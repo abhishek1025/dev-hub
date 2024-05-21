@@ -59,7 +59,11 @@ export const login = asyncErrorHandler(async (req, res) => {
         });
     }
 
-    const userInfoForToken = { name: user.name, _id: user._id };
+    const userInfoForToken = {
+        name: user.name,
+        _id: user._id,
+        role: user.role,
+    };
 
     const authToken = generateAuthToken(userInfoForToken);
 

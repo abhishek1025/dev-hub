@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { toast } from "react-toastify";
-import { useUserAuthContext } from "../../utils";
+import { getRoleFromCookie, useUserAuthContext } from "../../utils";
 
 const ProtectAdminRoutes = () => {
-    const { authToken, currentUser } = useUserAuthContext();
-    const isAdmin = currentUser?.role === "admin";
+    const { authToken } = useUserAuthContext();
+    const role = getRoleFromCookie();
+
+    const isAdmin = role === "admin";
 
     useEffect(() => {
         if (!isAdmin) {
@@ -15,7 +17,7 @@ const ProtectAdminRoutes = () => {
         }
     }, [authToken, isAdmin]);
 
-    return isAdmin ? <Outlet /> : <Navigate to="/" />;
+    return getRoleFromCookie() === "admin" ? <Outlet /> : <Navigate to="/" />;
 };
 
 export default ProtectAdminRoutes;

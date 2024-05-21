@@ -35,4 +35,6 @@ export const POINTS_CRITERIA = {
     pointToUserOnFollowingMentor: 10, // to the follower for following a mentor
     pointToMentorOnGainingFollower: 5, // to the mentor for being followed by a user
     pointsDeductingOnUnFollow: 2, // to the follower and mentor for unfollowing a mentor
+    pointsToAuthorOnGettingCommentOnPost: 10,
+    pointsToUserOnCommenting: 5,
 };

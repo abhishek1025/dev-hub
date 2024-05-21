@@ -524,15 +524,12 @@ export const getTrendingPosts = asyncErrorHandler(async (req, res) => {
     }
 
     if (trendingDuration === "monthly") {
-        // Set the time to 12 AM
         prevDate.setHours(0, 0, 0, 0);
         prevDate.setDate(1);
     }
 
     if (trendingDuration === "yearly") {
-        // Set the date to the first day of the current month
-        prevDate.setDate(1);
-        // Set the time to 12 AM
+        prevDate.setMonth(1);
         prevDate.setHours(0, 0, 0, 0);
     }
 
@@ -560,7 +557,7 @@ export const getTrendingPosts = asyncErrorHandler(async (req, res) => {
 export const getFeaturedMentors = asyncErrorHandler(async (req, res) => {
     const prevDate = new Date();
     prevDate.setHours(0, 0, 0, 0);
-    prevDate.setDate(1);
+    prevDate.setMonth(1);
 
     const featuredMentors = await Post.aggregate([
         {

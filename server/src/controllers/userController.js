@@ -253,7 +253,7 @@ export const getUserByID = asyncErrorHandler(async (req, res) => {
 
 // DELETE /users/me
 export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
-    const { _id: userID } = req.user;
+    const userID = req._id;
 
     // checking if user id is valid mongoose _id
     if (!mongoose.Types.ObjectId.isValid(userID)) {
@@ -262,11 +262,6 @@ export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
             statusCode: HttpStatus.NOT_FOUND,
         });
     }
-
-    // const [user, userProfile] = await Promise.all([
-    //     User.findById(userID),
-    //     UserProfile.findOne({ user: userID }, { _id: false }),
-    // ]);
 
     const user = await User.findById(userID).select(
         "+name +email +role +userImg +firstLogIn"
@@ -297,8 +292,6 @@ export const verifyUser = asyncErrorHandler(async (req, res) => {
     }
 
     const user = await User.findOne({ email: email }).select("+isVerified");
-
-    console.log(user);
 
     if (!user) {
         throwError({

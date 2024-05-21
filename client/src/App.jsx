@@ -1,35 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import "./App.scss";
 
-// Lazy-loaded pages
-// const AskQuestion = React.lazy(() => import("./pages/question/AskQuestion"));
-// const AuthenticationPage = React.lazy(() => import("./pages/auth/AuthenticationPage"));
-// const ChangePasswordPage = React.lazy(() => import("./pages/auth/ChangePasswordPage"));
-// const DeveloperDirectory = React.lazy(() => import("./pages/user/DeveloperDirectory"));
-// const EmailVerificationPage = React.lazy(() =>
-//     import("./pages/auth/EmailVerificationPage")
-// );
-// const ForgotPasswordPage = React.lazy(() => import("./pages/auth/ForgotPasswordPage"));
-// const Jobs = React.lazy(() => import("./pages/Jobs"));
-// const QuestionSummary = React.lazy(() => import("./pages/question/QuestionSummary"));
-// const UserOnboarding = React.lazy(() => import("./pages/user/UserOnboarding"));
-
-// Lazy-loaded components
-// const AppLayout = React.lazy(() => import("./components/layouts/AppLayout"));
-// const AuthorizeRoute = React.lazy(() =>
-//     import("./components/routes-protection/AuthorizeRoute")
-// );
-// const ProtectedRoutes = React.lazy(() =>
-//     import("./components/routes-protection/ProtectedRoutes")
-// );
-
-// Lazy-loaded routes
-// const AdminDashboardRoutes = React.lazy(() => import("./routes/AdminDashboardRoutes"));
-// const BookmarkRoutes = React.lazy(() => import("./routes/BookmarkRoutes"));
-// const EventRoutes = React.lazy(() => import("./routes/EventRoutes"));
-// const PostRoutes = React.lazy(() => import("./routes/PostRoutes"));
-// const ProfileRoutes = React.lazy(() => import("./routes/ProfileRoutes"));
-
 import {
     AskQuestion,
     AuthenticationPage,
@@ -42,7 +13,7 @@ import {
     Jobs,
     PageNotFound,
     QuestionSummary,
-    UserOnboarding
+    UserOnboarding,
 } from "./pages";
 
 import {
@@ -75,13 +46,7 @@ function App() {
     return (
         <>
             <ToastContainer position="bottom-right" />
-            {/* <Suspense
-                fallback={
-                    <div className="fixed h-full w-full bg-white flex items-center justify-center">
-                        <InitialAppLoader />
-                    </div>
-                }
-            > */}
+
             <Routes>
                 <Route path="authentication" element={<AuthenticationPage />} />
                 <Route path="verification" element={<EmailVerificationPage />} />
@@ -134,7 +99,6 @@ function App() {
 
                 <Route path="/*" element={<PageNotFound />} />
             </Routes>
-            {/* </Suspense> */}
         </>
     );
 }
