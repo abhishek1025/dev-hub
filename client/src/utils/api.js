@@ -1,9 +1,9 @@
 import axios from "axios";
 import { getAuthTokenFromCookie } from "./handleCookies";
 
-const authToken = getAuthTokenFromCookie();
-
 const getAxiosInstance = () => {
+    const authToken = getAuthTokenFromCookie();
+
     return axios.create({
         baseURL: "/api",
         headers: {
@@ -46,7 +46,6 @@ export const patchRequest = async ({ endpoint, data }) => {
         if (error.response) {
             return error.response.data;
         }
-
     }
 };
 

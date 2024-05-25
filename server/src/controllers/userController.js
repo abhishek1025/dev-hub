@@ -282,16 +282,16 @@ export const getUserInfoUsingJwtToken = asyncErrorHandler(async (req, res) => {
 });
 
 export const verifyUser = asyncErrorHandler(async (req, res) => {
-    const { email } = req.user;
+    const _id = req._id;
     const authToken = req.authToken;
 
-    if (!email) {
+    if (!_id) {
         throwError({
-            message: "User is not verified",
+            message: "User id is required",
         });
     }
 
-    const user = await User.findOne({ email: email }).select("+isVerified");
+    const user = await User.findById(_id).select("+isVerified");
 
     if (!user) {
         throwError({
@@ -312,7 +312,7 @@ export const verifyUser = asyncErrorHandler(async (req, res) => {
 
     const tokenStore = new ExpiredTokenStore({ token: authToken });
 
-    Promise.allSettled([tokenStore.save(), user.save()]);
+    await Promise.allSettled([tokenStore.save(), user.save()]);
 
     sendSuccessResponse({
         res,
@@ -349,7 +349,10 @@ export const generateVerificationLink = asyncErrorHandler(async (req, res) => {
     }
 
     // Generating token to verify the user
-    const authToken = generateAuthToken({ email }, "5min");
+    const authToken = generateAuthToken(
+        { email, _id: user._id, role: user.role },
+        "5min"
+    );
 
     // Sending mail to the user
     const mailMessage = {

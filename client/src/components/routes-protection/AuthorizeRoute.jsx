@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { getRoleFromCookie } from "../../utils";
+import { getRoleFromCookie, showNotification } from "../../utils";
 
 const AuthorizeRoute = ({
     children,
@@ -13,9 +13,16 @@ const AuthorizeRoute = ({
 
     useEffect(() => {
         if (notAllowedRoles.includes(role)) {
-            toast.warning(message, {
-                theme: "dark",
+
+            showNotification({
+                message,
+                icon: "warning",
+                title: "Warning!!",
             });
+
+            // toast.warning(message, {
+            //     theme: "dark",
+            // });
         }
     }, [notAllowedRoles, role, message]);
 

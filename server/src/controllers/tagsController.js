@@ -44,7 +44,7 @@ export const getUsersTagsCount = asyncErrorHandler(async (req, res) => {
             },
         },
         {
-            $sort: { count: -1 },
+            $sort: { tagName: 1 },
         },
     ]);
 

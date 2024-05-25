@@ -1,7 +1,10 @@
 /* eslint-disable react/prop-types */
+import { Input, Option, Select, Typography } from "@material-tailwind/react";
+import { Autocomplete } from "@mui/material";
 import TextField from "@mui/material/TextField";
 import { AvatarGenerator } from "random-avatar-generator";
 import { useState } from "react";
+import { FaExclamationCircle } from "react-icons/fa";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
 import { useNavigate } from "react-router-dom";
@@ -10,11 +13,8 @@ import validator from "validator";
 import UserAvatar from "../../assets/images/User-avatar.png";
 import ConversationImage from "../../assets/images/onboarding-page-img.svg";
 import { ButtonWithHoverEffect, Loader } from "../../components";
-import { postRequest, showNotification, useUserAuthContext } from "../../utils";
-import { Input, Option, Select } from "@material-tailwind/react";
-import { Autocomplete } from "@mui/material";
 import { allTechTackList } from "../../constants";
-import { FaExclamationCircle } from "react-icons/fa";
+import { postRequest, showNotification, useUserAuthContext } from "../../utils";
 
 const UserOnboarding = () => {
     const { currentUser, setCurrentUser } = useUserAuthContext();
@@ -219,6 +219,16 @@ const UserOnboarding = () => {
 
                 <div className="hidden xl:block">
                     <img src={ConversationImage} alt="Onboarding" />
+                </div>
+
+                <div className="mt-10 text-center">
+                    <Typography variant="h5">** Terms and Condition **</Typography>
+
+                    <p className="text-gray-700">
+                        By posting on our platform, you agree that all content becomes
+                        permanent and cannot be deleted. Ensure your posts adhere to our
+                        guidelines and are suitable for permanent sharing.
+                    </p>
                 </div>
             </div>
 

@@ -112,6 +112,8 @@ export const updateComment = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    comment.content = content;
+
     await comment.save();
 
     sendSuccessResponse({

@@ -20,6 +20,7 @@ import {
     AppLayout,
     AuthorizeRoute,
     InitialAppLoader,
+    ProtectAuthenticationRoutes,
     ProtectedRoutes,
 } from "./components";
 
@@ -48,9 +49,11 @@ function App() {
             <ToastContainer position="bottom-right" />
 
             <Routes>
-                <Route path="authentication" element={<AuthenticationPage />} />
-                <Route path="verification" element={<EmailVerificationPage />} />
-                <Route path="forgot-password" element={<ForgotPasswordPage />} />
+                <Route element={<ProtectAuthenticationRoutes />}>
+                    <Route path="authentication" element={<AuthenticationPage />} />
+                    <Route path="verification" element={<EmailVerificationPage />} />
+                    <Route path="forgot-password" element={<ForgotPasswordPage />} />
+                </Route>
 
                 <Route element={<ProtectedRoutes />}>
                     <Route path="onboarding" element={<UserOnboarding />} />

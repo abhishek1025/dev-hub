@@ -31,10 +31,19 @@ const useSubmitVote = (refetch) => {
             }
 
             if (votingStatus === newVotingStatus) {
-                toast.success("You removed the like !!!");
+                showNotification({
+                    icon: "success",
+                    title: "Success!!",
+                    message: "You removed the like !!!",
+                });
+
                 setVotingStatus("");
             } else {
-                toast.success(`You ${newVotingStatus} the ${docType} !!!`);
+                showNotification({
+                    icon: "success",
+                    title: "Success!!",
+                    message: `You have ${newVotingStatus}d the ${docType}.`,
+                });
                 setVotingStatus(newVotingStatus);
             }
 

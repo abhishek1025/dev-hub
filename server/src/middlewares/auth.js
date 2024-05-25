@@ -4,7 +4,7 @@ import { HttpStatus } from "../constant/constants.js";
 import { throwError, asyncErrorHandler } from "../helpers/index.js";
 import { ExpiredTokenStore } from "../schemaModels/model.js";
 
-export let authenticateToken = asyncErrorHandler(async (req, res, next) => {
+export const authenticateToken = asyncErrorHandler(async (req, res, next) => {
     const { authorization } = req.headers;
 
     if (!authorization) {
@@ -42,12 +42,22 @@ export let authenticateToken = asyncErrorHandler(async (req, res, next) => {
         });
     }
 
-    const userInfo = jwt.verify(token, SECRET_KEY);
+    const userInfo = jwt.verify(token, SECRET_KEY, (err, payload) => {
+        if (err) {
+            throwError({
+                message: "Invalid auth token",
+                statusCode: HttpStatus.UNAUTHORIZED,
+            });
+        }
+
+        return payload;
+    });
 
     const { _id, role } = userInfo;
 
     req._id = _id;
     req.role = role;
     req.authToken = token;
+
     next();
 });

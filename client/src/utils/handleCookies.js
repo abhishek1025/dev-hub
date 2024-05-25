@@ -1,6 +1,6 @@
 import { COOKIE_NAMES } from "../constants";
 
-const getCookieValue = (name) => {
+export const getCookieValue = (name) => {
     const cookies = document.cookie.split("; ");
     const value = cookies.find((cookie) => {
         return cookie.split("=")[0] === name;

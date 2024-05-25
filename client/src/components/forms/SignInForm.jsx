@@ -65,7 +65,6 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
             }
 
             if (user.firstLogIn) {
-                console.log(user.firstLogin);
                 navigate("/onboarding", { replace: true });
             } else {
                 navigate("/", { replace: true });

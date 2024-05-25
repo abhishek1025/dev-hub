@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ButtonWithHoverEffect } from "../../components";
 
 const PageNotFound = () => {
@@ -28,13 +29,11 @@ const PageNotFound = () => {
                     </h1>
                     <p className="mt-4 text-gray-500">We can not find that page.</p>
 
-                    <ButtonWithHoverEffect
-                        className="mt-10"
-                        type="button"
-                        onClick={() => window.location.replace("/")}
-                    >
-                        Go Back
-                    </ButtonWithHoverEffect>
+                    <Link to="/">
+                        <ButtonWithHoverEffect className="mt-10" type="button">
+                            Go Home
+                        </ButtonWithHoverEffect>
+                    </Link>
                 </div>
             </div>
         </>

@@ -137,8 +137,6 @@ export const getEvents = asyncErrorHandler(async (req, res) => {
                 location: { $regex: new RegExp(searchStr, "i") },
             },
         ],
-
-        registrationEndDate: { $gt: new Date() },
     })
         .sort({
             registrationEndDate: -1,

@@ -6,6 +6,7 @@ import {
     throwError,
 } from "../helpers/index.js";
 import { HttpStatus } from "../constant/constants.js";
+import { deleteFile } from "../utils/deleteFile.js";
 
 // POST /user/user-profile/:userID
 export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
@@ -157,7 +158,7 @@ export const updateUserProfileDetails = asyncErrorHandler(async (req, res) => {
     sendSuccessResponse({
         res,
         data: results[1],
-        message: "User Profile updated sucessfully",
+        message: "User Profile updated successfully",
     });
 });
 

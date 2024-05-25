@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { showNotification, postRequest } from "../../utils";
 
 import { ButtonWithHoverEffect, NormalButton, Loader, PageTitle } from "../../components";
+import validator from "validator";
 
 const ForgotPasswordPage = () => {
     const [email, setEmail] = useState("");
@@ -60,6 +61,16 @@ const ForgotPasswordPage = () => {
                 icon: "error",
                 title: "Error!",
                 message: "Please fill out all fields in the form.",
+            });
+            return;
+        }
+
+        if (!validator.isStrongPassword(password)) {
+            showNotification({
+                icon: "error",
+                title: "Error!",
+                message:
+                    "Password must contain at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character.",
             });
             return;
         }

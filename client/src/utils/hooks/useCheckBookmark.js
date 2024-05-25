@@ -16,7 +16,7 @@ const useCheckBookmark = ({ docID, setIsBookmarked }) => {
 
             return response?.data?.isBookmarked || false;
         },
-        enabled: !!currentUser,
+        enabled: !!currentUser?._id,
     });
 };
 

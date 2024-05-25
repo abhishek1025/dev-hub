@@ -19,9 +19,17 @@ import validator from "validator";
 import { Loader } from "../../components";
 import { REACT_QUERY_KEYS } from "../../constants";
 import { queryClient } from "../../main";
-import { formatImageUrl, getRequest, patchRequest, showNotification } from "../../utils";
+import {
+    formatImageUrl,
+    getRequest,
+    patchRequest,
+    showNotification,
+    useUserAuthContext,
+} from "../../utils";
 
 const EditProfilePage = () => {
+    const { setCurrentUser } = useUserAuthContext();
+
     const defaultUserProfileInfo = {
         name: "",
         email: "",
@@ -247,7 +255,14 @@ const EditProfilePage = () => {
 
         setDisplayLoader(false);
 
-        if (resOfUserInfo.value.ok && resOfUserInfo.value.ok) {
+        if (resOfUserInfo.value.ok && resOfUserProfileInfo.value.ok) {
+            if (resOfUserProfileInfo?.value?.data?.userImg) {
+                setCurrentUser((prevInfo) => ({
+                    ...prevInfo,
+                    userImg: resOfUserProfileInfo.value.data.userImg,
+                }));
+            }
+
             showNotification({
                 icon: "success",
                 title: "Success !!",

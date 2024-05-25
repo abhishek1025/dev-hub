@@ -1,7 +1,9 @@
 export { default as ProtectedRoutes } from "./routes-protection/ProtectedRoutes";
 export { default as AuthorizeRoute } from "./routes-protection/AuthorizeRoute";
 export { default as ProtectAdminRoutes } from "./routes-protection/ProtectAdminRoutes";
+export { default as ProtectAuthenticationRoutes } from "./routes-protection/ProtectAuthenticationRoutes";
 export { default as TextEditor } from "./TextEditor";
+export { default as CommentList } from "./comments/CommentList";
 export * from "./cards";
 export * from "./forms";
 export * from "./layouts";

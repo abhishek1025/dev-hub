@@ -13,5 +13,6 @@ export const calculateHotScore = ({ upVotes, downVotes, createdAt }) => {
     const order = Math.log10(Math.max(Math.abs(s), 1));
     const sign = s > 0 ? 1 : s < 0 ? -1 : 0;
     const seconds = epochSeconds(createdAt) - 1134028003;
+
     return parseFloat((sign * order + seconds / 45000).toFixed(7));
 };

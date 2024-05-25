@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import useUserAuthContext from "./useUserAuthContext";
 import { deleteRequest, postRequest } from "../api";
+import { showNotification } from "../alerts";
 
 const useBookmark = ({ docType, refetchBookmarks }) => {
     const [isBookmarked, setIsBookmarked] = useState(false);
@@ -15,9 +16,13 @@ const useBookmark = ({ docType, refetchBookmarks }) => {
         // update the UI
         setIsBookmarked(!isBookmarked);
 
-        toast.success(
-            `${docType} is ${isBookmarked ? "removed from" : "saved to"} bookmarks`
-        );
+        showNotification({
+            icon: "success",
+            title: "Success!!",
+            message: `${docType} is ${
+                isBookmarked ? "removed from" : "saved to"
+            } bookmarks`,
+        });
 
         // Determine the endpoint based on the content type
         const apiRequestConfig = {
@@ -52,9 +57,13 @@ const useBookmark = ({ docType, refetchBookmarks }) => {
 
         setIsBookmarked(false);
 
-        toast.success(
-            `${docType} is ${isBookmarked ? "removed from" : "saved to"} bookmarks`
-        );
+        showNotification({
+            icon: "success",
+            title: "Success!!",
+            message: `${docType} is ${
+                isBookmarked ? "removed from" : "saved to"
+            } bookmarks`,
+        });
 
         const response = await deleteRequest({
             endpoint: `/bookmarks/remove/user/${currentUser._id}/doc/${docID}`,
