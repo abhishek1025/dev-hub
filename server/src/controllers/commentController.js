@@ -7,6 +7,7 @@ import {
     throwError,
 } from "../helpers/index.js";
 import { POINTS_CRITERIA } from "../config/config.js";
+import { sendMailOnPostingComment } from "../services/emailServices.js";
 
 // POST /comments
 export const addComment = asyncErrorHandler(async (req, res) => {
@@ -42,13 +43,13 @@ export const addComment = asyncErrorHandler(async (req, res) => {
         });
     }
 
+    const comment = new Comment({ content, user: userID, post: postID });
+
+    const postAuthor = await User.findById(postExists.mentor);
+
     const session = await mongoose.startSession();
 
     await session.withTransaction(async () => {
-        const comment = new Comment({ content, user: userID, post: postID });
-
-        const postAuthor = await User.findById(postExists.mentor);
-
         if (postAuthor) {
             postAuthor.points +=
                 POINTS_CRITERIA.pointsToAuthorOnGettingCommentOnPost;
@@ -68,6 +69,13 @@ export const addComment = asyncErrorHandler(async (req, res) => {
     sendSuccessResponse({
         res,
         message: "Comment added successfully",
+    });
+
+    sendMailOnPostingComment({
+        authorName: postAuthor.name,
+        authorEmail: postAuthor.email,
+        name: userExists.name,
+        postID,
     });
 });
 

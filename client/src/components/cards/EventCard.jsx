@@ -8,11 +8,12 @@ import { GoOrganization } from "react-icons/go";
 import { IoCalendarClearOutline, IoCallOutline, IoTrophyOutline } from "react-icons/io5";
 import { MdDelete, MdEdit } from "react-icons/md";
 import { TfiAnnouncement } from "react-icons/tfi";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import { v4 as uuid } from "uuid";
 import { deleteRequest, formatImageUrl, useUserAuthContext } from "../../utils";
 import { Loader } from "../ui";
+import { LiaUserSolid } from "react-icons/lia";
 
 const EventCard = ({ event, refetch }) => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -36,6 +37,7 @@ const EventCard = ({ event, refetch }) => {
         organizerPhoneNumber,
         price,
         tags,
+        user,
     } = event;
 
     const diffInDays = differenceInDays(new Date(registrationEndDate), new Date());
@@ -119,7 +121,7 @@ const EventCard = ({ event, refetch }) => {
                                     <Chip
                                         value="Registration Closed"
                                         color="red"
-                                        className="rounded-full w-40"
+                                        className="rounded w-40"
                                         size="sm"
                                     />
                                 ) : (
@@ -127,7 +129,7 @@ const EventCard = ({ event, refetch }) => {
                                         value={`${diffInDays} day(s) left`}
                                         color="blue"
                                         size="sm"
-                                        className="rounded-full w-32 text-xs"
+                                        className="rounded w-32 text-xs"
                                     />
                                 )}
 
@@ -167,12 +169,20 @@ const EventCard = ({ event, refetch }) => {
                             </div>
                         </div>
 
-                        <a href={eventURL} target="_blank" rel="noreferrer">
-                            <Button size="sm">Register</Button>
-                        </a>
+                        {diffInDays < 0 ? (
+                            <Button size="sm" disabled>
+                                Register
+                            </Button>
+                        ) : (
+                            <a href={eventURL} target="_blank" rel="noreferrer">
+                                <Button size="sm" disabled={diffInDays < 0}>
+                                    Register
+                                </Button>
+                            </a>
+                        )}
                     </div>
                 </div>
-                <div className="w-full lg:w-[30%] lg:border-l border-gray-300 pl-2 lg:pl-7 pb-4 pt-5 lg:pt-7  space-y-4">
+                <div className="w-full lg:w-[30%] lg:border-l border-gray-300 pl-2 lg:pl-7 pb-4 pt-3  space-y-4">
                     <div className="flex gap-x-2 items-center">
                         <GoOrganization size={20} />
                         <Chip
@@ -182,6 +192,13 @@ const EventCard = ({ event, refetch }) => {
                             size="sm"
                             className="rounded-full"
                         />
+                    </div>
+
+                    <div className="flex gap-x-2 items-center">
+                        <LiaUserSolid size={20} />
+                        <Link to={`/profile/${user._id}`}>
+                            <p className="text-sm text-gray-700">Posted By {user.name}</p>
+                        </Link>
                     </div>
 
                     <div className="flex gap-x-2 items-center">

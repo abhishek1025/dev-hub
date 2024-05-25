@@ -39,6 +39,7 @@ import {
     formatImageUrl,
     getRequest,
     postRequest,
+    showNotification,
     useUserAuthContext,
 } from "../../utils";
 import PostsTab from "../../components/userProfileTabs/PostsTab";
@@ -96,7 +97,11 @@ const UserProfile = () => {
     const followMentor = async () => {
         setIsFollowing(true);
 
-        toast.success("You started following this mentor");
+        showNotification({
+            icon: "success",
+            title: "Success",
+            message: "You started following this mentor",
+        });
 
         const res = await postRequest({
             endpoint: `/users/${currentUser._id}/follow/${userID}`,
@@ -112,7 +117,11 @@ const UserProfile = () => {
     const unfollowMentor = async ({ mentorID, userID, mentorName }) => {
         setIsFollowing(false);
 
-        toast.success(`You have un-followed ${mentorName ? mentorName : "this mentor"}`);
+        showNotification({
+            icon: "success",
+            title: "Success",
+            message: `You have un-followed ${mentorName ? mentorName : "this mentor"}`,
+        });
 
         const res = await deleteRequest({
             endpoint: `/users/${userID}/unfollow/${mentorID}`,

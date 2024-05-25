@@ -203,6 +203,44 @@ const PostForm = () => {
                         />
                     </div>
 
+                    <div className="mt-8">
+                        {displayLoader ? (
+                            <Button className="mb-8 flex items-center gap-x-4 bg-gray-800">
+                                <Oval
+                                    visible={true}
+                                    height="20"
+                                    width="20"
+                                    color="white"
+                                    ariaLabel="oval-loading"
+                                    strokeWidth="5"
+                                    secondaryColor="white"
+                                />
+                                <p>{!postID ? "Posting" : "Updating"}</p>
+                            </Button>
+                        ) : (
+                            <div className="space-x-2 mb-8">
+                                <Button
+                                    onClick={handleAddAndUpdatePostOperations}
+                                    size="sm"
+                                    disabled={!content}
+                                >
+                                    <p>{!postID ? "Post" : "Update Post"}</p>
+                                </Button>
+
+                                <Button
+                                    variant="outlined"
+                                    size="sm"
+                                    onClick={() =>
+                                        setDisplayPreview((_prevValue) => !_prevValue)
+                                    }
+                                    disabled={!content}
+                                >
+                                    <p>{displayPreview ? "Hide" : "Show"} Preview</p>
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+
                     {/* CoverImg Display */}
                     <textarea
                         className="my-5 text-3xl font-bold w-full  outline-none placeholder:text-black resize-none"
@@ -248,52 +286,18 @@ const PostForm = () => {
                                     ></div>
                                 </div>
                             )}
-
-                            <div>
-                                {displayLoader ? (
-                                    <Button className="mb-8 flex items-center gap-x-4 bg-gray-800">
-                                        <Oval
-                                            visible={true}
-                                            height="20"
-                                            width="20"
-                                            color="white"
-                                            ariaLabel="oval-loading"
-                                            strokeWidth="5"
-                                            secondaryColor="white"
-                                        />
-                                        <p>{!postID ? "Posting" : "Updating"}</p>
-                                    </Button>
-                                ) : (
-                                    <div className="space-x-2 mb-8">
-                                        <Button
-                                            onClick={handleAddAndUpdatePostOperations}
-                                            size="sm"
-                                        >
-                                            <p>{!postID ? "Post" : "Update Post"}</p>
-                                        </Button>
-
-                                        <Button
-                                            variant="outlined"
-                                            size="sm"
-                                            onClick={() =>
-                                                setDisplayPreview(
-                                                    (_prevValue) => !_prevValue
-                                                )
-                                            }
-                                        >
-                                            <p>
-                                                {displayPreview ? "Hide" : "Show"} Preview
-                                            </p>
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
                         </>
                     )}
 
-                    <div className="mb-5">
-                        <TextEditor value={content} setValue={setContent} height={500} />
-                    </div>
+                    {!displayPreview && (
+                        <div className="mb-5">
+                            <TextEditor
+                                value={content}
+                                setValue={setContent}
+                                height={500}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
         </>

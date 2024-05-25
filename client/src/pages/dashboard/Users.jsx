@@ -14,7 +14,13 @@ import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { v4 as uuid } from "uuid";
 import { Loader, NoDataComponent, PageTitle, PaginationButton } from "../../components";
-import { formatImageUrl, getRequest, patchRequest, useDebounce } from "../../utils";
+import {
+    formatImageUrl,
+    getRequest,
+    patchRequest,
+    showNotification,
+    useDebounce,
+} from "../../utils";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 
@@ -89,16 +95,24 @@ const Users = () => {
                 });
 
                 if (res.ok) {
-                    toast.success(
-                        `Account is ${
+                    showNotification({
+                        icon: "success",
+                        title: "Success!!",
+                        message: `Account is ${
                             accountStatus === "active" ? "activated" : "deactivated"
-                        } successfully`
-                    );
+                        } successfully`,
+                    });
                     refetch();
                     return;
                 }
 
-                toast.error(res.message);
+                 showNotification({
+                     icon: "error",
+                     title: "Error!!",
+                     message: res.message,
+                 });
+
+
             }
         });
     };

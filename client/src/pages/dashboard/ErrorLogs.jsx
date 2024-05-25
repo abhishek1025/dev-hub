@@ -340,13 +340,14 @@ const BodyContentDialog = ({ body }) => {
                 onClose={handleOpen}
                 title="Request Body"
                 handler={handleOpen}
+                size="lg"
             >
                 <DialogHeader>
                     <Typography variant="h5" color="blue-gray">
                         Request Body
                     </Typography>
                 </DialogHeader>
-                <DialogBody>
+                <DialogBody className="overflow-auto">
                     <div>
                         <pre>{JSON.stringify(body, null, 2)}</pre>
                     </div>

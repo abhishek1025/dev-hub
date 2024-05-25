@@ -10,7 +10,12 @@ const useBookmark = ({ docType, refetchBookmarks }) => {
 
     const handleBookmark = async ({ docID }) => {
         if (!currentUser) {
-            return toast.error("Please login to bookmark this content");
+            showNotification({
+                icon: "error",
+                title: "Error!!",
+                message: "Please login to bookmark this content",
+            });
+            return;
         }
 
         // update the UI

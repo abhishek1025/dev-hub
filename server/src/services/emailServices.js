@@ -1,4 +1,4 @@
-import { FROM_EMAIL } from "../config/config.js";
+import { CLIENT_URL, FROM_EMAIL } from "../config/config.js";
 import { User } from "../schemaModels/model.js";
 import { sendMail } from "../utils/index.js";
 import { format } from "date-fns";
@@ -383,4 +383,46 @@ export const sendMailToUserOnAccountActivation = async ({
     };
 
     sendMail(mailMessageForActivation);
+};
+
+export const sendMailOnPostingAns = async ({
+    authorEmail,
+    authorName,
+    name,
+    questionID,
+}) => {
+    const mailMessage = {
+        from: FROM_EMAIL,
+        to: authorEmail,
+        subject: "New Answer Posted on Your Question",
+        html: `
+            <p>Hi ${authorName},</p>
+            <p><strong>${name}</strong> has posted an answer on your question.</p>
+             <p>To view the answer, visit the following link: <a href="${CLIENT_URL}/questions/${questionID}"}>View Question</a></p>
+            <p>Best regards,<br>The DevHub Team</p>
+        `,
+    };
+
+    sendMail(mailMessage);
+};
+
+export const sendMailOnPostingComment = async ({
+    authorEmail,
+    authorName,
+    name,
+    postID,
+}) => {
+    const mailMessage = {
+        from: FROM_EMAIL,
+        to: authorEmail,
+        subject: "New Comment Posted on Your Post",
+        html: `
+            <p>Hi ${authorName},</p>
+            <p><strong>${name}</strong> has posted a comment on your post.</p>
+             <p>To view the comment, visit the following link: <a href="${CLIENT_URL}/posts/${postID}"}>View Post</a></p>
+            <p>Best regards,<br>The DevHub Team</p>
+        `,
+    };
+
+    sendMail(mailMessage);
 };

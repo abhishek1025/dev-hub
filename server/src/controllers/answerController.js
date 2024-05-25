@@ -10,6 +10,7 @@ import { Answer, Question, User, Vote } from "../schemaModels/model.js";
 import { ApiFeatures, countVotes } from "../utils/index.js";
 import { updateUserRole } from "../services/userRoleUpdateServices.js";
 import { voteServices } from "../services/index.js";
+import { sendMailOnPostingAns } from "../services/emailServices.js";
 
 // POST /answers
 export const addAnswer = asyncErrorHandler(async (req, res) => {
@@ -33,7 +34,10 @@ export const addAnswer = asyncErrorHandler(async (req, res) => {
     }
 
     const [question, user] = await Promise.all([
-        Question.findById(questionID),
+        Question.findById(questionID).populate({
+            path: "user",
+            select: "name email",
+        }),
         User.findById(userID),
     ]);
 
@@ -73,6 +77,13 @@ export const addAnswer = asyncErrorHandler(async (req, res) => {
         res,
         data: answer,
         message: "Answer is posted successfully",
+    });
+
+    sendMailOnPostingAns({
+        name: user.name,
+        authorName: question.user.name,
+        authorEmail: question.user.email,
+        questionID,
     });
 
     updateUserRole(userID);
@@ -315,6 +326,8 @@ export const getAnswersByQuestionID = asyncErrorHandler(async (req, res) => {
         path: "user",
         select: "name email userImg",
     });
+
+    console.log(req.query);
 
     const apiFeature = new ApiFeatures(query, req.query).sort().paginate();
 

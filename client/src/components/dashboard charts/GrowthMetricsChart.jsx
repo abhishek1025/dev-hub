@@ -39,6 +39,7 @@ const GrowthMetricsChart = () => {
                 endpoint: `/dashboard/monthly-content-growth/${year}`,
             });
 
+
             return res.data;
         },
     });
@@ -51,8 +52,8 @@ const GrowthMetricsChart = () => {
 
             setSeriesInfo([
                 { name: "Questions Count", data: questionsCount.data },
-                { name: "Posts Count", data: answersCount.data },
-                { name: "Answers Count", data: postsCount.data },
+                { name: "Posts Count", data: postsCount.data },
+                { name: "Answers Count", data: answersCount.data },
             ]);
 
             setXCategories(questionsCount.labels);

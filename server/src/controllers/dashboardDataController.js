@@ -111,7 +111,7 @@ export const getUsersBySkill = asyncErrorHandler(async (req, res) => {
         },
 
         {
-            $limit: 10,
+            $limit: 14,
         },
     ]);
 
