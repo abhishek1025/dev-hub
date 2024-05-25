@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { createContext, useEffect, useState } from "react";
 import { getAuthTokenFromCookie, removeCookie } from "../utils";
+import { useNavigate } from "react-router-dom";
 
 export const UserAuthContext = createContext({
     currentUser: {},
@@ -15,6 +16,7 @@ export const UserAuthContextProvider = ({ children }) => {
     const [currentUser, setCurrentUser] = useState(null);
     const [authToken, setAuthToken] = useState(authTokenFromCookie);
     const [isLoading, setIsLoading] = useState(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchUserInfo = async () => {
@@ -36,6 +38,10 @@ export const UserAuthContextProvider = ({ children }) => {
 
             if (res.ok) {
                 const _user = resMsg.data;
+
+                if (_user.firstLogIn) {
+                    navigate("/onboarding");
+                }
 
                 setCurrentUser(_user);
                 return;

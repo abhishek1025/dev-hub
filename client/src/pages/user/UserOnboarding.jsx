@@ -543,7 +543,16 @@ const Step6 = ({
     const addSkill = (e) => {
         e.preventDefault();
 
-        if (!dropDownValue) {
+        if (!inputValue) {
+            showNotification({
+                title: "Error!!",
+                message: "Please enter a skill",
+                icon: "error",
+            });
+            return;
+        }
+
+        if (!dropDownValue || !allTechTackList.includes(inputValue)) {
             showNotification({
                 icon: "error",
                 title: "Error",
@@ -561,14 +570,6 @@ const Step6 = ({
             return;
         }
 
-        if (!inputValue) {
-            showNotification({
-                title: "Error!!",
-                message: "Please enter a skill",
-                icon: "error",
-            });
-            return;
-        }
         updateUserOnboardingInfo("skills", [...skills, inputValue && inputValue]);
 
         setDropDownValue("");
