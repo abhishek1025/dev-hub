@@ -55,8 +55,9 @@ export const addUser = asyncErrorHandler(async (req, res) => {
 
     // Generating token to for reset password
     const userInfoForToken = {
-        fullName: user.fullName,
         email: user.email,
+        _id: user._id,
+        role: user.role,
     };
 
     const authToken = generateAuthToken(userInfoForToken, "5min");
@@ -288,6 +289,7 @@ export const verifyUser = asyncErrorHandler(async (req, res) => {
     if (!_id) {
         throwError({
             message: "User id is required",
+            statusCode: HttpStatus.BAD_REQUEST,
         });
     }
 

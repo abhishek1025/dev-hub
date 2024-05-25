@@ -153,6 +153,10 @@ const UserOnboarding = () => {
 
         const _socialAccounts = Object.keys(socialAccounts);
 
+        if (step === 4 && !userImg) {
+            return "Please provide a profile picture";
+        }
+
         if ((!socialAccounts?.linkedin || !socialAccounts?.github) && step === 5) {
             return "Please provide the linkedin and github social accounts link";
         }

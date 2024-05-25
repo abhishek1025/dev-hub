@@ -11,7 +11,7 @@ import {
     patchRequest,
     postRequest,
     showNotification,
-    useUserAuthContext
+    useUserAuthContext,
 } from "../../utils";
 import { Loader, PageTitle } from "../ui";
 
@@ -146,6 +146,15 @@ const EventForm = () => {
                 icon: "error",
                 title: "Error",
                 message: "At least 3 tags should be added",
+            });
+            return;
+        }
+
+        if (!eventType) {
+            showNotification({
+                icon: "error",
+                title: "Error",
+                message: "Please select event type",
             });
             return;
         }
