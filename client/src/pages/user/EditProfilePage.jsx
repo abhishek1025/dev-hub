@@ -17,7 +17,7 @@ import { RxAvatar, RxCross2 } from "react-icons/rx";
 import { Link, useParams } from "react-router-dom";
 import validator from "validator";
 import { Loader } from "../../components";
-import { REACT_QUERY_KEYS } from "../../constants";
+import { REACT_QUERY_KEYS, allTechTackList } from "../../constants";
 import { queryClient } from "../../main";
 import {
     formatImageUrl,
@@ -26,9 +26,12 @@ import {
     showNotification,
     useUserAuthContext,
 } from "../../utils";
+import { Autocomplete, TextField } from "@mui/material";
 
 const EditProfilePage = () => {
     const { setCurrentUser } = useUserAuthContext();
+    const [dropDownValue, setDropDownValue] = useState("");
+    const [inputValue, setInputValue] = useState("");
 
     const defaultUserProfileInfo = {
         name: "",
@@ -89,8 +92,6 @@ const EditProfilePage = () => {
         linkedin: { error: false, message: "" },
         portfolio: { error: false, message: "" },
     });
-
-    const [skill, setSkill] = useState("");
 
     const [displayLoader, setDisplayLoader] = useState("");
 
@@ -183,12 +184,40 @@ const EditProfilePage = () => {
     const addSkill = (e) => {
         e.preventDefault();
 
+        if (!dropDownValue) {
+            showNotification({
+                icon: "error",
+                title: "Error",
+                message: "Please select a skill from dropdown",
+            });
+            return;
+        }
+
+        if (userInfo.skills.includes(inputValue)) {
+            showNotification({
+                icon: "error",
+                title: "Error",
+                message: "Skill already added",
+            });
+            return;
+        }
+
+        if (!inputValue) {
+            showNotification({
+                icon: "error",
+                title: "Error",
+                message: "Please enter a skill",
+            });
+            return;
+        }
+
         setUserInfo((prevInfo) => ({
             ...prevInfo,
-            skills: [...prevInfo.skills, skill],
+            skills: [...prevInfo.skills, inputValue && inputValue],
         }));
 
-        setSkill("");
+        setDropDownValue("");
+        setInputValue("");
     };
 
     // Func to update user info
@@ -579,12 +608,30 @@ const EditProfilePage = () => {
 
                     <div className="flex flex-col lg:flex-row gap-y-5 lg:gap-y-0 gap-x-10">
                         <form onSubmit={addSkill} className="w-full lg:w-[30%]">
-                            <Input
+                            {/* <Input
                                 name="skills"
                                 label="Press Enter to add Skill"
                                 onChange={(e) => setSkill(e.target.value)}
                                 value={skill}
                                 required
+                            /> */}
+
+                            <Autocomplete
+                                value={dropDownValue}
+                                onChange={(event, newValue) => {
+                                    setDropDownValue(newValue);
+                                }}
+                                inputValue={inputValue}
+                                onInputChange={(event, newInputValue) => {
+                                    setInputValue(newInputValue);
+                                }}
+                                disablePortal
+                                id="combo-box-demo"
+                                options={allTechTackList}
+                                renderInput={(params) => (
+                                    <TextField {...params} label="Tags" />
+                                )}
+                                size="small"
                             />
                         </form>
                         <div className="flex-1 flex gap-x-3 gap-y-4 flex-wrap">

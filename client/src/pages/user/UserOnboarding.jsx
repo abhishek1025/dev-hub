@@ -543,6 +543,24 @@ const Step6 = ({
     const addSkill = (e) => {
         e.preventDefault();
 
+        if (!dropDownValue) {
+            showNotification({
+                icon: "error",
+                title: "Error",
+                message: "Please select a skill from dropdown",
+            });
+            return;
+        }
+
+        if (skills.includes(inputValue)) {
+            showNotification({
+                icon: "error",
+                title: "Error",
+                message: "Skill already exists",
+            });
+            return;
+        }
+
         if (!inputValue) {
             showNotification({
                 title: "Error!!",
