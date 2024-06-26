@@ -9,7 +9,10 @@ import cookieParser from "cookie-parser";
 import fs from "fs";
 import { fetchJobFromExternalAPisAndStore } from "./controllers/jobController.js";
 import cron from "node-cron";
-import { calculatePostsScoreInBatch, calculateQuestionScoreInBatch } from "./services/updateDocumentScoreServices.js";
+import {
+    calculatePostsScoreInBatch,
+    calculateQuestionScoreInBatch,
+} from "./services/updateDocumentScoreServices.js";
 
 export const app = express();
 
@@ -18,6 +21,10 @@ app.use(cors({ origin: "*" }));
 app.use(logger("dev"));
 app.use(cookieParser());
 app.use(express.static(STATIC_FOLDER));
+
+app.get("/ping", (req, res) => {
+    res.status(200).send("Hello Server!");
+});
 
 app.use("/", apiRouter);
 
