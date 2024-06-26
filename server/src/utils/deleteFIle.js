@@ -2,7 +2,7 @@ import fs from "fs";
 import * as url from "url";
 import path from "path";
 
-export const deleteFile = (fileName) => {
+const deleteFile = (fileName) => {
     const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 
     // __dirname gives whole folderpath
@@ -17,3 +17,5 @@ export const deleteFile = (fileName) => {
         });
     }
 };
+
+export default deleteFile;
