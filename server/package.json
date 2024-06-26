@@ -4,14 +4,10 @@
     "description": "",
     "main": "src/server.js",
     "type": "module",
-    "engines": {
-        "node": "18.x"
-    },
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
         "dev": "nodemon src/server.js",
-        "start": "node src/server.js",
-        "vercel-build": "echo hello"
+        "start": "node src/server.js"
     },
     "keywords": [],
     "author": "",
