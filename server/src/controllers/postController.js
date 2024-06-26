@@ -8,7 +8,7 @@ import {
 } from "../helpers/index.js";
 import { Follower, Post, User, Vote } from "../schemaModels/model.js";
 import ApiFeatures from "../utils/apiFeatures.js";
-import { deleteFile } from "../utils/deleteFile.js";
+import { deleteFile } from "../utils/index.js";
 import { updateUserRole, voteServices } from "../services/index.js";
 
 // POST /posts

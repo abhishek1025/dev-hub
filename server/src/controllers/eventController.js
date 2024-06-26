@@ -8,7 +8,7 @@ import {
 } from "../helpers/index.js";
 import { Event, User } from "../schemaModels/model.js";
 import { emailServices, updateUserRole } from "../services/index.js";
-import { deleteFile } from "../utils/deleteFile.js";
+import { deleteFile } from "../utils/index.js";
 
 // POST /events
 export const postEvent = asyncErrorHandler(async (req, res) => {

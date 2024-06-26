@@ -6,7 +6,8 @@ import {
     throwError,
 } from "../helpers/index.js";
 import { HttpStatus } from "../constant/constants.js";
-import { deleteFile } from "../utils/deleteFile.js";
+import { deleteFile } from "../utils/index.js";
+
 
 // POST /user/user-profile/:userID
 export const storeProfileDetails = asyncErrorHandler(async (req, res) => {
