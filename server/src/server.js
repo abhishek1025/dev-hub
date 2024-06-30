@@ -37,10 +37,10 @@ app.get("/ping", (req, res) => {
 
 app.use("/", apiRouter);
 
-app.post("/upload", upload.single("image"), async (req, res) => {
-    const image = req.file;
-    console.log(req.body);
-    console.log("Image File:", image);
+app.post("/upload", async (req, res) => {
+    // const image = req.file;
+    // console.log(req.body);
+    // console.log("Image File:", image);
 
     // Example of uploading image to Cloudinary
     // const result = await uploadImageToCloudinary(image.path);
