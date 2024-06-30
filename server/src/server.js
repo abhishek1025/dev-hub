@@ -51,15 +51,15 @@ app.post("/upload", upload.single("image"), async (req, res) => {
 
 app.use(handleError);
 
-const folderName = "./public";
+// const folderName = "./public";
 
-try {
-    if (!fs.existsSync(folderName)) {
-        fs.mkdirSync(folderName);
-    }
-} catch (err) {
-    console.error(err);
-}
+// try {
+//     if (!fs.existsSync(folderName)) {
+//         fs.mkdirSync(folderName);
+//     }
+// } catch (err) {
+//     console.error(err);
+// }
 
 connectDB().then(() => {
     app.listen(PORT, () => {
