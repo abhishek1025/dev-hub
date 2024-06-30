@@ -17,7 +17,7 @@ import { uploadImageToCloudinary } from "./utils/fileUpload.js";
 import bodyParser from "body-parser";
 import multer from "multer";
 
-export const app = express();
+const app = express();
 
 // Middleware to parse JSON bodies
 app.use(bodyParser.json());
