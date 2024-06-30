@@ -24,3 +24,4 @@ export { categorizeUser } from "./categorizeUser.js";
 export * from "./countVotes.js";
 export { generateAuthToken } from "./generateToken.js";
 export { sendMail } from "./sendMail.js";
+export * from "./fileUpload.js";
