@@ -29,7 +29,7 @@ app.use(logger("dev"));
 app.use(cookieParser());
 app.use(express.static(STATIC_FOLDER));
 
-const upload = multer({ dest: "uploads/" });
+// const upload = multer({ dest: "uploads/" });
 
 app.get("/ping", (req, res) => {
     res.status(200).send("Hello Server!");
