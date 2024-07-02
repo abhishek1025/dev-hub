@@ -5,7 +5,7 @@ const getAxiosInstance = () => {
     const authToken = getAuthTokenFromCookie();
 
     return axios.create({
-        baseURL: "/api",
+        baseURL: "https://dev-hub-server.onrender.com",
         headers: {
             Authorization: `Bearer ${authToken}`,
         },
