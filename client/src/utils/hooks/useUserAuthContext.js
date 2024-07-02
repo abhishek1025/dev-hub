@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { UserAuthContext } from "../../contexts/UserAuthContext";
+import { UserAuthContext } from "../../contexts/userAuthContext";
 
 const useUserAuthContext = () => {
     const { currentUser, setCurrentUser, authToken, setAuthToken, isLoading } =
