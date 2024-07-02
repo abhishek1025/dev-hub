@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { createContext, useEffect, useState } from "react";
-import { getAuthTokenFromCookie, removeCookie } from "../utils";
+import { getAuthTokenFromCookie, getRequest, removeCookie } from "../utils";
 import { useNavigate } from "react-router-dom";
 
 export const UserAuthContext = createContext({
@@ -26,18 +26,14 @@ export const UserAuthContextProvider = ({ children }) => {
 
             setIsLoading(true);
 
-            const res = await fetch("/api/users/me", {
-                headers: {
-                    Authorization: `Bearer ${authToken}`,
-                },
+            const res = await getRequest({
+                endpoint: "/users/me",
             });
 
             setIsLoading(false);
 
-            const resMsg = await res.json();
-
             if (res.ok) {
-                const _user = resMsg.data;
+                const _user = res.data;
 
                 if (_user.firstLogIn) {
                     navigate("/onboarding");
