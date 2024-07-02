@@ -1,20 +1,19 @@
+import bodyParser from "body-parser";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
+import fs from "fs";
 import logger from "morgan";
+import cron from "node-cron";
 import { PORT, STATIC_FOLDER } from "./config/config.js";
 import connectDB from "./connectDB/db.js";
-import apiRouter from "./routes/index.js";
-import handleError from "./middlewares/globalErrorHandler.js";
-import cookieParser from "cookie-parser";
-import fs from "fs";
 import { fetchJobFromExternalAPisAndStore } from "./controllers/jobController.js";
-import cron from "node-cron";
+import handleError from "./middlewares/globalErrorHandler.js";
+import apiRouter from "./routes/index.js";
 import {
     calculatePostsScoreInBatch,
     calculateQuestionScoreInBatch,
 } from "./services/updateDocumentScoreServices.js";
-import { uploadImageToCloudinary } from "./utils/fileUpload.js";
-import bodyParser from "body-parser";
 
 const app = express();
 
