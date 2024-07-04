@@ -18,8 +18,8 @@ const SignInForm = ({ authPageContainerRef, setDisplayLoader }) => {
     const navigate = useNavigate();
 
     const defaultAuthInfo = {
-        email: "",
-        password: "",
+        email: "test@gmail.com",
+        password: "Test@123",
     };
 
     const [authInfo, setAuthInfo] = useState(defaultAuthInfo);

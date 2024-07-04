@@ -34,8 +34,6 @@ export const calculateQuestionScoreInBatch = async (batchSize = 100) => {
         // Wait for all updates in the batch to complete
         await Promise.all(updatePromises);
 
-        console.log(`Processed ${questions.length} questions.`);
-
         offset += batchSize; // Move the offset
     }
 };
@@ -70,8 +68,6 @@ export const calculatePostsScoreInBatch = async (batchSize = 100) => {
 
         // Wait for all updates in the batch to complete
         await Promise.all(updatePromises);
-
-        console.log(`Processed ${posts.length} Posts.`);
 
         offset += batchSize; // Move the offset
     }
